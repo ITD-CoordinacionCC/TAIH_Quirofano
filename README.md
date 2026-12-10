@@ -56,3 +56,26 @@ docker run -d --name qx-pruebas -e POSTGRES_USER=qx_pruebas -e POSTGRES_PASSWORD
 export QX_PRUEBAS_CONEXION="Host=127.0.0.1;Port=55432;Username=qx_pruebas;Password=<password>;Database=postgres"
 dotnet test -c Release -p:CollectCoverage=true -p:CoverletOutputFormat=opencover
 ```
+
+## CI y despliegue
+
+- **CI** (`.github/workflows/actions.yml`): corre en cada pull request y push a `develop` y `main`.
+  Restaura (falla con paquetes vulnerables), compila, ejecuta los scripts de `database/scripts`
+  en un PostgreSQL 18 desechable, corre las pruebas con cobertura (falla con menos de 80 % de
+  branches) y sube el reporte como artifact `cobertura` (1 día).
+- **CD** (`.github/workflows/actionsvariables.yml`): corre en cada push a `main` o a mano
+  (*Run workflow*). Publica Api y Web, arma el paquete (publicación, `docker-compose.yml`,
+  Dockerfiles, `.dockerignore`, `database/` y `simuladores/`), lo copia al servidor por `scp`,
+  genera ahí el `.env` y ejecuta `docker compose up -d --build --wait` por `ssh`.
+
+Configuración en *Settings → Secrets and variables → Actions*:
+
+| Tipo | Nombres |
+|---|---|
+| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE` y las `QX_URL_*` |
+| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE` y `QX_LLAVE_SERVICIO` |
+
+- Una variable vacía toma el valor por defecto de `docker-compose.yml`.
+- Los valores no pueden tener comillas simples ni saltos de línea; el CD se detiene sin imprimirlos.
+- `DEPLOY_KNOWN_HOSTS` es la salida de `ssh-keyscan -p <puerto> <host>`, revisada a mano.
+- Las cuentas (`alta-cuenta.sh`) no se crean en el CD: un integrante las da de alta por `ssh`.

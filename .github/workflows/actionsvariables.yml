@@ -1,43 +1,146 @@
-name: Quirofano_variables
+name: CD
 
 on:
-  workflow_call:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
-env:
-  App_name: 'Quirofano.Api'
-  Dotnet_Version: '10'
+permissions:
+  contents: read
+
+# Un despliegue a la vez; uno nuevo espera a que termine el anterior.
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
 
 jobs:
-  build:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revision de codigo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restaurar dependencias
+        run: dotnet restore ./Quirofano.Api.slnx
+
+      - name: Compilar proyecto
+        run: dotnet build ./Quirofano.Api.slnx --configuration Release --no-restore
+
+      - name: Publicar Api y Web
+        run: |
+          dotnet publish Quirofano.Api/Quirofano.Api.csproj --configuration Release --no-build -o publish/Quirofano.Api
+          dotnet publish Quirofano.Web/Quirofano.Web.csproj --configuration Release --no-build -o publish/Quirofano.Web
+
+      # Lo que el servidor necesita para docker compose: la publicación, el compose, los
+      # Dockerfiles, .dockerignore, database/ y simuladores/.
+      - name: Armar el paquete de despliegue
+        run: |
+          mkdir -p paquete/Quirofano.Api paquete/Quirofano.Web
+          cp -r publish docker-compose.yml .dockerignore database simuladores paquete/
+          cp Quirofano.Api/Dockerfile paquete/Quirofano.Api/
+          cp Quirofano.Web/Dockerfile paquete/Quirofano.Web/
+
+      - name: Subir el paquete
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: despliegue
+          path: paquete/
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
+  desplegar:
+    needs: publicar
     runs-on: ubuntu-latest
     env:
-      TipoEjecucion: 'Validacion de variables'
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
     steps:
-      - name: Ejecutar checkout
-        uses: actions/checkout@v7
+      - name: Descargar el paquete
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: despliegue
+          path: paquete
 
-      - name: Mostrar variables
+      - name: Preparar SSH
         env:
-          mensaje: Hola soy una variable
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          echo "Aplicacion: $App_name"
-          echo "Version de framework: $Dotnet_Version"
-          echo "Variable local: $TipoEjecucion"
-          echo "$mensaje"
+          : "${DEPLOY_HOST:?Falta la variable DEPLOY_HOST}"
+          : "${DEPLOY_PORT:?Falta la variable DEPLOY_PORT}"
+          : "${DEPLOY_USER:?Falta la variable DEPLOY_USER}"
+          : "${DEPLOY_PATH:?Falta la variable DEPLOY_PATH}"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_despliegue"
+          chmod 600 "$HOME/.ssh/id_despliegue"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
 
-      - name: Variables del repositorio
+      # Arma el .env del servidor con las variables y los secrets del repositorio, sin
+      # imprimir ningún valor. Cada valor va entre comillas simples para que Compose lo tome
+      # literal.
+      - name: Generar el .env del servidor
+        env:
+          COMPOSE_PROFILES: ${{ vars.COMPOSE_PROFILES }}
+          QX_API_PUERTO: ${{ vars.QX_API_PUERTO }}
+          QX_WEB_PUERTO: ${{ vars.QX_WEB_PUERTO }}
+          QX_DB_PRINCIPAL_PUERTO: ${{ vars.QX_DB_PRINCIPAL_PUERTO }}
+          QX_DB_REPLICA_PUERTO: ${{ vars.QX_DB_REPLICA_PUERTO }}
+          QX_DB_NOMBRE: ${{ vars.QX_DB_NOMBRE }}
+          QX_URL_EXPEDIENTE: ${{ vars.QX_URL_EXPEDIENTE }}
+          QX_URL_TRABAJO_SOCIAL: ${{ vars.QX_URL_TRABAJO_SOCIAL }}
+          QX_URL_BANCO_SANGRE: ${{ vars.QX_URL_BANCO_SANGRE }}
+          QX_URL_FARMACIA: ${{ vars.QX_URL_FARMACIA }}
+          QX_URL_ALMACEN: ${{ vars.QX_URL_ALMACEN }}
+          QX_URL_PISO: ${{ vars.QX_URL_PISO }}
+          QX_URL_IMAGENOLOGIA: ${{ vars.QX_URL_IMAGENOLOGIA }}
+          QX_DB_USUARIO: ${{ secrets.QX_DB_USUARIO }}
+          QX_DB_PASSWORD: ${{ secrets.QX_DB_PASSWORD }}
+          REPLICACION_USUARIO: ${{ secrets.REPLICACION_USUARIO }}
+          REPLICACION_PASSWORD: ${{ secrets.REPLICACION_PASSWORD }}
+          QX_DB_API_USUARIO: ${{ secrets.QX_DB_API_USUARIO }}
+          QX_DB_API_PASSWORD: ${{ secrets.QX_DB_API_PASSWORD }}
+          QX_JWT_LLAVE: ${{ secrets.QX_JWT_LLAVE }}
+          QX_LLAVE_SERVICIO: ${{ secrets.QX_LLAVE_SERVICIO }}
         run: |
-          echo "${{ vars.PROYECT_DESCRIPTION }}"
-          echo "$GITHUB_WORKSPACE"
+          umask 077
+          : > paquete/.env
+          for nombre in COMPOSE_PROFILES QX_API_PUERTO QX_WEB_PUERTO QX_DB_PRINCIPAL_PUERTO \
+              QX_DB_REPLICA_PUERTO QX_DB_NOMBRE QX_URL_EXPEDIENTE QX_URL_TRABAJO_SOCIAL \
+              QX_URL_BANCO_SANGRE QX_URL_FARMACIA QX_URL_ALMACEN QX_URL_PISO QX_URL_IMAGENOLOGIA \
+              QX_DB_USUARIO QX_DB_PASSWORD REPLICACION_USUARIO REPLICACION_PASSWORD \
+              QX_DB_API_USUARIO QX_DB_API_PASSWORD QX_JWT_LLAVE QX_LLAVE_SERVICIO; do
+            valor="${!nombre}"
+            if [[ "$valor" == *"'"* || "$valor" == *$'\n'* ]]; then
+              echo "::error::$nombre no puede tener comillas simples ni saltos de línea."
+              exit 1
+            fi
+            printf "%s='%s'\n" "$nombre" "$valor" >> paquete/.env
+          done
 
-      - name: Reemplazar appsettings
-        shell: pwsh
+      - name: Copiar al servidor
         run: |
-          $path = "$env:GITHUB_WORKSPACE/Quirofano.Api/appsettings.json"
-          $json = Get-Content $path -Raw | ConvertFrom-Json
-          echo "antes..."
-          echo $json
-          $json.ConnectionStrings.Escritura ="prueba de la cadena de conexion"
-          $json | ConvertTo-Json -Depth 10 | Set-Content $path
-          echo "despues..."
-          echo $json
+          ssh_opciones=(-i "$HOME/.ssh/id_despliegue" -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$HOME/.ssh/known_hosts")
+          destino="$DEPLOY_USER@$DEPLOY_HOST"
+          ssh -p "$DEPLOY_PORT" "${ssh_opciones[@]}" "$destino" \
+            "mkdir -p '$DEPLOY_PATH' && rm -rf '$DEPLOY_PATH/publish'"
+          scp -P "$DEPLOY_PORT" "${ssh_opciones[@]}" -r paquete/* paquete/.dockerignore paquete/.env "$destino:$DEPLOY_PATH/"
+          ssh -p "$DEPLOY_PORT" "${ssh_opciones[@]}" "$destino" "chmod 600 '$DEPLOY_PATH/.env'"
+
+      - name: Levantar los contenedores
+        run: |
+          ssh -p "$DEPLOY_PORT" -i "$HOME/.ssh/id_despliegue" -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$HOME/.ssh/known_hosts" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && docker compose up -d --build --wait"
+
+      - name: Borrar la llave SSH
+        if: ${{ always() }}
+        run: rm -f "$HOME/.ssh/id_despliegue" paquete/.env
