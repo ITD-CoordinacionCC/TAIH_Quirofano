@@ -27,6 +27,9 @@ public static class Roles
     /// <summary>La circulante entrega al paciente a Piso (QX-13, equipo.md "Roles").</summary>
     public static readonly List<string> EntreganPaciente = [Enfermeria];
 
+    /// <summary>El anestesiólogo registra la anestesia (QX-08, equipo.md "Roles").</summary>
+    public static readonly List<string> RegistranAnestesia = [Anestesiologo];
+
     /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05) y al encargado de la verificación (QX-06.1), equipo.md "Roles".</summary>
     public static readonly List<string> AsignanEquipo = [Jefe];
 

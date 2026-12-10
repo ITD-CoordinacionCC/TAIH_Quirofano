@@ -20,7 +20,7 @@ public static class ReglasEntrega
     public static Resultado<EntregaResponse>? ValidarDatos(EntregarPacienteRequest datos)
     {
         var errores = new List<ErrorResultado>();
-        if (datos.TipoAnestesia is null || !Entrega.TiposAnestesia.Contains(datos.TipoAnestesia))
+        if (datos.TipoAnestesia is null || !Anestesia.Tipos.Contains(datos.TipoAnestesia))
         {
             errores.Add(new ErrorResultado(CodigosError.EntregaInvalida, Mensajes.TipoAnestesiaInvalido));
         }
@@ -39,7 +39,7 @@ public static class ReglasEntrega
     }
 
     /// <summary>Solo se entrega una cirugía terminada (QX-07.6), por una circulante de su equipo.</summary>
-    public static Resultado<EntregaResponse>? ValidarCirugia(CirugiaParaEntregar cirugia, bool esCirculante, Guid entregadoPor) =>
+    public static Resultado<EntregaResponse>? ValidarCirugia(CirugiaConPaciente cirugia, bool esCirculante, Guid entregadoPor) =>
         (cirugia.Estado, esCirculante) switch
         {
             (not EstadosCirugia.Terminada, _) => ReglasCirugiaSegura.Falla<EntregaResponse>(
@@ -50,7 +50,7 @@ public static class ReglasEntrega
         };
 
     /// <summary>Piso no tiene la reserva de cama o la rechazó: no se entrega.</summary>
-    public static Resultado<EntregaResponse> Rechazo(string codigo, CirugiaParaEntregar cirugia) =>
+    public static Resultado<EntregaResponse> Rechazo(string codigo, CirugiaConPaciente cirugia) =>
         ReglasCirugiaSegura.Falla<EntregaResponse>(TipoFalla.Conflicto, codigo, MensajesRechazo[codigo], cirugia.Folio);
 
     public static EntregaResponse ARespuesta(string folio, string? folioReserva, EntregaRecuperacion entrega) => new(

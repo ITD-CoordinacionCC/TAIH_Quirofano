@@ -19,4 +19,5 @@ public static class TiposRespuesta
     public const string EncargadoVerificacion = "encargadoVerificacion";
     public const string VerificacionPreoperatoria = "verificacionPreoperatoria";
     public const string EntregaRecuperacion = "entregaRecuperacion";
+    public const string RegistroAnestesico = "registroAnestesico";
 }

@@ -14,4 +14,5 @@ public static class Politicas
     public const string ConsultarVerificacion = "ConsultarVerificacion";
     public const string RealizarVerificacion = "RealizarVerificacion";
     public const string EntregarPaciente = "EntregarPaciente";
+    public const string RegistrarAnestesia = "RegistrarAnestesia";
 }

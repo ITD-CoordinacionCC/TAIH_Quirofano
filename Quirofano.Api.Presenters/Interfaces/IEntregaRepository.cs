@@ -7,7 +7,7 @@ namespace Quirofano.Api.Presenters.Interfaces;
 public interface IEntregaRepository : IRepository<EntregaRecuperacion>
 {
     /// <summary>La cirugía con su paciente, su reserva de cama y su procedimiento; null si no existe.</summary>
-    Task<CirugiaParaEntregar?> ObtenerCirugiaAsync(DbConnection conexion, string folio, CancellationToken cancelacion);
+    Task<CirugiaConPaciente?> ObtenerCirugiaAsync(DbConnection conexion, string folio, CancellationToken cancelacion);
 
     /// <summary>La entrega de la cirugía; null si todavía no se entrega.</summary>
     Task<EntregaRecuperacion?> ObtenerAsync(DbConnection conexion, long cirugiaId, CancellationToken cancelacion);

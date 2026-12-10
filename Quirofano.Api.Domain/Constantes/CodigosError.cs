@@ -36,6 +36,9 @@ public static class CodigosError
     public const string BancoSangreNoDisponible = "BANCO_SANGRE_NO_DISPONIBLE";
     public const string PisoNoDisponible = "PISO_NO_DISPONIBLE";
     public const string EntregaInvalida = "ENTREGA_INVALIDA";
+    public const string AnestesiaInvalida = "ANESTESIA_INVALIDA";
+    public const string AnestesiaYaRegistrada = "ANESTESIA_YA_REGISTRADA";
+    public const string ExpedienteNoDisponible = "EXPEDIENTE_NO_DISPONIBLE";
     public const string PacienteYaEntregado = "PACIENTE_YA_ENTREGADO";
     public const string ReservaCamaNoEncontrada = "RESERVA_CAMA_NO_ENCONTRADA";
     public const string ReservaCamaRechazada = "RESERVA_CAMA_RECHAZADA";

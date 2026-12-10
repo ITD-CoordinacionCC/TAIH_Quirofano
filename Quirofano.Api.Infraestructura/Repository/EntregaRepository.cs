@@ -8,21 +8,6 @@ namespace Quirofano.Api.Infraestructura.Repository;
 
 public sealed class EntregaRepository : Repository<EntregaRecuperacion>, IEntregaRepository
 {
-    private static readonly string ConsultaCirugia =
-        $"""
-        SELECT c.{Cirugia.ColumnaId.Nombre} AS {nameof(CirugiaParaEntregar.Id)},
-               c.{Cirugia.ColumnaClave.Nombre} AS {nameof(CirugiaParaEntregar.Clave)},
-               c.{Cirugia.ColumnaFolio.Nombre} AS {nameof(CirugiaParaEntregar.Folio)},
-               c.{Cirugia.ColumnaEstado.Nombre} AS {nameof(CirugiaParaEntregar.Estado)},
-               c.{Cirugia.ColumnaFolioReservaCama.Nombre} AS {nameof(CirugiaParaEntregar.FolioReservaCama)},
-               s.{SolicitudCirugia.ColumnaPacienteUuid.Nombre} AS {nameof(CirugiaParaEntregar.PacienteUuid)},
-               p.{Procedimiento.ColumnaNombre.Nombre} AS {nameof(CirugiaParaEntregar.Procedimiento)}
-        FROM {Cirugia.Tabla} c
-        JOIN {SolicitudCirugia.Tabla} s ON s.{SolicitudCirugia.ColumnaId.Nombre} = c.{Cirugia.ColumnaSolicitudId.Nombre}
-        JOIN {Procedimiento.Tabla} p ON p.{Procedimiento.ColumnaId.Nombre} = s.{SolicitudCirugia.ColumnaProcedimientoId.Nombre}
-        WHERE c.{Cirugia.ColumnaFolio.Nombre} = @{Cirugia.ColumnaFolio.Nombre}
-        """;
-
     private static readonly string ConsultaEntrega =
         $"""
         SELECT {EntregaRecuperacion.ColumnaCirugiaId.Nombre} AS {nameof(EntregaRecuperacion.CirugiaId)},
@@ -50,12 +35,12 @@ public sealed class EntregaRepository : Repository<EntregaRecuperacion>, IEntreg
         ON CONFLICT ({EntregaRecuperacion.ColumnaCirugiaId.Nombre}) DO NOTHING
         """;
 
-    public async Task<CirugiaParaEntregar?> ObtenerCirugiaAsync(DbConnection conexion, string folio, CancellationToken cancelacion)
+    public async Task<CirugiaConPaciente?> ObtenerCirugiaAsync(DbConnection conexion, string folio, CancellationToken cancelacion)
     {
         var parametros = new DynamicParameters();
         AgregarParametro(parametros, Cirugia.ColumnaFolio, folio);
-        return await conexion.QuerySingleOrDefaultAsync<CirugiaParaEntregar>(
-            new CommandDefinition(ConsultaCirugia, parametros, cancellationToken: cancelacion));
+        return await conexion.QuerySingleOrDefaultAsync<CirugiaConPaciente>(
+            new CommandDefinition(ConsultasCirugia.ConPaciente, parametros, cancellationToken: cancelacion));
     }
 
     public async Task<EntregaRecuperacion?> ObtenerAsync(DbConnection conexion, long cirugiaId, CancellationToken cancelacion)

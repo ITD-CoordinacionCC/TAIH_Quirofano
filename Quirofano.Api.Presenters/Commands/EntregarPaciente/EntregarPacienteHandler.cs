@@ -44,7 +44,7 @@ public sealed class EntregarPacienteHandler(
     }
 
     private async Task<Resultado<EntregaResponse>> EntregarAsync(
-        DbConnection conexion, CirugiaParaEntregar cirugia, EntregarPacienteCommand command, CancellationToken cancelacion)
+        DbConnection conexion, CirugiaConPaciente cirugia, EntregarPacienteCommand command, CancellationToken cancelacion)
     {
         var ingreso = new IngresoPostoperatorio(
             cirugia,

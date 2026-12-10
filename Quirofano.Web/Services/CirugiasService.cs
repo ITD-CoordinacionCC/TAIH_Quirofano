@@ -4,7 +4,8 @@ namespace Quirofano.Web.Services;
 
 /// <summary>
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
-/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), y entrega a Piso (QX-13).
+/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08) y
+/// entrega a Piso (QX-13).
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -78,6 +79,27 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<AnestesiaCirugiaModel>> ConsultarAnestesiaAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<AnestesiaCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/anestesia"), cancelacion);
+
+    /// <summary>Los renglones vacíos de medicamentos y eventos no se envían.</summary>
+    public Task<ResultadoApi<RegistroAnestesicoModel>> RegistrarAnestesiaAsync(AnestesiaForm anestesia, CancellationToken cancelacion) =>
+        EnviarAsync<RegistroAnestesicoModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(anestesia.FolioCirugia)}/anestesia")
+            {
+                Content = Cuerpo(
+                    Constantes.TipoRegistroAnestesico,
+                    new Anestesia(
+                        anestesia.TipoAnestesia,
+                        anestesia.ClasificacionAsa,
+                        anestesia.HoraInicio,
+                        anestesia.HoraFin,
+                        anestesia.AnestesiologoUuid,
+                        anestesia.Medicamentos.Where(m => !m.Vacio).Select(m => new Medicamento(m.Nombre, m.Dosis, m.Via)).ToList(),
+                        anestesia.Eventos.Where(e => !e.Vacio).Select(e => new Evento(e.Hora, e.Descripcion)).ToList())),
+            },
+            cancelacion);
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
@@ -85,6 +107,19 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record Anestesia(
+        string TipoAnestesia,
+        int? ClasificacionAsa,
+        DateTime? HoraInicio,
+        DateTime? HoraFin,
+        Guid? AnestesiologoUuid,
+        List<Medicamento> Medicamentos,
+        List<Evento> Eventos);
+
+    private sealed record Medicamento(string? Nombre, string? Dosis, string? Via);
+
+    private sealed record Evento(DateTime? Hora, string? Descripcion);
 
     private sealed record Entrega(string TipoAnestesia, string IndicacionesPostoperatorias, Guid? EntregadoPorUuid);
 

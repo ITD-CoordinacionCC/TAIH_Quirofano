@@ -137,6 +137,28 @@ public static class Mensajes
     /// <summary>{0}: el folio de la cirugía.</summary>
     public const string ReservaCamaRechazada = "Piso rechazó la reserva de cama de la cirugía {0}; no se entregó al paciente.";
 
+    public const string AsaInvalida = "La clasificación ASA debe ser de 1 a 6.";
+
+    public const string HoraInicioObligatoria = "La hora de inicio de la anestesia es obligatoria.";
+
+    public const string HoraFinInvalida = "La hora de fin no puede ser anterior a la hora de inicio.";
+
+    public const string MedicamentoInvalido =
+        "Cada medicamento lleva nombre (hasta 100 caracteres), dosis (hasta 50) y vía (hasta 30).";
+
+    public const string EventoInvalido = "Cada evento lleva su hora y una descripción de hasta 500 caracteres.";
+
+    public const string AnestesiologoObligatorio = "Falta el anestesiólogo que registra.";
+
+    /// <summary>{0}: la persona; {1}: el folio de la cirugía.</summary>
+    public const string AnestesiologoInvalido = "La persona {0} no es anestesiólogo del equipo de la cirugía {1}.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string AnestesiaYaRegistrada = "La cirugía {0} ya tiene su registro anestésico.";
+
+    public const string ExpedienteNoRecibio =
+        "Expediente Clínico no recibió la nota anestésica; no se registró. Intenta más tarde.";
+
     public const string PisoNoRecibio = "Piso no respondió a la entrega; no se registró. Intenta más tarde.";
 
     /// <summary>{0}: los módulos que no respondieron, separados por comas.</summary>
