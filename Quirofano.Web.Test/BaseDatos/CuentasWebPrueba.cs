@@ -1,0 +1,17 @@
+namespace Quirofano.Web.Test.BaseDatos;
+
+/// <summary>Cuentas de prueba de la Web, con secretos falsos que solo existen en su base de pruebas.</summary>
+public static class CuentasWebPrueba
+{
+    public const string BaseDatos = "quirofano_pruebas_web";
+    public const string Jefe = "prueba-web-jefe";
+    public const string SecretoJefe = "secreto-de-prueba-web-jefe";
+    public const string Servicio = "prueba-web-servicio";
+    public const string SecretoServicio = "secreto-de-prueba-web-servicio";
+
+    public const string Sql = $"""
+        INSERT INTO cuentas (client_id, secret_hash, rol, modulo) VALUES
+            ('{Jefe}', crypt('{SecretoJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL),
+            ('{Servicio}', crypt('{SecretoServicio}', gen_salt('bf', 4)), 'SERVICIO', 'CE');
+        """;
+}
