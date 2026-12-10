@@ -14,4 +14,7 @@ public static class Roles
 
     /// <summary>Roles que registran salas y cambian su estado (QX-01, equipo.md "Roles").</summary>
     public static readonly List<string> AdministranSalas = [Jefe, Cirujano, Anestesiologo];
+
+    /// <summary>Roles que ven las solicitudes pendientes y las rechazan (QX-02.5, equipo.md "Roles").</summary>
+    public static readonly List<string> GestionanSolicitudes = [Jefe, Cirujano];
 }

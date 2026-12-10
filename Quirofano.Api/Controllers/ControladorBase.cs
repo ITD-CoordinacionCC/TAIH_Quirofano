@@ -15,6 +15,7 @@ public abstract class ControladorBase(ISender sender) : ControllerBase
         [TipoFalla.NoAutenticado] = StatusCodes.Status401Unauthorized,
         [TipoFalla.NoEncontrado] = StatusCodes.Status404NotFound,
         [TipoFalla.Duplicado] = StatusCodes.Status409Conflict,
+        [TipoFalla.Conflicto] = StatusCodes.Status409Conflict,
         [TipoFalla.ServicioExterno] = StatusCodes.Status503ServiceUnavailable,
     };
 

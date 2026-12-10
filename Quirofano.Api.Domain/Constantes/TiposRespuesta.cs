@@ -7,4 +7,6 @@ public static class TiposRespuesta
     public const string Sala = "sala";
     public const string Salas = "salas";
     public const string AccesoSala = "accesoSala";
+    public const string SolicitudCirugia = "solicitudCirugia";
+    public const string SolicitudesCirugia = "solicitudesCirugia";
 }

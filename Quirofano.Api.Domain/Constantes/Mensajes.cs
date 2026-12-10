@@ -20,4 +20,31 @@ public static class Mensajes
 
     /// <summary>{0}: la clave de la sala.</summary>
     public const string SalaNoEncontrada = "La sala {0} no existe.";
+
+    public const string ModuloOrigenInvalido =
+        "moduloOrigen debe ser CE, URG, PH o HOS, y el mismo módulo de la cuenta que manda la solicitud.";
+    public const string FolioReferenciaInvalido = "folioReferencia es obligatorio y admite hasta 30 caracteres.";
+    public const string PacienteRequerido = "pacienteUuid es obligatorio.";
+    public const string ProcedimientoInvalido = "claveProcedimiento es obligatoria y debe existir en el catálogo de procedimientos.";
+    public const string DiagnosticoInvalido = "diagnostico es obligatorio y admite hasta 500 caracteres.";
+    public const string Cie10Invalido = "cie10 es obligatorio y admite hasta 10 caracteres.";
+    public const string TipoCirugiaInvalido = "tipoCirugia debe ser ELECTIVA, URGENTE o EMERGENCIA.";
+    public const string EdadPacienteInvalida = "edadPaciente debe estar entre 0 y 130, o ir en null si no se conoce.";
+    public const string RequiereSangreRequerido = "requiereSangre es obligatorio.";
+    public const string ComponenteSangreInvalido =
+        "componenteSangre debe ser ERITROCITOS, PLASMA_FRESCO_CONGELADO, PLAQUETAS o CRIOPRECIPITADO.";
+    public const string UnidadesSangreRequeridas = "La solicitud requiere sangre, pero no indica cuántas unidades.";
+    public const string UnidadesSangreInvalidas = "unidadesSangre debe estar entre 1 y 20.";
+    public const string SangreEstabilizacionInvalida =
+        "Cada elemento de sangreEstabilizacion necesita folioBancoSangre (hasta 40 caracteres), un componente del catálogo de Banco de Sangre, solicitadas entre 1 y 20, y entregadas y pendientes de 0 o más.";
+    public const string MotivoRechazoInvalido = "El motivo del rechazo es obligatorio y admite hasta 500 caracteres.";
+
+    /// <summary>{0}: el folio de la solicitud.</summary>
+    public const string SolicitudNoEncontrada = "La solicitud {0} no existe.";
+
+    /// <summary>{0}: el folio; {1}: su estado.</summary>
+    public const string SolicitudNoPendiente = "La solicitud {0} ya no está pendiente: está {1}.";
+
+    /// <summary>{0}: el folio de la otra solicitud; {1}: su estado.</summary>
+    public const string Empalme = "El paciente ya tiene la solicitud {0} en estado {1}.";
 }

@@ -6,5 +6,6 @@ public enum TipoFalla
     NoAutenticado,
     NoEncontrado,
     Duplicado,
+    Conflicto,
     ServicioExterno
 }
