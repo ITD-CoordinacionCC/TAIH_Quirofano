@@ -46,6 +46,8 @@ services:
       POSTGRES_DB: ${QX_DB_NOMBRE:-quirofano}
       REPLICACION_USUARIO: ${REPLICACION_USUARIO:?Falta REPLICACION_USUARIO en .env}
       REPLICACION_PASSWORD: ${REPLICACION_PASSWORD:?Falta REPLICACION_PASSWORD en .env}
+      API_DB_USUARIO: ${QX_DB_API_USUARIO:?Falta QX_DB_API_USUARIO en .env}
+      API_DB_PASSWORD: ${QX_DB_API_PASSWORD:?Falta QX_DB_API_PASSWORD en .env}
     volumes:
       - ./database:/qx-database:ro
       - ./database/replicacion/inicializar-principal.sh:/docker-entrypoint-initdb.d/inicializar-principal.sh:ro
@@ -95,9 +97,10 @@ services:
       dockerfile: Quirofano.Api/Dockerfile
     environment:
       ConnectionStrings__Escritura: >-
-        Host=db-principal;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_USUARIO};Password=${QX_DB_PASSWORD}
+        Host=db-principal;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_API_USUARIO};Password=${QX_DB_API_PASSWORD}
       ConnectionStrings__Lectura: >-
-        Host=db-replica;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_USUARIO};Password=${QX_DB_PASSWORD}
+        Host=db-replica;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_API_USUARIO};Password=${QX_DB_API_PASSWORD}
+      Jwt__Llave: ${QX_JWT_LLAVE:?Falta QX_JWT_LLAVE en .env}
       Modulos__Expediente__Url: ${QX_URL_EXPEDIENTE:-http://sim-expediente:8080}
       Modulos__TrabajoSocial__Url: ${QX_URL_TRABAJO_SOCIAL:-http://sim-trabajo-social:8080}
       Modulos__BancoSangre__Url: ${QX_URL_BANCO_SANGRE:-http://sim-banco-sangre:8080}
