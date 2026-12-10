@@ -28,6 +28,6 @@ public abstract class ControladorBase(ISender sender) : ControllerBase
         }
 
         var status = CodigosPorFalla[resultado.Falla!.Value];
-        return StatusCode(status, RespuestasError.Crear(status, resultado.Errores));
+        return StatusCode(status, RespuestasError.Crear(HttpContext, status, resultado.Errores));
     }
 }

@@ -30,6 +30,8 @@ public static class DependencyContainer
         services.AddAutenticacion();
         services.AddAutorizacion();
         services.AddLimitePeticiones(configuracion);
+        services.Configure<OpcionesFormatoErrores>(opciones =>
+            opciones.Modulos = configuracion.GetSection(OpcionesFormatoErrores.Seccion).Get<List<string>>() ?? []);
         services.AddDocumentacion();
         return services;
     }
@@ -82,7 +84,10 @@ public static class DependencyContainer
             opciones.OnRejected = async (contexto, cancelacion) =>
                 await contexto.HttpContext.Response.WriteAsJsonAsync(
                     RespuestasError.Crear(
-                        StatusCodes.Status429TooManyRequests, CodigosError.DemasiadasPeticiones, Mensajes.DemasiadasPeticiones),
+                        contexto.HttpContext,
+                        StatusCodes.Status429TooManyRequests,
+                        CodigosError.DemasiadasPeticiones,
+                        Mensajes.DemasiadasPeticiones),
                     cancelacion);
             opciones.GlobalLimiter = PartitionedRateLimiter.CreateChained(
                 PartitionedRateLimiter.Create<HttpContext, string>(contexto =>
