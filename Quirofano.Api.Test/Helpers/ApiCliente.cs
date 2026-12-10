@@ -94,6 +94,47 @@ public static class ApiCliente
         "{\"data\":{\"type\":\"cirugia\",\"attributes\":{\"claveSala\":" + JsonSerializer.Serialize(claveSala)
         + ",\"inicioProgramado\":" + JsonSerializer.Serialize(inicio) + "}}}");
 
+    /// <summary>Cuerpo de una fase de cirugía segura con los puntos confirmados.</summary>
+    public static StringContent CuerpoFase(List<string>? puntos) =>
+        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.FaseCirugiaSegura, attributes = new { puntosConfirmados = puntos } } }));
+
+    /// <summary>Cuerpo del conteo: "gasasEntregadas|gasasContadas|instrumentalEntregado|instrumentalContado|instrumentalNoUtilizado".</summary>
+    public static StringContent CuerpoConteo(string conteo)
+    {
+        var cantidades = conteo.Split('|').Select(int.Parse).ToList();
+        return Json(JsonSerializer.Serialize(new
+        {
+            data = new
+            {
+                type = TiposRespuesta.ConteoQuirurgico,
+                attributes = new
+                {
+                    gasasEntregadas = cantidades[0],
+                    gasasContadas = cantidades[1],
+                    instrumentalEntregado = cantidades[2],
+                    instrumentalContado = cantidades[3],
+                    instrumentalNoUtilizado = cantidades[4],
+                },
+            },
+        }));
+    }
+
+    /// <summary>La lista de cirugía segura de la cirugía, como la ve la circulante.</summary>
+    public static async Task<JsonElement> CirugiaSeguraAsync(WebApplicationFactory<Program> factory, string folioCirugia)
+    {
+        using var cliente = await CrearConTokenAsync(factory, CuentasPrueba.Circulante);
+        using var respuesta = await cliente.GetAsync(Rutas.CirugiaSegura(folioCirugia));
+        Assert.Equal(System.Net.HttpStatusCode.OK, respuesta.StatusCode);
+        return await AtributosAsync(respuesta, TiposRespuesta.CirugiaSegura);
+    }
+
+    /// <summary>Las fases ya registradas de la cirugía, en orden.</summary>
+    public static async Task<List<string>> FasesRegistradasAsync(WebApplicationFactory<Program> factory, string folioCirugia) =>
+        (await CirugiaSeguraAsync(factory, folioCirugia)).GetProperty("fases").EnumerateArray()
+            .Where(fase => fase.GetProperty("registrada").GetBoolean())
+            .Select(fase => fase.GetProperty("fase").GetString()!)
+            .ToList();
+
     /// <summary>El estado de la solicitud como lo ve el módulo de origen (REC-001).</summary>
     public static async Task<JsonElement> EstadoSolicitudAsync(WebApplicationFactory<Program> factory, string cuenta, string folio)
     {

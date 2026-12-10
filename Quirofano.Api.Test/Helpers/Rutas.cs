@@ -11,6 +11,16 @@ public static class Rutas
     public const string SolicitudesInterna = "/api/interna/solicitudes-cirugia";
     public const string Procedimientos = "/api/externa/v1/procedimientos";
 
+    public const string Cirugias = "/api/interna/cirugias";
+
+    public static string CirugiaSegura(string folioCirugia) => $"{Cirugias}/{folioCirugia}/cirugia-segura";
+
+    public static string Fase(string folioCirugia, string fase) => $"{CirugiaSegura(folioCirugia)}/{fase}";
+
+    public static string Conteo(string folioCirugia) => $"{Cirugias}/{folioCirugia}/conteo";
+
+    public static string Terminacion(string folioCirugia) => $"{Cirugias}/{folioCirugia}/terminacion";
+
     public static string Rechazo(string folio) => $"{SolicitudesInterna}/{folio}/rechazo";
 
     public static string Programacion(string folio) => $"{SolicitudesInterna}/{folio}/programacion";

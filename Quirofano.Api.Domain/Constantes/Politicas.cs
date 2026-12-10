@@ -9,4 +9,5 @@ public static class Politicas
     public const string EnviarSolicitudes = "EnviarSolicitudes";
     public const string GestionarSolicitudes = "GestionarSolicitudes";
     public const string ProgramarCirugias = "ProgramarCirugias";
+    public const string AplicarCirugiaSegura = "AplicarCirugiaSegura";
 }

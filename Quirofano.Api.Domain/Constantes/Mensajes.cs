@@ -56,6 +56,33 @@ public static class Mensajes
     public const string PisoNoDisponible =
         "Piso no respondió a la reserva de la cama; la cirugía no se programó. Intenta más tarde.";
 
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string CirugiaNoEncontrada = "La cirugía {0} no existe.";
+
+    public const string FaseInvalida = "La fase debe ser ENTRADA, PAUSA_QUIRURGICA o SALIDA.";
+
+    /// <summary>{0}: la fase; {1}: los puntos que faltan, separados por comas.</summary>
+    public const string PuntosSinConfirmar = "La fase {0} no está completa; faltan por confirmar: {1}.";
+
+    /// <summary>{0}: la fase; {1}: la fase anterior.</summary>
+    public const string FaseAnteriorPendiente = "No se puede registrar {0} sin registrar antes {1}.";
+
+    /// <summary>{0}: la fase; {1}: el folio de la cirugía.</summary>
+    public const string FaseYaRegistrada = "La fase {0} ya está registrada en la cirugía {1}.";
+
+    /// <summary>{0}: el folio de la cirugía; {1}: su estado.</summary>
+    public const string EstadoCirugiaInvalido = "La cirugía {0} está {1}; en ese estado no se permite esta acción.";
+
+    public const string ConteoInvalido =
+        "El conteo necesita gasas e instrumental entregados y contados entre 0 y 1000, y el instrumental no utilizado no puede ser mayor que el entregado.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string SalidaPendiente = "La cirugía {0} no se puede terminar sin registrar la salida de la lista de cirugía segura.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string CuentaIncorrecta =
+        "La cirugía {0} no se puede terminar: falta el conteo o la cuenta de gasas e instrumental no coincide.";
+
     /// <summary>{0}: el folio de la otra solicitud; {1}: su estado.</summary>
     public const string Empalme = "El paciente ya tiene la solicitud {0} en estado {1}.";
 }

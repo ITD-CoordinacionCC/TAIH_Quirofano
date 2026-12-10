@@ -22,6 +22,7 @@ public static class DependencyContainer
         services.AddScoped<ISolicitudesRepository, SolicitudesRepository>();
         services.AddScoped<ICirugiasRepository, CirugiasRepository>();
         services.AddScoped<IProcedimientosRepository, ProcedimientosRepository>();
+        services.AddScoped<ICirugiaSeguraRepository, CirugiaSeguraRepository>();
         services.AddClientesModulos(configuracion);
         services.AddSingleton<IHoraLocal, HoraLocal>();
         services.AddOptions<OpcionesHospital>()
