@@ -29,4 +29,8 @@ public static class TiposRespuesta
     public const string ConfirmacionEstudioImagen = "confirmacionEstudioImagen";
     public const string Consumo = "consumo";
     public const string ConsumosCirugia = "consumosCirugia";
+    public const string ProgramaQuirurgico = "programaQuirurgico";
+
+    /// <summary>REC-002: el programa del día para otros módulos.</summary>
+    public const string Cirugias = "cirugias";
 }

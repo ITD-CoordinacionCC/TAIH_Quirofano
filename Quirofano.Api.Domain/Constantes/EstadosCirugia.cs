@@ -13,5 +13,7 @@ public static class EstadosCirugia
     /// <summary>La cirugía "se hace en la sala" mientras se prepara o está en curso.</summary>
     public static readonly List<string> ConAccesoASala = [EnPreparacion, EnCurso];
 
+    public static readonly List<string> Todos = [Programada, EnPreparacion, EnCurso, Terminada, Suspendida, Cancelada];
+
     public const string PrefijoFolio = "QX";
 }

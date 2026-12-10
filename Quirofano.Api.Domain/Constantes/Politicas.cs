@@ -20,4 +20,5 @@ public static class Politicas
     public const string PedirSangre = "PedirSangre";
     public const string PedirEstudiosImagen = "PedirEstudiosImagen";
     public const string RegistrarConsumos = "RegistrarConsumos";
+    public const string ConsultarPrograma = "ConsultarPrograma";
 }

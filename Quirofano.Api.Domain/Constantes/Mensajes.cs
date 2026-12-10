@@ -212,6 +212,13 @@ public static class Mensajes
 
     public const string ImagenologiaNoRespondio = "Imagenología no respondió; no se pudo confirmar el estudio. Intenta más tarde.";
 
+    public const string FechaInvalida = "La fecha es obligatoria y debe ir como yyyy-MM-dd.";
+
+    public const string FiltroSalaInvalido = "La clave de la sala no puede pasar de 10 caracteres.";
+
+    public const string FiltroEstadoInvalido =
+        "El estado debe ser PROGRAMADA, EN_PREPARACION, EN_CURSO, TERMINADA, SUSPENDIDA o CANCELADA.";
+
     public const string TipoConsumoInvalido = "El tipo de consumo debe ser MATERIAL, MEDICAMENTO o SANGRE.";
 
     public const string CantidadConsumoInvalida = "La cantidad es obligatoria y debe ir de 1 a 999.";

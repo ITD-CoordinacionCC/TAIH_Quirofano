@@ -145,6 +145,18 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    /// <summary>QX-19.1: sin fecha, la API da el programa de hoy. Los filtros van escapados en el query string.</summary>
+    public Task<ResultadoApi<ProgramaQuirurgicoModel>> ConsultarProgramaAsync(
+        string? fecha, string? claveSala, string? estado, CancellationToken cancelacion)
+    {
+        var filtros = new List<(string Nombre, string? Valor)> { ("fecha", fecha), ("claveSala", claveSala), ("estado", estado) }
+            .Where(f => !string.IsNullOrWhiteSpace(f.Valor))
+            .Select(f => $"{f.Nombre}={Uri.EscapeDataString(f.Valor!)}")
+            .ToList();
+        var consulta = filtros.Count == 0 ? string.Empty : "?" + string.Join('&', filtros);
+        return EnviarAsync<ProgramaQuirurgicoModel>(new HttpRequestMessage(HttpMethod.Get, $"{Constantes.RutaPrograma}{consulta}"), cancelacion);
+    }
+
     public Task<ResultadoApi<ConsumosCirugiaModel>> ConsultarConsumosAsync(string folioCirugia, CancellationToken cancelacion) =>
         EnviarAsync<ConsumosCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/consumos"), cancelacion);
 
