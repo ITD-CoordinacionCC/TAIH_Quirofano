@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "El paciente no existe."
+        {
+          "code": "PACIENTE_NO_ENCONTRADO",
+          "title": "Not Found",
+          "detail": "El paciente no existe.",
+          "status": 404
+        }
       ]
     }
   }

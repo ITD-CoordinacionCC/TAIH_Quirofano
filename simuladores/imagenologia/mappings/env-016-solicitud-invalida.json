@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos de la solicitud no son válidos."
+        {
+          "code": "SOLICITUD_INVALIDA",
+          "title": "Bad Request",
+          "detail": "Los datos de la solicitud no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

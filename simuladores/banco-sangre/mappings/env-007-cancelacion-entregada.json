@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "La solicitud ya se entregó completa."
+        {
+          "code": "SOLICITUD_YA_ENTREGADA",
+          "title": "Conflict",
+          "detail": "La solicitud ya se entregó completa.",
+          "status": 409
+        }
       ]
     }
   }

@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos de la requisición no son válidos."
+        {
+          "code": "REQUISICION_INVALIDA",
+          "title": "Bad Request",
+          "detail": "Los datos de la requisición no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

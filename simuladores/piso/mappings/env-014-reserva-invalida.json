@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos de la reserva no son válidos."
+        {
+          "code": "RESERVA_INVALIDA",
+          "title": "Bad Request",
+          "detail": "Los datos de la reserva no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

@@ -22,7 +22,12 @@
     },
     "jsonBody": {
       "errors": [
-        "La reserva de cama no existe."
+        {
+          "code": "RESERVA_NO_ENCONTRADA",
+          "title": "Not Found",
+          "detail": "La reserva de cama no existe.",
+          "status": 404
+        }
       ]
     }
   }

@@ -28,7 +28,12 @@
     },
     "jsonBody": {
       "errors": [
-        "No se pudo verificar el conteo."
+        {
+          "code": "CONTEO_NO_DISPONIBLE",
+          "title": "Service Unavailable",
+          "detail": "No se pudo verificar el conteo.",
+          "status": 503
+        }
       ]
     }
   }

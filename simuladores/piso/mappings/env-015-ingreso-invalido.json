@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos del ingreso no son válidos."
+        {
+          "code": "INGRESO_INVALIDO",
+          "title": "Bad Request",
+          "detail": "Los datos del ingreso no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

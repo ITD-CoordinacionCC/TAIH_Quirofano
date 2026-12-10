@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos del despacho no son válidos."
+        {
+          "code": "DESPACHO_INVALIDO",
+          "title": "Bad Request",
+          "detail": "Los datos del despacho no son válidos.",
+          "status": 400
+        }
       ]
     }
   }
