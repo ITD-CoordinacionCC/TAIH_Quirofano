@@ -14,7 +14,7 @@ namespace Quirofano.Api.Test.Helpers;
 /// <summary>
 /// Banco de Sangre, Piso, Trabajo Social y Expediente falsos para las pruebas (CLAUDE.md, sección
 /// 15): nunca se llama a otro módulo ni a un simulador. Responden según el contrato acordado
-/// (ENV-001 a ENV-007, ENV-014 y ENV-015), validan el token de servicio de Quirófano y guardan lo que reciben para
+/// (ENV-001 a ENV-008, ENV-014 y ENV-015), validan el token de servicio de Quirófano y guardan lo que reciben para
 /// revisarlo en la prueba. Ciertos pacientes y personas provocan las fallas, como en los simuladores. Quirofano.Web.Test
 /// enlaza este mismo archivo.
 /// </summary>
@@ -58,6 +58,9 @@ public static class ModulosFalsos
     private const string ClienteExpediente = "IExpedienteCliente";
     private const string ClienteTrabajoSocial = "ITrabajoSocialCliente";
     private const string ClientePiso = "IPisoCliente";
+
+    /// <summary>Los pedidos urgentes que recibió Banco de Sangre, por folio de la reserva (ENV-008).</summary>
+    public static ConcurrentDictionary<string, List<JsonElement>> PedidosAdicionales { get; } = new();
 
     /// <summary>Las cancelaciones que recibió Banco de Sangre, por folio (ENV-007).</summary>
     public static ConcurrentDictionary<string, List<JsonElement>> CancelacionesSangre { get; } = new();
@@ -146,6 +149,26 @@ public static class ModulosFalsos
         private static readonly List<string> Componentes = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
         private static readonly List<string> Prioridades = ["NORMAL", "URGENTE"];
         private const string RutaCancelacion = "/cancelacion";
+        private const string RutaAdicionales = "/adicionales";
+
+        /// <summary>ENV-008: POST api/v1/solicitudes/{folio}/adicionales; el adicional tiene su propio folio.</summary>
+        private static async Task<HttpResponseMessage> AdicionalAsync(HttpRequestMessage request, CancellationToken cancelacion)
+        {
+            var ruta = request.RequestUri!.AbsolutePath;
+            var folio = ruta["/api/v1/solicitudes/".Length..^RutaAdicionales.Length];
+            var cuerpo = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancelacion)).RootElement.Clone();
+            PedidosAdicionales.AddOrUpdate(folio, [cuerpo], (_, previos) => [.. previos, cuerpo]);
+            var valido = Texto(cuerpo, "uidSolicitudOrigen")
+                && Componentes.Contains(cuerpo.GetProperty("componente").GetString()!)
+                && cuerpo.GetProperty("cantidad").GetInt32() > 0
+                && cuerpo.GetProperty("prioridad").GetString() == "URGENTE";
+            return (folio, valido) switch
+            {
+                (FolioSangreCaido, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.Created, $$"""{"folio":"SOL-ADIC-{{cuerpo.GetProperty("uidSolicitudOrigen").GetString()}}","estado":"recibida"}"""),
+            };
+        }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -157,6 +180,11 @@ public static class ModulosFalsos
             if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/v1/disponibilidad")
             {
                 return Disponibilidad(request.RequestUri.Query.TrimStart('?'));
+            }
+
+            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath.EndsWith(RutaAdicionales, StringComparison.Ordinal))
+            {
+                return await AdicionalAsync(request, cancellationToken);
             }
 
             if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath.EndsWith(RutaCancelacion, StringComparison.Ordinal))

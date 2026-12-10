@@ -22,4 +22,6 @@ public static class TiposRespuesta
     public const string RegistroAnestesico = "registroAnestesico";
     public const string NotaPostoperatoria = "notaPostoperatoria";
     public const string ProgramacionCirugia = "programacionCirugia";
+    public const string SangreCirugia = "sangreCirugia";
+    public const string PedidoSangre = "pedidoSangre";
 }

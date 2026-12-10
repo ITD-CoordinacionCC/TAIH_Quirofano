@@ -33,6 +33,10 @@ public static class Rutas
 
     public static string Terminacion(string folioCirugia) => $"{Cirugias}/{folioCirugia}/terminacion";
 
+    public static string Sangre(string folioCirugia) => $"{Cirugias}/{folioCirugia}/sangre";
+
+    public static string SangreAdicional(string folioCirugia) => $"{Sangre(folioCirugia)}/adicionales";
+
     public static string ProgramacionCirugia(string folioCirugia) => $"{Cirugias}/{folioCirugia}/programacion";
 
     public static string Reprogramacion(string folioCirugia) => $"{Cirugias}/{folioCirugia}/reprogramacion";

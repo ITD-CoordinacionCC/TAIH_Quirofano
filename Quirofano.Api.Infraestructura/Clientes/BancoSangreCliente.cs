@@ -6,7 +6,7 @@ using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
-/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 a ENV-007).</summary>
+/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 a ENV-008).</summary>
 public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(cliente), IBancoSangreCliente
 {
     public const string RutaSolicitudes = "api/v1/solicitudes";
@@ -69,6 +69,16 @@ public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(clien
             return RespuestaModulo<int?>.SinRespuesta();
         }
     }
+
+    /// <summary>ENV-008: el adicional va sobre el folio de la reserva; 201 o 200 traen el folio del adicional.</summary>
+    public Task<RespuestaModulo<string>> PedirAdicionalAsync(string folioReserva, PedidoAdicionalSangre pedido, CancellationToken cancelacion) =>
+        EnviarAsync(
+            new HttpRequestMessage(HttpMethod.Post, $"{RutaSolicitudes}/{Uri.EscapeDataString(folioReserva)}/adicionales")
+            {
+                Content = JsonContent.Create(pedido),
+            },
+            InterpretarAsync,
+            cancelacion);
 
     /// <summary>ENV-007: 200 si la acepta; 409 si la solicitud ya se entregó completa y no queda nada que liberar.</summary>
     public Task<RespuestaModulo<bool>> CancelarSolicitudAsync(string folio, CancelacionSangre cancelacion, CancellationToken token) =>

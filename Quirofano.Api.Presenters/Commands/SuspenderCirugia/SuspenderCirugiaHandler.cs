@@ -35,7 +35,8 @@ public sealed class SuspenderCirugiaHandler(
             return rechazo;
         }
 
-        if (!await ReglasMovimientos.LiberarSangreAsync(bancoSangre, previa!, motivo, cancelacion))
+        var folios = await programacion.ConsultarFoliosSangreAsync(conexion, previa!.Id, cancelacion);
+        if (!await ReglasMovimientos.LiberarSangreAsync(bancoSangre, folios, motivo, cancelacion))
         {
             return ReglasMovimientos.BancoSangreNoLibero();
         }
