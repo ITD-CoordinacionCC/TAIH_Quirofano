@@ -23,6 +23,19 @@ public static class Constantes
     public const string TipoEntregaRecuperacion = "entregaRecuperacion";
     public const string TipoRegistroAnestesico = "registroAnestesico";
     public const string TipoNotaPostoperatoria = "notaPostoperatoria";
+    public const string TipoProgramacionCirugia = "programacionCirugia";
+
+    /// <summary>Catálogo de motivos para reprogramar, suspender o cancelar (QX-04.4); la API lo vuelve a validar.</summary>
+    public static readonly List<string> MotivosMovimiento =
+    [
+        "PACIENTE_NO_APTO", "PACIENTE_NO_SE_PRESENTO", "SOLICITUD_DEL_PACIENTE", "DECISION_MEDICA", "FALTA_DE_SANGRE",
+        "FALTA_DE_INSUMOS", "FALTA_DE_PERSONAL", "SALA_NO_DISPONIBLE", "EMERGENCIA",
+    ];
+
+    /// <summary>Estados en los que la API permite cada cambio (QX-04).</summary>
+    public static readonly List<string> EstadosReprogramar = ["PROGRAMADA"];
+    public static readonly List<string> EstadosSuspender = ["PROGRAMADA", "EN_PREPARACION"];
+    public static readonly List<string> EstadosCancelar = ["PROGRAMADA", "EN_PREPARACION", "SUSPENDIDA"];
 
     /// <summary>Estados en los que se registra la anestesia (QX-08); la API los vuelve a validar.</summary>
     public static readonly List<string> EstadosAnestesia = ["EN_PREPARACION", "EN_CURSO", "TERMINADA"];

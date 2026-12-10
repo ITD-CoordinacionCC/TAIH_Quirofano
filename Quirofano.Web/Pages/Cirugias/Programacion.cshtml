@@ -1,0 +1,104 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.ProgramacionPageModel
+@{
+    ViewData["Title"] = "Reprogramar, suspender o cancelar";
+}
+
+<h1 class="h3 mb-3">Reprogramar, suspender o cancelar</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Cirugia is { } cirugia)
+{
+    <h2 class="h5">@cirugia.FolioCirugia <span class="badge text-bg-secondary">@cirugia.Estado</span></h2>
+    <p>Sala @cirugia.ClaveSala, de @ProgramacionPageModel.Hora(cirugia.InicioProgramado) a @ProgramacionPageModel.Hora(cirugia.FinProgramado).</p>
+    @if (cirugia.UltimoMovimiento is { } movimiento)
+    {
+        <p>Último movimiento: @movimiento.Tipo (@movimiento.Motivo) el @ProgramacionPageModel.Hora(movimiento.Fecha).</p>
+    }
+    @if (cirugia.MotivoCancelacion is not null)
+    {
+        <p>Motivo de la cancelación: @cirugia.MotivoCancelacion</p>
+    }
+
+    @if (Model.PuedeReprogramar)
+    {
+        <form method="post" asp-page-handler="Reprogramar" class="card card-body mb-3">
+            <h3 class="h6">Reprogramar</h3>
+            <input type="hidden" name="Reprogramacion.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <div class="row g-2">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="reprogramacion-sala">Sala</label>
+                    <select class="form-select" id="reprogramacion-sala" name="Reprogramacion.ClaveSala">
+                        @foreach (var sala in Model.Salas)
+                        {
+                            <option value="@sala.ClaveSala" selected="@(sala.ClaveSala == cirugia.ClaveSala)">@sala.ClaveSala, @sala.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="reprogramacion-inicio">Nuevo inicio</label>
+                    <input class="form-control" id="reprogramacion-inicio" name="Reprogramacion.InicioProgramado" type="datetime-local" />
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="reprogramacion-motivo">Motivo</label>
+                    <select class="form-select" id="reprogramacion-motivo" name="Reprogramacion.Motivo" asp-items="@(new SelectList(Model.Motivos))">
+                        <option value="">Elige el motivo</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-2">Reprogramar</button>
+        </form>
+    }
+
+    @if (Model.PuedeSuspender)
+    {
+        <form method="post" asp-page-handler="Suspender" class="card card-body mb-3">
+            <h3 class="h6">Suspender</h3>
+            <input type="hidden" name="Suspension.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <label class="form-label" for="suspension-motivo">Motivo</label>
+            <select class="form-select" id="suspension-motivo" name="Suspension.Motivo" asp-items="@(new SelectList(Model.Motivos))">
+                <option value="">Elige el motivo</option>
+            </select>
+            <button type="submit" class="btn btn-warning mt-2">Suspender</button>
+        </form>
+    }
+
+    @if (Model.PuedeCancelar)
+    {
+        <form method="post" asp-page-handler="Cancelar" class="card card-body mb-3">
+            <h3 class="h6">Cancelar</h3>
+            <input type="hidden" name="Cancelacion.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <label class="form-label" for="cancelacion-motivo">Motivo</label>
+            <select class="form-select" id="cancelacion-motivo" name="Cancelacion.Motivo" asp-items="@(new SelectList(Model.Motivos))">
+                <option value="">Elige el motivo</option>
+            </select>
+            <button type="submit" class="btn btn-danger mt-2">Cancelar cirugía</button>
+        </form>
+    }
+
+    @if (!Model.PuedeSuspender && !Model.PuedeCancelar)
+    {
+        <p class="text-body-secondary">En este estado la cirugía ya no se reprograma, suspende ni cancela.</p>
+    }
+}
