@@ -12,10 +12,10 @@ public class QuirofanoWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
 {
     private readonly QuirofanoApiPruebasFactory api = new();
 
-    public HttpClient CrearCliente() => CreateClient(new WebApplicationFactoryClientOptions
+    public HttpClient CrearCliente(string direccion = "https://localhost") => CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false,
-        BaseAddress = new Uri("https://localhost"),
+        BaseAddress = new Uri(direccion),
     });
 
     public async Task InitializeAsync() => await api.PrepararAsync();
@@ -29,9 +29,15 @@ public class QuirofanoWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
     /// <summary>Handler con el que el cliente tipado llega a la API: por defecto, su servidor de pruebas.</summary>
     protected virtual HttpMessageHandler CrearHandlerApi() => api.Server.CreateHandler();
 
+    /// <summary>Ajustes extra de las factories derivadas.</summary>
+    protected virtual void ConfigurarAjustes(IWebHostBuilder builder)
+    {
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Api:Url", "http://localhost/");
+        ConfigurarAjustes(builder);
         builder.ConfigureTestServices(servicios =>
         {
             servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio));
