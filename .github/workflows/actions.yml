@@ -14,6 +14,25 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Base exclusiva de pruebas: PostgreSQL 18 desechable que solo vive durante el job.
+    # Las pruebas crean en ella la base quirofano_pruebas con database/scripts.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: qx_pruebas
+          POSTGRES_PASSWORD: qx_pruebas_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qx_pruebas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      QX_PRUEBAS_CONEXION: Host=localhost;Port=5432;Username=qx_pruebas;Password=qx_pruebas_ci;Database=postgres
     steps:
       - name: Revision de codigo
         uses: actions/checkout@v7
