@@ -2,7 +2,10 @@ using Quirofano.Web.Models;
 
 namespace Quirofano.Web.Services;
 
-/// <summary>Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), lista de cirugía segura, conteo y terminación (QX-07).</summary>
+/// <summary>
+/// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
+/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07).
+/// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
     public Task<ResultadoApi<ListaCirugiaSeguraModel>> ConsultarCirugiaSeguraAsync(string folioCirugia, CancellationToken cancelacion) =>
@@ -41,11 +44,38 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<VerificacionCirugiaModel>> ConsultarVerificacionAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<VerificacionCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/verificacion"), cancelacion);
+
+    public Task<ResultadoApi<EncargadoModel>> AsignarEncargadoAsync(EncargadoForm encargado, CancellationToken cancelacion) =>
+        EnviarAsync<EncargadoModel>(
+            new HttpRequestMessage(HttpMethod.Put, $"{Ruta(encargado.FolioCirugia)}/verificacion/encargado")
+            {
+                Content = Cuerpo(Constantes.TipoEncargadoVerificacion, new Encargado(encargado.Usuario)),
+            },
+            cancelacion);
+
+    public Task<ResultadoApi<VerificacionResultadoModel>> RegistrarVerificacionAsync(VerificacionForm verificacion, CancellationToken cancelacion) =>
+        EnviarAsync<VerificacionResultadoModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(verificacion.FolioCirugia)}/verificacion")
+            {
+                Content = Cuerpo(
+                    Constantes.TipoVerificacionPreoperatoria,
+                    new PuntosContestados(verificacion.Respuestas.Select(r => new Respuesta(r.Key, r.Value)).ToList())),
+            },
+            cancelacion);
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
 
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
+
+    private sealed record Encargado(string Usuario);
+
+    private sealed record PuntosContestados(List<Respuesta> Respuestas);
+
+    private sealed record Respuesta(string Punto, bool? Cumplido);
 
     private sealed record Conteo(
         int? GasasEntregadas, int? GasasContadas, int? InstrumentalEntregado, int? InstrumentalContado, int? InstrumentalNoUtilizado);

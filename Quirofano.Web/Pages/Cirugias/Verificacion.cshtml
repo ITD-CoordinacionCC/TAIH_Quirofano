@@ -1,0 +1,115 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.VerificacionModel
+@{
+    ViewData["Title"] = "Verificación preoperatoria";
+}
+
+<h1 class="h3 mb-3">Verificación preoperatoria</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Verificacion is { } verificacion)
+{
+    <h2 class="h5">@verificacion.FolioCirugia <span class="badge text-bg-secondary">@verificacion.EstadoCirugia</span></h2>
+    <p>Encargado: <strong>@(verificacion.Encargado ?? "sin asignar")</strong></p>
+
+    @if (verificacion.UltimaVerificacion is { } ultima)
+    {
+        <div class="alert alert-info" role="status">
+            Última verificación: <strong>@ultima.Resultado</strong>, por @ultima.Responsable el @VerificacionModel.Hora(ultima.RegistradaEn).
+            @if (ultima.Motivo is not null)
+            {
+                <br />@ultima.Motivo
+            }
+        </div>
+    }
+
+    @if (Model.Programada)
+    {
+        <form method="post" asp-page-handler="Encargado" class="row g-2 align-items-end mb-4">
+            <input type="hidden" name="Encargado.FolioCirugia" value="@verificacion.FolioCirugia" />
+            <div class="col-12 col-md-6">
+                <label class="form-label" asp-for="Encargado.Usuario"></label>
+                <input class="form-control" asp-for="Encargado.Usuario" maxlength="60" />
+            </div>
+            <div class="col-12 col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100">Asignar encargado</button>
+            </div>
+        </form>
+    }
+
+    @if (verificacion.Antecedentes is { } antecedentes)
+    {
+        <h3 class="h6">Identidad (Trabajo Social): @antecedentes.Identidad.Estado</h3>
+        @if (antecedentes.Identidad.Paciente is { } paciente)
+        {
+            <p>@paciente.NombreCompleto <span class="small text-body-secondary">@paciente.Curp</span></p>
+        }
+
+        <h3 class="h6">Resumen clínico (Expediente): @antecedentes.ResumenClinico.Estado</h3>
+        @if (antecedentes.ResumenClinico.Resumen is { } resumen)
+        {
+            <p>Grupo sanguíneo: @resumen.GrupoSanguineo @resumen.Rh</p>
+            <ul>
+                @foreach (var alergia in resumen.Alergias)
+                {
+                    <li>Alergia: @alergia.Sustancia (@alergia.Reaccion, @alergia.Gravedad)</li>
+                }
+                @foreach (var diagnostico in resumen.Diagnosticos)
+                {
+                    <li>Diagnóstico: @diagnostico.CodigoCie10 @diagnostico.Descripcion (@diagnostico.Fecha)</li>
+                }
+                @foreach (var medicamento in resumen.MedicamentosActuales)
+                {
+                    <li>Medicamento: @medicamento.Nombre @medicamento.Dosis</li>
+                }
+            </ul>
+        }
+
+        <h3 class="h6">Sangre (Banco de Sangre): @antecedentes.Sangre.Estado</h3>
+        @if (antecedentes.Sangre.Componente is not null)
+        {
+            <p>@antecedentes.Sangre.Componente: @(antecedentes.Sangre.Disponibles?.ToString() ?? "sin dato") unidades disponibles</p>
+        }
+
+        <form method="post" asp-page-handler="Verificar" class="mt-3">
+            <input type="hidden" name="Verificacion.FolioCirugia" value="@verificacion.FolioCirugia" />
+            <table class="table table-sm">
+                <thead>
+                    <tr><th scope="col">Punto</th><th scope="col">Sí</th><th scope="col">No</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var punto in verificacion.Puntos)
+                    {
+                        <tr>
+                            <td>@punto</td>
+                            <td><input class="form-check-input" type="radio" name="Verificacion.Respuestas[@punto]" value="true" aria-label="@punto: sí" /></td>
+                            <td><input class="form-check-input" type="radio" name="Verificacion.Respuestas[@punto]" value="false" aria-label="@punto: no" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary">Registrar verificación</button>
+        </form>
+    }
+}

@@ -22,6 +22,12 @@ public static class Rutas
     public const string RegistrarConteo = "/Cirugias/CirugiaSegura?handler=Conteo";
     public const string Terminar = "/Cirugias/CirugiaSegura?handler=Terminar";
 
+    public const string Verificacion = "/Cirugias/Verificacion";
+    public const string AsignarEncargado = "/Cirugias/Verificacion?handler=Encargado";
+    public const string Verificar = "/Cirugias/Verificacion?handler=Verificar";
+
+    public static string VerificacionDe(string folio) => $"{Verificacion}?folio={folio}";
+
     public static string EquipoDe(string folio) => $"{Equipo}?folio={folio}";
 
     public static string CirugiaSeguraDe(string folio) => $"{CirugiaSegura}?folio={folio}";
