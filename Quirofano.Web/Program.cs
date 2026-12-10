@@ -21,6 +21,8 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
-app.MapHealthChecks(DependencyContainer.RutaSalud);
+app.MapHealthChecks(DependencyContainer.RutaSalud).AllowAnonymous();
 
 app.Run();
+
+public partial class Program;
