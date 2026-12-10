@@ -24,4 +24,7 @@ public static class TiposRespuesta
     public const string ProgramacionCirugia = "programacionCirugia";
     public const string SangreCirugia = "sangreCirugia";
     public const string PedidoSangre = "pedidoSangre";
+    public const string EstudioImagen = "estudioImagen";
+    public const string EstudiosImagenCirugia = "estudiosImagenCirugia";
+    public const string ConfirmacionEstudioImagen = "confirmacionEstudioImagen";
 }

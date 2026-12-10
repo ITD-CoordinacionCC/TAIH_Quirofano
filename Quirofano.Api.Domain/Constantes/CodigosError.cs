@@ -44,6 +44,11 @@ public static class CodigosError
     public const string NotaYaRegistrada = "NOTA_YA_REGISTRADA";
     public const string MotivoInvalido = "MOTIVO_INVALIDO";
     public const string SangreSinReserva = "SANGRE_SIN_RESERVA";
+    public const string EstudioImagenInvalido = "ESTUDIO_IMAGEN_INVALIDO";
+    public const string IndicacionesEstudioInvalidas = "INDICACIONES_ESTUDIO_INVALIDAS";
+    public const string CirujanoInvalido = "CIRUJANO_INVALIDO";
+    public const string EstudioImagenNoEncontrado = "ESTUDIO_IMAGEN_NO_ENCONTRADO";
+    public const string ImagenologiaNoDisponible = "IMAGENOLOGIA_NO_DISPONIBLE";
     public const string PacienteYaEntregado = "PACIENTE_YA_ENTREGADO";
     public const string ReservaCamaNoEncontrada = "RESERVA_CAMA_NO_ENCONTRADA";
     public const string ReservaCamaRechazada = "RESERVA_CAMA_RECHAZADA";

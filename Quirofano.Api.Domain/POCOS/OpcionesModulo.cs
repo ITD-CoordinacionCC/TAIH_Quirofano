@@ -8,6 +8,7 @@ public sealed class OpcionesModulo
     public const string Piso = "Piso";
     public const string TrabajoSocial = "TrabajoSocial";
     public const string Expediente = "Expediente";
+    public const string Imagenologia = "Imagenologia";
 
     public string Url { get; init; } = string.Empty;
 

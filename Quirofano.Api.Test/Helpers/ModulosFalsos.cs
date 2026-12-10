@@ -12,9 +12,9 @@ using Microsoft.IdentityModel.Tokens;
 namespace Quirofano.Api.Test.Helpers;
 
 /// <summary>
-/// Banco de Sangre, Piso, Trabajo Social y Expediente falsos para las pruebas (CLAUDE.md, sección
+/// Banco de Sangre, Piso, Trabajo Social, Expediente e Imagenología falsos para las pruebas (CLAUDE.md, sección
 /// 15): nunca se llama a otro módulo ni a un simulador. Responden según el contrato acordado
-/// (ENV-001 a ENV-008, ENV-014 y ENV-015), validan el token de servicio de Quirófano y guardan lo que reciben para
+/// (ENV-001 a ENV-008 y ENV-014 a ENV-017), validan el token de servicio de Quirófano y guardan lo que reciben para
 /// revisarlo en la prueba. Ciertos pacientes y personas provocan las fallas, como en los simuladores. Quirofano.Web.Test
 /// enlaza este mismo archivo.
 /// </summary>
@@ -56,6 +56,24 @@ public static class ModulosFalsos
 
     private const string ClienteBancoSangre = "IBancoSangreCliente";
     private const string ClienteExpediente = "IExpedienteCliente";
+    private const string ClienteImagenologia = "IImagenologiaCliente";
+
+    /// <summary>Paciente cuya cirugía no logra pedir estudios: Imagenología responde 503 (ENV-016).</summary>
+    public const string PacienteImagenologiaCaida = "00000000-0000-0000-0000-000000001223";
+
+    /// <summary>ENV-017: Imagenología tiene una fluoroscopía con este prefijo de folio.</summary>
+    public const string FolioImagenFluoroscopia = "IMG-T-FLUORO";
+
+    /// <summary>ENV-017: Imagenología tiene una radiografía portátil con este prefijo de folio.</summary>
+    public const string FolioImagenRadiografia = "IMG-T-RX";
+
+    public const string FolioImagenCaida = "IMG-T-CAIDA";
+
+    /// <summary>Lo que Imagenología respondió como fechaActualizacion (ENV-017).</summary>
+    public const string FechaImagenologia = "2026-12-10T01:30:00";
+
+    /// <summary>Las solicitudes que recibió Imagenología, por claveOrigen (ENV-016).</summary>
+    public static ConcurrentDictionary<string, JsonElement> SolicitudesImagen { get; } = new();
     private const string ClienteTrabajoSocial = "ITrabajoSocialCliente";
     private const string ClientePiso = "IPisoCliente";
 
@@ -103,6 +121,7 @@ public static class ModulosFalsos
         builder.UseSetting("Modulos:Piso:Url", "http://piso.pruebas");
         builder.UseSetting("Modulos:TrabajoSocial:Url", "http://trabajo-social.pruebas");
         builder.UseSetting("Modulos:Expediente:Url", "http://expediente.pruebas");
+        builder.UseSetting("Modulos:Imagenologia:Url", "http://imagenologia.pruebas");
         builder.ConfigureTestServices(servicios =>
         {
             servicios.Configure<HttpClientFactoryOptions>(ClienteBancoSangre, opciones =>
@@ -113,6 +132,8 @@ public static class ModulosFalsos
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new ExpedienteFalso()));
             servicios.Configure<HttpClientFactoryOptions>(ClienteTrabajoSocial, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new TrabajoSocialFalso()));
+            servicios.Configure<HttpClientFactoryOptions>(ClienteImagenologia, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new ImagenologiaFalso()));
         });
     }
 
@@ -318,6 +339,75 @@ public static class ModulosFalsos
                 })),
             };
         }
+    }
+
+    /// <summary>ENV-016: POST api/solicitudes, y ENV-017: GET api/solicitudes/{folio}, en { data: { type, attributes } }.</summary>
+    private sealed class ImagenologiaFalso : HttpMessageHandler
+    {
+        private const string RutaSolicitudes = "/api/solicitudes";
+        private const string PrefijoFolio = "IMG-";
+        private static readonly List<string> Estudios = ["FLUOROSCOPIA", "RADIOGRAFIA_PORTATIL"];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var ruta = request.RequestUri!.AbsolutePath;
+            if (!await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            return request.Method == HttpMethod.Post && ruta == RutaSolicitudes
+                ? Solicitud(JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data"))
+                : Consulta(Uri.UnescapeDataString(ruta[(RutaSolicitudes.Length + 1)..]));
+        }
+
+        /// <summary>Repetidos por claveOrigen: responde 200 con el mismo folio.</summary>
+        private static HttpResponseMessage Solicitud(JsonElement datos)
+        {
+            var atributos = datos.GetProperty("attributes").Clone();
+            var clave = atributos.GetProperty("claveOrigen").GetString()!;
+            var nueva = SolicitudesImagen.TryAdd(clave, atributos);
+            var cuerpo = Cuerpo(new { folioSolicitud = PrefijoFolio + clave, estado = "SOLICITADA" });
+            return (atributos.GetProperty("pacienteUuid").GetString(), SolicitudValida(datos, atributos), nueva) switch
+            {
+                (PacienteImagenologiaCaida, _, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, false, _) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                (_, _, true) => Json(HttpStatusCode.Created, cuerpo),
+                _ => Json(HttpStatusCode.OK, cuerpo),
+            };
+        }
+
+        private static bool SolicitudValida(JsonElement datos, JsonElement atributos) =>
+            datos.GetProperty("type").GetString() == "solicitudEstudio"
+            && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+            && Estudios.Contains(atributos.GetProperty("estudio").GetString()!)
+            && atributos.GetProperty("prioridad").GetString() == "URGENTE"
+            && atributos.GetProperty("indicaciones").GetString()!.StartsWith("Sala ", StringComparison.Ordinal)
+            && Texto(atributos, "folioReferencia") && Texto(atributos, "pacienteUuid") && Texto(atributos, "medicoSolicitanteUuid");
+
+        /// <summary>Un folio que dio, o uno de los prefijos de prueba; cualquier otro, 404.</summary>
+        private static HttpResponseMessage Consulta(string folio)
+        {
+            var recibida = folio.StartsWith(PrefijoFolio, StringComparison.Ordinal)
+                && SolicitudesImagen.TryGetValue(folio[PrefijoFolio.Length..], out var atributos)
+                ? atributos.GetProperty("estudio").GetString()
+                : null;
+            var estudio = folio switch
+            {
+                _ when folio.StartsWith(FolioImagenFluoroscopia, StringComparison.Ordinal) => "FLUOROSCOPIA",
+                _ when folio.StartsWith(FolioImagenRadiografia, StringComparison.Ordinal) => "RADIOGRAFIA_PORTATIL",
+                _ => recibida,
+            };
+            return (folio, estudio) switch
+            {
+                (FolioImagenCaida, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, null) => Json(HttpStatusCode.NotFound, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.OK, Cuerpo(new { folioSolicitud = folio, estudio, estado = "PROGRAMADA", fechaActualizacion = FechaImagenologia })),
+            };
+        }
+
+        private static string Cuerpo(object atributos) =>
+            JsonSerializer.Serialize(new { data = new { type = "solicitudEstudio", attributes = atributos } });
     }
 
     /// <summary>

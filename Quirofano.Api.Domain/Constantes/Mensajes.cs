@@ -195,6 +195,23 @@ public static class Mensajes
 
     public const string UnidadesPedidoInvalidas = "Las unidades son obligatorias y deben ir de 1 a 20.";
 
+    public const string EstudioImagenInvalido = "El estudio debe ser FLUOROSCOPIA o RADIOGRAFIA_PORTATIL.";
+
+    public const string IndicacionesEstudioInvalidas =
+        "Las indicaciones del estudio son obligatorias y no pueden pasar de 250 caracteres.";
+
+    public const string FaltaCirujanoEstudio = "Falta el cirujano que pide el estudio.";
+
+    /// <summary>{0}: la persona; {1}: el folio de la cirugía.</summary>
+    public const string CirujanoEstudioInvalido = "La persona {0} no es cirujano del equipo de la cirugía {1}.";
+
+    /// <summary>{0}: el folio de Imagenología; {1}: el folio de la cirugía.</summary>
+    public const string EstudioImagenNoEncontrado = "El estudio {0} no se pidió para la cirugía {1}.";
+
+    public const string ImagenologiaNoRecibio = "Imagenología no recibió el pedido del estudio; no se registró. Intenta más tarde.";
+
+    public const string ImagenologiaNoRespondio = "Imagenología no respondió; no se pudo confirmar el estudio. Intenta más tarde.";
+
     public const string BancoSangreNoRecibioPedido =
         "Banco de Sangre no recibió el pedido urgente de sangre; no se registró. Intenta más tarde.";
 
