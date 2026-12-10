@@ -22,7 +22,7 @@ public static class SalasWebPrueba
         SELECT '{Folio}', sa.id, 'EN_CURSO', so.id, '2026-12-10T01:00:00', '2026-12-10T03:00:00'
         FROM salas sa, solicitudes_cirugia so
         WHERE sa.clave_sala = '{ConCirugia}' AND so.folio = 'QX-SOL-W-0001';
-        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)
-            SELECT id, '{PersonalAsignado}' FROM cirugias WHERE folio = '{Folio}';
+        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
+            SELECT id, '{PersonalAsignado}', 'CIRUJANO', 'Persona de prueba' FROM cirugias WHERE folio = '{Folio}';
         """;
 }
