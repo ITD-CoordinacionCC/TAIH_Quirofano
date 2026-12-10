@@ -15,6 +15,11 @@ public static class Constantes
     public const string RutaCirugias = "api/interna/cirugias";
     public const string TipoFaseCirugiaSegura = "faseCirugiaSegura";
     public const string TipoConteoQuirurgico = "conteoQuirurgico";
+    public const string TipoIntegranteEquipo = "integranteEquipo";
+
+    /// <summary>Roles del equipo quirúrgico (QX-05.1); la API los vuelve a validar.</summary>
+    public static readonly List<string> RolesEquipo =
+        ["CIRUJANO", "AYUDANTE", "ANESTESIOLOGO", "INSTRUMENTISTA", "CIRCULANTE", "RESIDENTE", "PERFUSIONISTA"];
     public const string ServicioNoDisponible = "No se pudo completar la operación en este momento. Intenta más tarde.";
     public const string PaginaLogin = "/Login";
     public const string PaginaInicio = "/Index";
