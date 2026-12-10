@@ -21,6 +21,12 @@ public static class Constantes
     public const string EstadoProgramada = "PROGRAMADA";
     public const string EstadoTerminada = "TERMINADA";
     public const string TipoEntregaRecuperacion = "entregaRecuperacion";
+    public const string TipoRegistroAnestesico = "registroAnestesico";
+
+    /// <summary>Estados en los que se registra la anestesia (QX-08); la API los vuelve a validar.</summary>
+    public static readonly List<string> EstadosAnestesia = ["EN_PREPARACION", "EN_CURSO", "TERMINADA"];
+
+    public static readonly List<int> ClasificacionesAsa = [1, 2, 3, 4, 5, 6];
 
     /// <summary>Tipos de anestesia que se informan a Piso (QX-13.1); la API los vuelve a validar.</summary>
     public static readonly List<string> TiposAnestesia = ["GENERAL", "REGIONAL", "LOCAL", "SEDACION"];

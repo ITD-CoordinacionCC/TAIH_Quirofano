@@ -26,6 +26,10 @@ public static class Rutas
     public const string AsignarEncargado = "/Cirugias/Verificacion?handler=Encargado";
     public const string Verificar = "/Cirugias/Verificacion?handler=Verificar";
 
+    public const string Anestesia = "/Cirugias/Anestesia";
+
+    public static string AnestesiaDe(string folio) => $"{Anestesia}?folio={folio}";
+
     public const string Entrega = "/Cirugias/Entrega";
 
     public static string EntregaDe(string folio) => $"{Entrega}?folio={folio}";
