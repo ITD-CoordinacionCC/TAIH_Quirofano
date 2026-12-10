@@ -8,4 +8,8 @@ public static class Rutas
     public const string LoginConRegreso = "/Login?ReturnUrl=%2F";
     public const string Salir = "/Login?handler=Salir";
     public const string Error = "/Error";
+    public const string Salas = "/Salas";
+    public const string Registrar = "/Salas?handler=Registrar";
+    public const string CambiarEstado = "/Salas?handler=CambiarEstado";
+    public const string Acceso = "/Salas/Acceso";
 }

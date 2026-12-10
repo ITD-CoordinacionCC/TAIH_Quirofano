@@ -36,6 +36,21 @@ public static partial class WebCliente
         }));
     }
 
+    /// <summary>Envía un formulario de la página con su token antifalsificación.</summary>
+    public static async Task<HttpResponseMessage> EnviarFormularioAsync(
+        HttpClient cliente, string rutaPagina, string rutaEnvio, Dictionary<string, string> campos)
+    {
+        campos[CampoAntifalsificacion] = await ObtenerTokenAntifalsificacionAsync(cliente, rutaPagina);
+        return await cliente.PostAsync(rutaEnvio, new FormUrlEncodedContent(campos));
+    }
+
+    /// <summary>El HTML de la página, ya decodificado (Razor codifica los acentos).</summary>
+    public static async Task<string> LeerPaginaAsync(HttpClient cliente, string ruta) =>
+        WebUtility.HtmlDecode(await cliente.GetStringAsync(ruta));
+
+    public static async Task<string> LeerAsync(HttpResponseMessage respuesta) =>
+        WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync());
+
     public static string? CookieDeSesion(HttpResponseMessage respuesta) =>
         respuesta.Headers.TryGetValues("Set-Cookie", out var cookies)
             ? cookies.FirstOrDefault(c => c.StartsWith(CookieSesion + "=", StringComparison.Ordinal))

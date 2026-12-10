@@ -1,0 +1,93 @@
+@page
+@model Quirofano.Web.Pages.Salas.IndexModel
+@using Quirofano.Web.Models
+@{
+    ViewData["Title"] = "Salas";
+}
+
+<h1 class="h3 mb-3">Salas quirúrgicas</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th scope="col">Clave</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Estado</th>
+            @if (Model.PuedeAdministrar)
+            {
+                <th scope="col">Cambiar estado</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var sala in Model.Salas)
+        {
+            <tr>
+                <td>@sala.ClaveSala</td>
+                <td>@sala.Nombre</td>
+                <td>@sala.Tipo</td>
+                <td>@sala.Estado</td>
+                @if (Model.PuedeAdministrar)
+                {
+                    <td>
+                        <form method="post" asp-page-handler="CambiarEstado" class="d-flex gap-2">
+                            <input type="hidden" name="claveSala" value="@sala.ClaveSala" />
+                            <select name="estado" class="form-select form-select-sm" aria-label="Nuevo estado de @sala.ClaveSala">
+                                @foreach (var estado in CatalogosSala.Estados)
+                                {
+                                    <option value="@estado" selected="@(estado == sala.Estado)">@estado</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Guardar</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.PuedeAdministrar)
+{
+    <h2 class="h5 mt-4">Registrar sala</h2>
+    <form method="post" asp-page-handler="Registrar" class="row g-2" id="registro-sala">
+        <div class="col-12 col-md-2">
+            <label asp-for="Registro.ClaveSala" class="form-label"></label>
+            <input asp-for="Registro.ClaveSala" class="form-control" />
+            <span asp-validation-for="Registro.ClaveSala" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-4">
+            <label asp-for="Registro.Nombre" class="form-label"></label>
+            <input asp-for="Registro.Nombre" class="form-control" />
+            <span asp-validation-for="Registro.Nombre" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="Registro.Tipo" class="form-label"></label>
+            <select asp-for="Registro.Tipo" asp-items="@(new SelectList(CatalogosSala.Tipos))" class="form-select"></select>
+            <span asp-validation-for="Registro.Tipo" class="text-danger"></span>
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="Registro.Estado" class="form-label"></label>
+            <select asp-for="Registro.Estado" asp-items="@(new SelectList(CatalogosSala.Estados))" class="form-select"></select>
+            <span asp-validation-for="Registro.Estado" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

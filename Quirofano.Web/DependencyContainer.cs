@@ -17,7 +17,7 @@ public static class DependencyContainer
         {
             opciones.Conventions.AuthorizeFolder("/");
             opciones.Conventions.AllowAnonymousToPage(Constantes.PaginaLogin);
-            opciones.Conventions.AllowAnonymousToPage("/Error");
+            opciones.Conventions.AllowAnonymousToPage(Constantes.PaginaError);
         });
         services.AddHealthChecks();
         services.AddSingleton(TimeProvider.System);
@@ -68,11 +68,16 @@ public static class DependencyContainer
             .Bind(configuracion.GetSection(OpcionesApi.Seccion))
             .Validate(o => Uri.TryCreate(o.Url, UriKind.Absolute, out _), "Api:Url debe ser una URL absoluta.")
             .ValidateOnStart();
-        services.AddHttpClient<AutenticacionService>((proveedor, cliente) =>
-        {
-            var api = proveedor.GetRequiredService<IOptions<OpcionesApi>>().Value;
-            cliente.BaseAddress = new Uri(api.Url);
-            cliente.Timeout = TimeSpan.FromSeconds(api.TimeoutSegundos);
-        });
+        services.AddHttpContextAccessor();
+        services.AddTransient<TokenApiHandler>();
+        services.AddHttpClient<AutenticacionService>(ConfigurarCliente);
+        services.AddHttpClient<SalasService>(ConfigurarCliente).AddHttpMessageHandler<TokenApiHandler>();
+    }
+
+    private static void ConfigurarCliente(IServiceProvider proveedor, HttpClient cliente)
+    {
+        var api = proveedor.GetRequiredService<IOptions<OpcionesApi>>().Value;
+        cliente.BaseAddress = new Uri(api.Url);
+        cliente.Timeout = TimeSpan.FromSeconds(api.TimeoutSegundos);
     }
 }

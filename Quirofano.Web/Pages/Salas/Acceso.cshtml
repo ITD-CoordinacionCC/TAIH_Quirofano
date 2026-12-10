@@ -1,0 +1,40 @@
+@page
+@model Quirofano.Web.Pages.Salas.AccesoModel
+@{
+    ViewData["Title"] = "Acceso a sala";
+}
+
+<h1 class="h3 mb-3">Acceso a sala</h1>
+<p>Solo entra el personal asignado a la cirugía que se prepara o está en curso en la sala.</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-3">
+        <label asp-for="ClaveSala" class="form-label">Clave de la sala</label>
+        <input asp-for="ClaveSala" class="form-control" />
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="PersonalUuid" class="form-label">Identificador de la persona (UUID)</label>
+        <input asp-for="PersonalUuid" class="form-control" />
+    </div>
+    <div class="col-12 col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Verificar</button>
+    </div>
+</form>
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (Model.Acceso is { Autorizado: true } autorizado)
+{
+    <div class="alert alert-success" role="status">
+        Acceso autorizado a la sala @autorizado.ClaveSala: está asignado a la cirugía @autorizado.FolioCirugia.
+    </div>
+}
+else if (Model.Acceso is not null)
+{
+    <div class="alert alert-warning" role="status">
+        Acceso negado a la sala @Model.Acceso.ClaveSala: la persona no está asignada a la cirugía que se hace en ella.
+    </div>
+}
