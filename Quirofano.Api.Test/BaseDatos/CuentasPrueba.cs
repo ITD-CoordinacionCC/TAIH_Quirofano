@@ -35,6 +35,10 @@ public static class CuentasPrueba
     public const string SecretoImagen = "secreto-de-prueba-imagen-cirujano";
     public const string Consumos = "prueba-consumos-circulante";
     public const string SecretoConsumos = "secreto-de-prueba-consumos-circulante";
+    public const string ServicioAlm = "prueba-servicio-alm";
+    public const string SecretoServicioAlm = "secreto-de-prueba-servicio-alm";
+    public const string ServicioTs = "prueba-servicio-ts";
+    public const string SecretoServicioTs = "secreto-de-prueba-servicio-ts";
     public const string EquipoJefe = "prueba-equipo-jefe";
     public const string SecretoEquipoJefe = "secreto-de-prueba-equipo-jefe";
     public const string Circulante = "prueba-circulante";
@@ -68,6 +72,8 @@ public static class CuentasPrueba
         [Sangre] = SecretoSangre,
         [Imagen] = SecretoImagen,
         [Consumos] = SecretoConsumos,
+        [ServicioAlm] = SecretoServicioAlm,
+        [ServicioTs] = SecretoServicioTs,
         [VerificacionEnfermeria] = SecretoVerificacionEnfermeria,
         [VerificacionAnestesia] = SecretoVerificacionAnestesia,
         [Circulante] = SecretoCirculante,
@@ -92,6 +98,8 @@ public static class CuentasPrueba
             ('{Sangre}', crypt('{SecretoSangre}', gen_salt('bf', 4)), 'QX_ANESTESIOLOGO', NULL, true),
             ('{Imagen}', crypt('{SecretoImagen}', gen_salt('bf', 4)), 'QX_CIRUJANO', NULL, true),
             ('{Consumos}', crypt('{SecretoConsumos}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
+            ('{ServicioAlm}', crypt('{SecretoServicioAlm}', gen_salt('bf', 4)), 'SERVICIO', 'ALM', true),
+            ('{ServicioTs}', crypt('{SecretoServicioTs}', gen_salt('bf', 4)), 'SERVICIO', 'TS', true),
             ('{EquipoJefe}', crypt('{SecretoEquipoJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
             ('{Circulante}', crypt('{SecretoCirculante}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
             ('{ServicioCe}', crypt('{SecretoServicioCe}', gen_salt('bf', 4)), 'SERVICIO', 'CE', true),
