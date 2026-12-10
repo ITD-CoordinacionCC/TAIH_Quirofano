@@ -24,6 +24,13 @@ public static class Constantes
     public const string TipoRegistroAnestesico = "registroAnestesico";
     public const string TipoNotaPostoperatoria = "notaPostoperatoria";
     public const string TipoProgramacionCirugia = "programacionCirugia";
+    public const string TipoPedidoSangre = "pedidoSangre";
+
+    /// <summary>Se pide sangre urgente mientras la cirugía se prepara o está en curso (QX-11); la API lo vuelve a validar.</summary>
+    public static readonly List<string> EstadosPedirSangre = ["EN_PREPARACION", "EN_CURSO"];
+
+    /// <summary>Catálogo de componentes de Banco de Sangre; la API lo vuelve a validar.</summary>
+    public static readonly List<string> ComponentesSangre = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
 
     /// <summary>Catálogo de motivos para reprogramar, suspender o cancelar (QX-04.4); la API lo vuelve a validar.</summary>
     public static readonly List<string> MotivosMovimiento =

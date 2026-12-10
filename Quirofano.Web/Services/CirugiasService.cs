@@ -5,8 +5,8 @@ namespace Quirofano.Web.Services;
 /// <summary>
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
 /// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
-/// postoperatoria (QX-09), entrega a Piso (QX-13) y reprogramación, suspensión o cancelación
-/// (QX-04).
+/// postoperatoria (QX-09), entrega a Piso (QX-13), reprogramación, suspensión o cancelación
+/// (QX-04) y sangre urgente durante la cirugía (QX-11).
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -144,6 +144,17 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<SangreCirugiaModel>> ConsultarSangreAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<SangreCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/sangre"), cancelacion);
+
+    public Task<ResultadoApi<PedidoSangreModel>> PedirSangreAsync(PedidoSangreForm pedido, CancellationToken cancelacion) =>
+        EnviarAsync<PedidoSangreModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(pedido.FolioCirugia)}/sangre/adicionales")
+            {
+                Content = Cuerpo(Constantes.TipoPedidoSangre, new PedidoSangre(pedido.Componente, pedido.Unidades)),
+            },
+            cancelacion);
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
@@ -151,6 +162,8 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record PedidoSangre(string? Componente, int? Unidades);
 
     private sealed record Reprogramacion(string? ClaveSala, DateTime? InicioProgramado, string? Motivo);
 
