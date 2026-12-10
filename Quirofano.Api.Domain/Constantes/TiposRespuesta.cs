@@ -20,4 +20,5 @@ public static class TiposRespuesta
     public const string VerificacionPreoperatoria = "verificacionPreoperatoria";
     public const string EntregaRecuperacion = "entregaRecuperacion";
     public const string RegistroAnestesico = "registroAnestesico";
+    public const string NotaPostoperatoria = "notaPostoperatoria";
 }

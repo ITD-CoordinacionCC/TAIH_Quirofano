@@ -159,6 +159,32 @@ public static class Mensajes
     public const string ExpedienteNoRecibio =
         "Expediente Clínico no recibió la nota anestésica; no se registró. Intenta más tarde.";
 
+    public const string ExpedienteNoRecibioNota =
+        "Expediente Clínico no recibió la nota postoperatoria; no se registró. Intenta más tarde.";
+
+    public const string FaltaProcedimientoRealizado = "Falta el procedimiento realizado.";
+
+    public const string FaltanHallazgos = "Faltan los hallazgos.";
+
+    public const string FaltaSangrado = "Falta el sangrado en mililitros.";
+
+    public const string FaltanComplicaciones = "Faltan las complicaciones; si no hubo, escribe Ninguna.";
+
+    public const string FaltaCirujano = "Falta el cirujano que firma la nota.";
+
+    public const string NotaTextoLargo =
+        "El procedimiento realizado admite hasta 150 caracteres, los hallazgos hasta 1000 y las complicaciones hasta 500.";
+
+    public const string SangradoInvalido = "El sangrado debe ser de 0 a 20000 mililitros.";
+
+    public const string PiezaInvalida = "Cada pieza enviada a patología lleva una descripción de hasta 200 caracteres.";
+
+    /// <summary>{0}: la persona; {1}: el folio de la cirugía.</summary>
+    public const string CirujanoInvalido = "La persona {0} no es cirujano del equipo de la cirugía {1}.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string NotaYaRegistrada = "La cirugía {0} ya tiene su nota postoperatoria.";
+
     public const string PisoNoRecibio = "Piso no respondió a la entrega; no se registró. Intenta más tarde.";
 
     /// <summary>{0}: los módulos que no respondieron, separados por comas.</summary>

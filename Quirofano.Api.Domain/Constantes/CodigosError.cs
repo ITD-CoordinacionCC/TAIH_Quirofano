@@ -39,6 +39,9 @@ public static class CodigosError
     public const string AnestesiaInvalida = "ANESTESIA_INVALIDA";
     public const string AnestesiaYaRegistrada = "ANESTESIA_YA_REGISTRADA";
     public const string ExpedienteNoDisponible = "EXPEDIENTE_NO_DISPONIBLE";
+    public const string NotaIncompleta = "NOTA_INCOMPLETA";
+    public const string NotaInvalida = "NOTA_INVALIDA";
+    public const string NotaYaRegistrada = "NOTA_YA_REGISTRADA";
     public const string PacienteYaEntregado = "PACIENTE_YA_ENTREGADO";
     public const string ReservaCamaNoEncontrada = "RESERVA_CAMA_NO_ENCONTRADA";
     public const string ReservaCamaRechazada = "RESERVA_CAMA_RECHAZADA";
