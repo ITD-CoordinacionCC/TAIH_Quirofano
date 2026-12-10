@@ -118,6 +118,27 @@ public static class Mensajes
     /// <summary>{0}: los puntos no cumplidos, separados por comas.</summary>
     public const string MotivoNoApta = "Verificación preoperatoria no apta. Puntos no cumplidos: {0}.";
 
+    public const string TipoAnestesiaInvalido = "El tipo de anestesia debe ser GENERAL, REGIONAL, LOCAL o SEDACION.";
+
+    public const string IndicacionesInvalidas =
+        "Las indicaciones postoperatorias son obligatorias y no pueden pasar de 500 caracteres.";
+
+    /// <summary>{0}: la persona; {1}: el folio de la cirugía.</summary>
+    public const string EntregadoPorInvalido = "La persona {0} no es circulante del equipo de la cirugía {1}.";
+
+    public const string EntregadoPorObligatorio = "Falta la circulante que entrega al paciente.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string PacienteYaEntregado = "El paciente de la cirugía {0} ya se entregó a Piso.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string ReservaCamaNoEncontrada = "Piso no tiene la reserva de cama de la cirugía {0}; no se entregó al paciente.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string ReservaCamaRechazada = "Piso rechazó la reserva de cama de la cirugía {0}; no se entregó al paciente.";
+
+    public const string PisoNoRecibio = "Piso no respondió a la entrega; no se registró. Intenta más tarde.";
+
     /// <summary>{0}: los módulos que no respondieron, separados por comas.</summary>
     public const string MotivoNoVerificado = "No se pudo verificar: no respondió {0}.";
 
