@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Quirofano.Api.Domain.Entidades;
+using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Infraestructura.Repository;
 using Quirofano.Api.Presenters.Interfaces;
 
@@ -42,4 +43,8 @@ public sealed class SolicitudesRepositoryQueFalla : ISolicitudesRepository
 
     public Task<SolicitudCirugia?> ObtenerPorFolioAsync(DbConnection conexion, string folio, CancellationToken cancelacion) =>
         real.ObtenerPorFolioAsync(conexion, folio, cancelacion);
+
+    public Task<EstadoSolicitud?> ConsultarEstadoAsync(
+        DbConnection conexion, string folio, List<string> modulosOrigen, CancellationToken cancelacion) =>
+        real.ConsultarEstadoAsync(conexion, folio, modulosOrigen, cancelacion);
 }

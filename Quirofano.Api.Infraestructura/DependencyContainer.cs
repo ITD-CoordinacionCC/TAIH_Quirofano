@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Quirofano.Api.Infraestructura.Clientes;
 using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Infraestructura.Context;
 using Quirofano.Api.Infraestructura.Repository;
@@ -18,6 +20,9 @@ public static class DependencyContainer
         services.AddScoped<ICuentasRepository, CuentasRepository>();
         services.AddScoped<ISalasRepository, SalasRepository>();
         services.AddScoped<ISolicitudesRepository, SolicitudesRepository>();
+        services.AddScoped<ICirugiasRepository, CirugiasRepository>();
+        services.AddScoped<IProcedimientosRepository, ProcedimientosRepository>();
+        services.AddClientesModulos(configuracion);
         services.AddSingleton<IHoraLocal, HoraLocal>();
         services.AddOptions<OpcionesHospital>()
             .Bind(configuracion.GetSection(OpcionesHospital.Seccion))
@@ -31,5 +36,38 @@ public static class DependencyContainer
                 $"Jwt:Llave debe tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
             .ValidateOnStart();
         return services;
+    }
+
+    /// <summary>Un HttpClient tipado por módulo consumido, con su URL, su tiempo de espera y el token de servicio.</summary>
+    private static void AddClientesModulos(this IServiceCollection services, IConfiguration configuracion)
+    {
+        services.AddOptions<OpcionesTokenServicio>()
+            .Bind(configuracion.GetSection(OpcionesTokenServicio.Seccion))
+            .Validate(o => o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,
+                $"TokenServicio:Llave (QX_LLAVE_SERVICIO) debe tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
+            .ValidateOnStart();
+        services.AddSingleton<GeneradorTokenServicio>();
+        services.AddTransient<TokenServicioHandler>();
+        services.AddClienteModulo<IBancoSangreCliente, BancoSangreCliente>(configuracion, OpcionesModulo.BancoSangre);
+        services.AddClienteModulo<IPisoCliente, PisoCliente>(configuracion, OpcionesModulo.Piso);
+    }
+
+    private static void AddClienteModulo<TInterfaz, TCliente>(
+        this IServiceCollection services, IConfiguration configuracion, string modulo)
+        where TInterfaz : class
+        where TCliente : class, TInterfaz
+    {
+        services.AddOptions<OpcionesModulo>(modulo)
+            .Bind(configuracion.GetSection($"{OpcionesModulo.Seccion}:{modulo}"))
+            .Validate(o => Uri.TryCreate(o.Url, UriKind.Absolute, out _) && o.TimeoutSegundos > 0,
+                $"{OpcionesModulo.Seccion}:{modulo} necesita una Url absoluta y TimeoutSegundos mayor que cero.")
+            .ValidateOnStart();
+        services.AddHttpClient<TInterfaz, TCliente>((proveedor, cliente) =>
+            {
+                var opciones = proveedor.GetRequiredService<IOptionsMonitor<OpcionesModulo>>().Get(modulo);
+                cliente.BaseAddress = new Uri(opciones.Url.EndsWith('/') ? opciones.Url : opciones.Url + "/");
+                cliente.Timeout = TimeSpan.FromSeconds(opciones.TimeoutSegundos);
+            })
+            .AddHttpMessageHandler<TokenServicioHandler>();
     }
 }

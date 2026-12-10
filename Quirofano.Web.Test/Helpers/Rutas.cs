@@ -14,4 +14,5 @@ public static class Rutas
     public const string Acceso = "/Salas/Acceso";
     public const string Solicitudes = "/Solicitudes";
     public const string Rechazar = "/Solicitudes?handler=Rechazar";
+    public const string Programar = "/Solicitudes?handler=Programar";
 }

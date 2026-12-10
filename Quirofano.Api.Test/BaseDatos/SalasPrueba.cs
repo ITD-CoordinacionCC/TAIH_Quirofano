@@ -31,12 +31,22 @@ public static class SalasPrueba
             ('{ParaEstado}', 'Sala de prueba para estados', 'GENERAL', 'DISPONIBLE'),
             ('{ConCirugia}', 'Sala de prueba con cirugía', 'URGENCIAS', 'EN_USO'),
             ('{SinCambios}', 'Sala de prueba sin cambios', 'GENERAL', '{EstadoSinCambios}');
-        INSERT INTO cirugias (folio, sala_id, estado)
-            SELECT '{FolioEnCurso}', id, 'EN_CURSO' FROM salas WHERE clave_sala = '{ConCirugia}';
-        INSERT INTO cirugias (folio, sala_id, estado)
-            SELECT 'QX-T-0002', id, 'TERMINADA' FROM salas WHERE clave_sala = '{ConCirugia}';
-        INSERT INTO cirugias (folio, sala_id, estado)
-            SELECT '{FolioEnPreparacion}', id, 'EN_PREPARACION' FROM salas WHERE clave_sala = '{SinCambios}';
+        INSERT INTO solicitudes_cirugia (folio, modulo_origen, folio_referencia, paciente_uuid, procedimiento_id,
+            diagnostico, cie10, tipo_cirugia, requiere_sangre, estado, fecha_solicitud)
+        SELECT v.folio, 'CE', v.folio, gen_random_uuid(), p.id, 'Diagnóstico de prueba', 'K35.8', 'ELECTIVA', false,
+               'PROGRAMADA', '2026-12-08T10:00:00'
+        FROM (VALUES ('QX-SOL-T-0001'), ('QX-SOL-T-0002'), ('QX-SOL-T-0003')) AS v (folio)
+        CROSS JOIN procedimientos p
+        WHERE p.clave_procedimiento = 'PRC-001';
+        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado)
+        SELECT v.folio, sa.id, v.estado, so.id, v.inicio::timestamp, v.fin::timestamp
+        FROM (VALUES
+            ('{FolioEnCurso}', '{ConCirugia}', 'EN_CURSO', 'QX-SOL-T-0001', '2026-12-10T01:00:00', '2026-12-10T03:00:00'),
+            ('QX-T-0002', '{ConCirugia}', 'TERMINADA', 'QX-SOL-T-0002', '2026-12-09T10:00:00', '2026-12-09T11:00:00'),
+            ('{FolioEnPreparacion}', '{SinCambios}', 'EN_PREPARACION', 'QX-SOL-T-0003', '2026-12-10T03:00:00', '2026-12-10T04:00:00')
+        ) AS v (folio, sala, estado, solicitud, inicio, fin)
+        JOIN salas sa ON sa.clave_sala = v.sala
+        JOIN solicitudes_cirugia so ON so.folio = v.solicitud;
         INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)
             SELECT id, '{PersonalEnCurso}' FROM cirugias WHERE folio = '{FolioEnCurso}';
         INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)

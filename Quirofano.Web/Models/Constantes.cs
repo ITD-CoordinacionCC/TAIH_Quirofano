@@ -10,6 +10,8 @@ public static class Constantes
     public const string TipoSala = "sala";
     public const string RutaSolicitudes = "api/interna/solicitudes-cirugia";
     public const string TipoSolicitud = "solicitudCirugia";
+    public const string TipoCirugia = "cirugia";
+    public const string RolCirujano = "QX_CIRUJANO";
     public const string ServicioNoDisponible = "No se pudo completar la operación en este momento. Intenta más tarde.";
     public const string PaginaLogin = "/Login";
     public const string PaginaInicio = "/Index";

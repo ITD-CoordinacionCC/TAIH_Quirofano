@@ -13,8 +13,15 @@ public static class SalasWebPrueba
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES
             ('{ParaEstado}', 'Sala web para estados', 'GENERAL', 'DISPONIBLE'),
             ('{ConCirugia}', 'Sala web con cirugía', 'URGENCIAS', 'EN_USO');
-        INSERT INTO cirugias (folio, sala_id, estado)
-            SELECT '{Folio}', id, 'EN_CURSO' FROM salas WHERE clave_sala = '{ConCirugia}';
+        INSERT INTO solicitudes_cirugia (folio, modulo_origen, folio_referencia, paciente_uuid, procedimiento_id,
+            diagnostico, cie10, tipo_cirugia, requiere_sangre, estado, fecha_solicitud)
+        SELECT 'QX-SOL-W-0001', 'URG', 'URG-W-0000', gen_random_uuid(), id, 'Diagnóstico de prueba', 'K35.8', 'URGENTE', false,
+               'PROGRAMADA', '2026-12-09T22:00:00'
+        FROM procedimientos WHERE clave_procedimiento = 'PRC-001';
+        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado)
+        SELECT '{Folio}', sa.id, 'EN_CURSO', so.id, '2026-12-10T01:00:00', '2026-12-10T03:00:00'
+        FROM salas sa, solicitudes_cirugia so
+        WHERE sa.clave_sala = '{ConCirugia}' AND so.folio = 'QX-SOL-W-0001';
         INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)
             SELECT id, '{PersonalAsignado}' FROM cirugias WHERE folio = '{Folio}';
         """;

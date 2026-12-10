@@ -2,7 +2,7 @@ using Quirofano.Web.Models;
 
 namespace Quirofano.Web.Services;
 
-/// <summary>Cliente HTTP tipado de /api/interna/solicitudes-cirugia (QX-02.5).</summary>
+/// <summary>Cliente HTTP tipado de /api/interna/solicitudes-cirugia (QX-02.5 y QX-03).</summary>
 public sealed class SolicitudesService(HttpClient cliente) : ClienteApi(cliente)
 {
     public Task<ResultadoApi<List<SolicitudModel>>> ConsultarPendientesAsync(CancellationToken cancelacion) =>
@@ -16,5 +16,16 @@ public sealed class SolicitudesService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<CirugiaModel>> ProgramarAsync(ProgramacionForm programacion, CancellationToken cancelacion) =>
+        EnviarAsync<CirugiaModel>(
+            new HttpRequestMessage(
+                HttpMethod.Post, $"{Constantes.RutaSolicitudes}/{Uri.EscapeDataString(programacion.FolioSolicitud)}/programacion")
+            {
+                Content = Cuerpo(Constantes.TipoCirugia, new Programacion(programacion.ClaveSala, programacion.InicioProgramado)),
+            },
+            cancelacion);
+
     private sealed record Rechazo(string Motivo);
+
+    private sealed record Programacion(string ClaveSala, DateTime? InicioProgramado);
 }

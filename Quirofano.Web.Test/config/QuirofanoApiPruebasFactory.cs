@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Quirofano.Api.Test.BaseDatos;
+using Quirofano.Api.Test.Helpers;
 using Quirofano.Web.Test.BaseDatos;
 using Quirofano.Web.Test.Helpers;
 
@@ -28,5 +29,6 @@ public sealed class QuirofanoApiPruebasFactory : WebApplicationFactory<api::Prog
         builder.UseSetting("LimitePeticiones:Token:Limite", LimiteTokenAmplio);
         builder.UseSetting("LimitePeticiones:TokenPorIp:Limite", LimiteTokenAmplio);
         builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio)));
+        ModulosFalsos.Configurar(builder);
     }
 }

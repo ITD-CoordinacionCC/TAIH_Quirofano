@@ -1,0 +1,162 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+
+namespace Quirofano.Api.Test.Helpers;
+
+/// <summary>
+/// Banco de Sangre y Piso falsos para las pruebas (CLAUDE.md, sección 15): nunca se llama a otro
+/// módulo ni a un simulador. Responden según el contrato acordado (ENV-006 y ENV-014), validan el
+/// token de servicio de Quirófano y guardan lo que reciben, por paciente, para revisarlo en la
+/// prueba. Ciertos pacientes provocan las fallas, como en los simuladores. Quirofano.Web.Test
+/// enlaza este mismo archivo.
+/// </summary>
+public static class ModulosFalsos
+{
+    public const string LlaveServicio = "llave-de-servicio-solo-para-las-pruebas-0123456789";
+    public const string PacienteHospitalizado = "00000000-0000-0000-0000-000000000409";
+    public const string PacienteBancoCaido = "00000000-0000-0000-0000-000000000503";
+    public const string PacienteBancoSinConexion = "00000000-0000-0000-0000-000000000504";
+    public const string PacienteBancoTiempoAgotado = "00000000-0000-0000-0000-000000000505";
+    public const string PacienteBancoRespuestaInvalida = "00000000-0000-0000-0000-000000000506";
+    public const string PacientePisoCaido = "00000000-0000-0000-0000-000000000513";
+    public const string PacientePisoSinFolio = "00000000-0000-0000-0000-000000000514";
+
+    private const string ClienteBancoSangre = "IBancoSangreCliente";
+    private const string ClientePiso = "IPisoCliente";
+
+    /// <summary>Lo que recibió Banco de Sangre, por uidPaciente.</summary>
+    public static ConcurrentDictionary<string, JsonElement> PedidosSangre { get; } = new();
+
+    /// <summary>Los atributos que recibió Piso, por pacienteUuid.</summary>
+    public static ConcurrentDictionary<string, JsonElement> PedidosCama { get; } = new();
+
+    public static void Configurar(IWebHostBuilder builder)
+    {
+        builder.UseSetting("TokenServicio:Llave", LlaveServicio);
+        builder.UseSetting("Modulos:BancoSangre:Url", "http://banco-sangre.pruebas");
+        builder.UseSetting("Modulos:Piso:Url", "http://piso.pruebas");
+        builder.ConfigureTestServices(servicios =>
+        {
+            servicios.Configure<HttpClientFactoryOptions>(ClienteBancoSangre, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new BancoSangreFalso()));
+            servicios.Configure<HttpClientFactoryOptions>(ClientePiso, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new PisoFalso()));
+        });
+    }
+
+    /// <summary>El token de servicio de Quirófano: firmado con su llave, emisor hospital-quirofano y modulo QX.</summary>
+    private static async Task<bool> TokenValidoAsync(HttpRequestMessage peticion)
+    {
+        var token = peticion.Headers.Authorization;
+        if (token?.Scheme != "Bearer")
+        {
+            return false;
+        }
+
+        var validacion = await new JsonWebTokenHandler().ValidateTokenAsync(token.Parameter, new TokenValidationParameters
+        {
+            ValidIssuer = "hospital-quirofano",
+            ValidAudience = "hospital-api",
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(LlaveServicio)),
+            ValidateLifetime = false,
+        });
+        return validacion.IsValid
+            && validacion.Claims.TryGetValue("modulo", out var modulo) && Equals(modulo, "QX")
+            && validacion.Claims.TryGetValue("rol", out var rol) && Equals(rol, "SERVICIO");
+    }
+
+    private static HttpResponseMessage Json(HttpStatusCode status, string cuerpo) =>
+        new(status) { Content = new StringContent(cuerpo, Encoding.UTF8, "application/json") };
+
+    private static bool Texto(JsonElement json, string campo) =>
+        json.TryGetProperty(campo, out var valor) && valor.ValueKind == JsonValueKind.String && valor.GetString()!.Length > 0;
+
+    /// <summary>ENV-006: POST api/v1/solicitudes, JSON sin "data".</summary>
+    private sealed class BancoSangreFalso : HttpMessageHandler
+    {
+        private static readonly List<string> Componentes = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
+        private static readonly List<string> Prioridades = ["NORMAL", "URGENTE"];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri!.AbsolutePath != "/api/v1/solicitudes" || !await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            var cuerpo = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.Clone();
+            var paciente = cuerpo.GetProperty("uidPaciente").GetString()!;
+            PedidosSangre[paciente] = cuerpo;
+            return paciente switch
+            {
+                PacienteBancoCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                PacienteBancoSinConexion => throw new HttpRequestException("Banco de Sangre no responde."),
+                PacienteBancoTiempoAgotado => throw new TaskCanceledException("Tiempo agotado."),
+                PacienteBancoRespuestaInvalida => Json(HttpStatusCode.Created, "<html>"),
+                _ when !Valido(cuerpo) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.Created, $$"""{"folio":"SOL-{{cuerpo.GetProperty("uidSolicitudOrigen").GetString()}}","estado":"recibida"}"""),
+            };
+        }
+
+        private static bool Valido(JsonElement cuerpo) =>
+            Texto(cuerpo, "uidSolicitudOrigen")
+            && Componentes.Contains(cuerpo.GetProperty("componente").GetString()!)
+            && cuerpo.GetProperty("cantidad").GetInt32() > 0
+            && Prioridades.Contains(cuerpo.GetProperty("prioridad").GetString()!);
+    }
+
+    /// <summary>ENV-014: POST api/reservas-cama, en { data: { type, attributes } }.</summary>
+    private sealed class PisoFalso : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri!.AbsolutePath != "/api/reservas-cama" || !await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
+            var atributos = datos.GetProperty("attributes").Clone();
+            var paciente = atributos.GetProperty("pacienteUuid").GetString()!;
+            PedidosCama[paciente] = atributos;
+            return paciente switch
+            {
+                PacienteHospitalizado => Json(HttpStatusCode.Conflict, """{"errors":[]}"""),
+                PacientePisoCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                PacientePisoSinFolio => Json(HttpStatusCode.Created, """{"data":{"type":"reservaCama","attributes":{"folioReserva":null}}}"""),
+                _ when !Valida(datos, atributos) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
+                {
+                    data = new
+                    {
+                        type = "reservaCama",
+                        attributes = new
+                        {
+                            folioReserva = "PH-RC-" + atributos.GetProperty("folioReferencia").GetString(),
+                            servicio = "RECUPERACION_QUIRURGICA",
+                            estado = "SOLICITADA",
+                            habitacion = (string?)null,
+                            cama = (string?)null,
+                        },
+                    },
+                })),
+            };
+        }
+
+        private static bool Valida(JsonElement datos, JsonElement atributos) =>
+            datos.GetProperty("type").GetString() == "reservaCama"
+            && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+            && atributos.GetProperty("servicio").GetString() == "RECUPERACION_QUIRURGICA"
+            && Texto(atributos, "claveOrigen")
+            && Texto(atributos, "folioReferencia")
+            && !atributos.GetProperty("fechaIngresoEstimada").GetString()!.EndsWith('Z');
+    }
+}

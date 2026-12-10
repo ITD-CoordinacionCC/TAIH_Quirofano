@@ -13,6 +13,8 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
     private const string ParametroPrefijo = "prefijo";
     private const string ParametroSolicitudId = "solicitud_id_excluida";
     private const string ParametroEstados = "estados";
+    private const string ParametroModulos = "modulos";
+    private const string ParametroSolicitudes = "solicitudes";
 
     private static readonly string ConsultaProcedimiento =
         $"""
@@ -85,7 +87,8 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
 
     private static readonly string ColumnasCompletas =
         $"""
-        s.{SolicitudCirugia.ColumnaFolio.Nombre} AS {nameof(SolicitudCirugia.Folio)},
+        s.{SolicitudCirugia.ColumnaId.Nombre} AS {nameof(SolicitudCirugia.Id)},
+               s.{SolicitudCirugia.ColumnaFolio.Nombre} AS {nameof(SolicitudCirugia.Folio)},
                s.{SolicitudCirugia.ColumnaModuloOrigen.Nombre} AS {nameof(SolicitudCirugia.ModuloOrigen)},
                s.{SolicitudCirugia.ColumnaFolioReferencia.Nombre} AS {nameof(SolicitudCirugia.FolioReferencia)},
                s.{SolicitudCirugia.ColumnaPacienteUuid.Nombre} AS {nameof(SolicitudCirugia.PacienteUuid)},
@@ -98,7 +101,21 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
                s.{SolicitudCirugia.ColumnaUnidadesSangre.Nombre} AS {nameof(SolicitudCirugia.UnidadesSangre)},
                s.{SolicitudCirugia.ColumnaEstado.Nombre} AS {nameof(SolicitudCirugia.Estado)},
                s.{SolicitudCirugia.ColumnaMotivoRechazo.Nombre} AS {nameof(SolicitudCirugia.MotivoRechazo)},
-               s.{SolicitudCirugia.ColumnaFechaSolicitud.Nombre} AS {nameof(SolicitudCirugia.FechaSolicitud)}
+               s.{SolicitudCirugia.ColumnaFechaSolicitud.Nombre} AS {nameof(SolicitudCirugia.FechaSolicitud)},
+               p.{Procedimiento.ColumnaDuracionMinutos.Nombre} AS {nameof(SolicitudCirugia.DuracionMinutos)}
+        """;
+
+    private static readonly string ConsultaSangre =
+        $"""
+        SELECT {SangreEstabilizacion.ColumnaSolicitudId.Nombre} AS {nameof(SangreEstabilizacion.SolicitudId)},
+               {SangreEstabilizacion.ColumnaFolioBancoSangre.Nombre} AS {nameof(SangreEstabilizacion.FolioBancoSangre)},
+               {SangreEstabilizacion.ColumnaComponente.Nombre} AS {nameof(SangreEstabilizacion.Componente)},
+               {SangreEstabilizacion.ColumnaSolicitadas.Nombre} AS {nameof(SangreEstabilizacion.Solicitadas)},
+               {SangreEstabilizacion.ColumnaEntregadas.Nombre} AS {nameof(SangreEstabilizacion.Entregadas)},
+               {SangreEstabilizacion.ColumnaPendientes.Nombre} AS {nameof(SangreEstabilizacion.Pendientes)}
+        FROM {SangreEstabilizacion.Tabla}
+        WHERE {SangreEstabilizacion.ColumnaSolicitudId.Nombre} = ANY(@{ParametroSolicitudes})
+        ORDER BY {SangreEstabilizacion.ColumnaId.Nombre}
         """;
 
     private static readonly string JoinProcedimiento =
@@ -132,6 +149,24 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
         SELECT {ColumnasClave}
         FROM {SolicitudCirugia.Tabla}
         WHERE {SolicitudCirugia.ColumnaFolio.Nombre} = @{SolicitudCirugia.ColumnaFolio.Nombre}
+        """;
+
+    private static readonly string ConsultaEstado =
+        $"""
+        SELECT s.{SolicitudCirugia.ColumnaFolio.Nombre} AS {nameof(EstadoSolicitud.FolioSolicitud)},
+               s.{SolicitudCirugia.ColumnaFolioReferencia.Nombre} AS {nameof(EstadoSolicitud.FolioReferencia)},
+               s.{SolicitudCirugia.ColumnaEstado.Nombre} AS {nameof(EstadoSolicitud.Estado)},
+               s.{SolicitudCirugia.ColumnaMotivoRechazo.Nombre} AS {nameof(EstadoSolicitud.MotivoRechazo)},
+               c.{Cirugia.ColumnaFolio.Nombre} AS {nameof(EstadoSolicitud.FolioCirugia)},
+               c.{Cirugia.ColumnaEstado.Nombre} AS {nameof(EstadoSolicitud.EstadoCirugia)},
+               sa.{Sala.ColumnaClaveSala.Nombre} AS {nameof(EstadoSolicitud.ClaveSala)},
+               c.{Cirugia.ColumnaInicioProgramado.Nombre} AS {nameof(EstadoSolicitud.InicioProgramado)},
+               c.{Cirugia.ColumnaFinProgramado.Nombre} AS {nameof(EstadoSolicitud.FinProgramado)}
+        FROM {SolicitudCirugia.Tabla} s
+        LEFT JOIN {Cirugia.Tabla} c ON c.{Cirugia.ColumnaSolicitudId.Nombre} = s.{SolicitudCirugia.ColumnaId.Nombre}
+        LEFT JOIN {Sala.Tabla} sa ON sa.{Sala.ColumnaId.Nombre} = c.{Cirugia.ColumnaSalaId.Nombre}
+        WHERE s.{SolicitudCirugia.ColumnaFolio.Nombre} = @{SolicitudCirugia.ColumnaFolio.Nombre}
+          AND s.{SolicitudCirugia.ColumnaModuloOrigen.Nombre} = ANY(@{ParametroModulos})
         """;
 
     public async Task<long?> ObtenerProcedimientoIdAsync(
@@ -206,8 +241,18 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
     {
         var parametros = new DynamicParameters();
         AgregarParametro(parametros, SolicitudCirugia.ColumnaEstado, Solicitudes.Solicitada);
-        return [.. await conexion.QueryAsync<SolicitudCirugia>(
+        List<SolicitudCirugia> pendientes = [.. await conexion.QueryAsync<SolicitudCirugia>(
             new CommandDefinition(ConsultaPendientes, parametros, cancellationToken: cancelacion))];
+        var porId = pendientes.ToDictionary(solicitud => solicitud.Id);
+        var sangre = new DynamicParameters();
+        sangre.Add(ParametroSolicitudes, porId.Keys.ToList());
+        foreach (var elemento in await conexion.QueryAsync<SangreEstabilizacion>(
+            new CommandDefinition(ConsultaSangre, sangre, cancellationToken: cancelacion)))
+        {
+            porId[elemento.SolicitudId].SangreEstabilizacion.Add(elemento);
+        }
+
+        return pendientes;
     }
 
     public async Task<SolicitudCirugia?> RechazarAsync(
@@ -226,5 +271,15 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
         AgregarParametro(parametros, SolicitudCirugia.ColumnaFolio, folio);
         return await conexion.QuerySingleOrDefaultAsync<SolicitudCirugia>(
             new CommandDefinition(ConsultaPorFolio, parametros, cancellationToken: cancelacion));
+    }
+
+    public async Task<EstadoSolicitud?> ConsultarEstadoAsync(
+        DbConnection conexion, string folio, List<string> modulosOrigen, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, SolicitudCirugia.ColumnaFolio, folio);
+        parametros.Add(ParametroModulos, modulosOrigen);
+        return await conexion.QuerySingleOrDefaultAsync<EstadoSolicitud>(
+            new CommandDefinition(ConsultaEstado, parametros, cancellationToken: cancelacion));
     }
 }

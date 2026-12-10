@@ -9,8 +9,13 @@ public static class Rutas
     public const string Salas = "/api/interna/salas";
     public const string SolicitudesExterna = "/api/externa/v1/solicitudes-cirugia";
     public const string SolicitudesInterna = "/api/interna/solicitudes-cirugia";
+    public const string Procedimientos = "/api/externa/v1/procedimientos";
 
     public static string Rechazo(string folio) => $"{SolicitudesInterna}/{folio}/rechazo";
+
+    public static string Programacion(string folio) => $"{SolicitudesInterna}/{folio}/programacion";
+
+    public static string EstadoSolicitud(string folio) => $"{SolicitudesExterna}/{folio}";
 
     public static string EstadoSala(string claveSala) => $"{Salas}/{claveSala}/estado";
 

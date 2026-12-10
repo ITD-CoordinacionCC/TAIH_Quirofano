@@ -101,6 +101,7 @@ services:
       ConnectionStrings__Lectura: >-
         Host=db-replica;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_API_USUARIO};Password=${QX_DB_API_PASSWORD}
       Jwt__Llave: ${QX_JWT_LLAVE:?Falta QX_JWT_LLAVE en .env}
+      TokenServicio__Llave: ${QX_LLAVE_SERVICIO:?Falta QX_LLAVE_SERVICIO en .env}
       Modulos__Expediente__Url: ${QX_URL_EXPEDIENTE:-http://sim-expediente:8080}
       Modulos__TrabajoSocial__Url: ${QX_URL_TRABAJO_SOCIAL:-http://sim-trabajo-social:8080}
       Modulos__BancoSangre__Url: ${QX_URL_BANCO_SANGRE:-http://sim-banco-sangre:8080}

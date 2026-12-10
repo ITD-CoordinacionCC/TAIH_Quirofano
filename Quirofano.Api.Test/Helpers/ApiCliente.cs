@@ -88,4 +88,18 @@ public static class ApiCliente
     /// <summary>Cuántas solicitudes pendientes tiene el paciente.</summary>
     public static async Task<int> ContarPendientesAsync(WebApplicationFactory<Program> factory, string paciente) =>
         (await ConsultarPendientesAsync(factory)).Values.Count(solicitud => solicitud.GetProperty("pacienteUuid").GetString() == paciente);
+
+    /// <summary>Cuerpo de la programación; inicio va tal cual en el JSON (null, una cadena o una fecha con zona).</summary>
+    public static StringContent CuerpoProgramacion(string? claveSala, string? inicio) => Json(
+        "{\"data\":{\"type\":\"cirugia\",\"attributes\":{\"claveSala\":" + JsonSerializer.Serialize(claveSala)
+        + ",\"inicioProgramado\":" + JsonSerializer.Serialize(inicio) + "}}}");
+
+    /// <summary>El estado de la solicitud como lo ve el módulo de origen (REC-001).</summary>
+    public static async Task<JsonElement> EstadoSolicitudAsync(WebApplicationFactory<Program> factory, string cuenta, string folio)
+    {
+        using var cliente = await CrearConTokenAsync(factory, cuenta);
+        using var respuesta = await cliente.GetAsync(Rutas.EstadoSolicitud(folio));
+        Assert.Equal(System.Net.HttpStatusCode.OK, respuesta.StatusCode);
+        return await AtributosAsync(respuesta, TiposRespuesta.SolicitudCirugia);
+    }
 }

@@ -22,7 +22,7 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
     protected virtual int LimiteTokenPorIp => LimiteAmplio;
 
-    public async Task InitializeAsync() => conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql + SalasPrueba.Sql + SolicitudesPrueba.Sql);
+    public async Task InitializeAsync() => conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql + SalasPrueba.Sql + SolicitudesPrueba.Sql + ProgramacionPrueba.Sql);
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
@@ -35,5 +35,6 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         builder.UseSetting("LimitePeticiones:General:Limite", LimiteGeneral.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("LimitePeticiones:TokenPorIp:Limite", LimiteTokenPorIp.ToString(CultureInfo.InvariantCulture));
         builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(RelojFijo));
+        ModulosFalsos.Configurar(builder);
     }
 }
