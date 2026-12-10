@@ -1,0 +1,24 @@
+{
+  "name": "env-015-ingreso-invalido",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/ingresos-postoperatorios",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Los datos del ingreso no son válidos."
+      ]
+    }
+  }
+}

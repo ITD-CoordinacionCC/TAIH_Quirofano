@@ -1,0 +1,38 @@
+{
+  "name": "env-009-destino",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPathTemplate": "/api/v1/entregas/{folioEntrega}/unidades/{unidadUid}/destinos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.idOperacionOrigen"
+      },
+      {
+        "matchesJsonPath": "$[?(@.destino == 'TRANSFUNDIDA')]"
+      },
+      {
+        "matchesJsonPath": "$.informadoEn"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "folioEntrega": "{{request.path.folioEntrega}}",
+      "unidadUid": "{{request.path.unidadUid}}",
+      "destino": "TRANSFUNDIDA"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

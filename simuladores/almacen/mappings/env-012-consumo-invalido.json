@@ -1,0 +1,24 @@
+{
+  "name": "env-012-consumo-invalido",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/consumos",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Los datos del consumo no son válidos."
+      ]
+    }
+  }
+}

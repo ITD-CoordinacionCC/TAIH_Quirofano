@@ -1,0 +1,49 @@
+{
+  "name": "env-010-despacho",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/despachos-hospitalarios",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.partidas[0].claveMedicamento"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.tipoDespacho == 'KIT_QUIRURGICO')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "despachoHospitalario",
+        "attributes": {
+          "folioDespacho": "FAR-DSP-{{jsonPath request.body '$.data.attributes.folioReferencia'}}",
+          "estado": "PREPARANDO",
+          "observacionesClinicas": []
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

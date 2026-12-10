@@ -1,0 +1,34 @@
+{
+  "name": "env-007-cancelacion",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPathTemplate": "/api/v1/solicitudes/{folio}/cancelacion",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.uidCancelacionOrigen"
+      },
+      {
+        "matchesJsonPath": "$.motivo"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "folio": "{{request.path.folio}}",
+      "estado": "cancelada"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

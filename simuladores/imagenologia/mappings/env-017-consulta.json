@@ -1,0 +1,33 @@
+{
+  "name": "env-017-consulta",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPathTemplate": "/api/solicitudes/{folioSolicitud}",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "solicitudEstudio",
+        "attributes": {
+          "folioSolicitud": "{{request.path.folioSolicitud}}",
+          "estudio": "FLUOROSCOPIA",
+          "estado": "SOLICITADA",
+          "fechaActualizacion": "{{now format='yyyy-MM-dd'}}T{{now format='HH:mm:ss'}}"
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

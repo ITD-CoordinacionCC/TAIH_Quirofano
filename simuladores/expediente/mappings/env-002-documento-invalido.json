@@ -1,0 +1,24 @@
+{
+  "name": "env-002-documento-invalido",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/documentos-clinicos",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Los datos del documento no son válidos."
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "env-006-solicitud-invalida",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/solicitudes",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Faltan campos o no son válidos."
+      ]
+    }
+  }
+}

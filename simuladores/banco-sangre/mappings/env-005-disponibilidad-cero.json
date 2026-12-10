@@ -1,0 +1,37 @@
+{
+  "name": "env-005-disponibilidad-cero",
+  "priority": 3,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v1/disponibilidad",
+    "queryParameters": {
+      "componente": {
+        "matches": "ERITROCITOS|PLASMA_FRESCO_CONGELADO|PLAQUETAS|CRIOPRECIPITADO"
+      },
+      "grupo": {
+        "equalTo": "AB"
+      },
+      "rh": {
+        "equalTo": "NEGATIVO"
+      }
+    },
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "disponibles": 0,
+      "consultadoEn": "{{now}}"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

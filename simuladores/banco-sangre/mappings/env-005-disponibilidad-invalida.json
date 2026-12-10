@@ -1,0 +1,24 @@
+{
+  "name": "env-005-disponibilidad-invalida",
+  "priority": 8,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v1/disponibilidad",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "El componente, el grupo o el Rh no son válidos."
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "env-004-personal-no-existe",
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/personal/00000000-0000-0000-0000-000000000404",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "La persona no existe."
+      ]
+    }
+  }
+}

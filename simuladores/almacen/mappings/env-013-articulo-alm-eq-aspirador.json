@@ -1,0 +1,31 @@
+{
+  "name": "env-013-articulo-alm-eq-aspirador",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/articulos/ALM-EQ-ASPIRADOR",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "articulo",
+        "attributes": {
+          "claveArticulo": "ALM-EQ-ASPIRADOR",
+          "nombre": "Aspirador quirúrgico",
+          "tipo": "EQUIPO",
+          "existencia": 5,
+          "activo": true
+        }
+      }
+    }
+  }
+}

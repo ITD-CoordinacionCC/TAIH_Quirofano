@@ -1,0 +1,24 @@
+{
+  "name": "env-013-articulo-no-existe",
+  "priority": 8,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/articulos/[^/]+",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "El artículo no existe."
+      ]
+    }
+  }
+}

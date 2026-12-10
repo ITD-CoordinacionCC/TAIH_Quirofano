@@ -1,0 +1,47 @@
+{
+  "name": "env-002-documento",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/documentos-clinicos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.contenido"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.tipoDocumento in ['NOTA_ANESTESICA', 'NOTA_POSTOPERATORIA', 'INCIDENCIA_QUIRURGICA'])]"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "documentoClinico",
+        "attributes": {
+          "folioDocumento": "EXP-DOC-{{jsonPath request.body '$.data.attributes.folioReferencia'}}"
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

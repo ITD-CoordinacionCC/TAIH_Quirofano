@@ -1,0 +1,29 @@
+{
+  "name": "env-014-reserva-hospitalizado",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/reservas-cama",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.pacienteUuid == '00000000-0000-0000-0000-000000000409')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "El paciente ya está hospitalizado."
+      ]
+    }
+  }
+}

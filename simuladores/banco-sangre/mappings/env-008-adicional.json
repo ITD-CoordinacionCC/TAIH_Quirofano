@@ -1,0 +1,40 @@
+{
+  "name": "env-008-adicional",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPathTemplate": "/api/v1/solicitudes/{folio}/adicionales",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.uidSolicitudOrigen"
+      },
+      {
+        "matchesJsonPath": "$[?(@.componente in ['ERITROCITOS', 'PLASMA_FRESCO_CONGELADO', 'PLAQUETAS', 'CRIOPRECIPITADO'])]"
+      },
+      {
+        "matchesJsonPath": "$[?(@.cantidad > 0)]"
+      },
+      {
+        "matchesJsonPath": "$[?(@.prioridad in ['NORMAL', 'URGENTE'])]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "folio": "SOL-{{jsonPath request.body '$.uidSolicitudOrigen'}}",
+      "estado": "recibida"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

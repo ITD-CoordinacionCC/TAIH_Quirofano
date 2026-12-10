@@ -1,0 +1,51 @@
+{
+  "name": "env-016-solicitud",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/solicitudes",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.claveOrigen"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.medicoSolicitanteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.estudio in ['FLUOROSCOPIA', 'RADIOGRAFIA_PORTATIL'])]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "solicitudEstudio",
+        "attributes": {
+          "folioSolicitud": "IMG-{{jsonPath request.body '$.data.attributes.claveOrigen'}}",
+          "estado": "SOLICITADA"
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

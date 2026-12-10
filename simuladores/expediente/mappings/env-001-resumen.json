@@ -1,0 +1,46 @@
+{
+  "name": "env-001-resumen",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPathTemplate": "/api/pacientes/{pacienteUuid}/resumen-clinico",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "resumenClinico",
+        "attributes": {
+          "pacienteUuid": "{{request.path.pacienteUuid}}",
+          "grupoSanguineo": "O",
+          "rh": "POSITIVO",
+          "alergias": [
+            {
+              "sustancia": "Penicilina",
+              "reaccion": "Urticaria",
+              "gravedad": "MODERADA"
+            }
+          ],
+          "diagnosticos": [
+            {
+              "codigoCie10": "K35.8",
+              "descripcion": "Apendicitis aguda",
+              "fecha": "2026-12-05"
+            }
+          ]
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "env-011-requisicion-articulo-no-existe",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/requisiciones",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.articulos[?(@.claveArticulo == 'ALM-NO-EXISTE')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Un artículo no existe."
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "env-005-disponibilidad-falla",
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/v1/disponibilidad",
+    "queryParameters": {
+      "componente": {
+        "matches": "ERITROCITOS|PLASMA_FRESCO_CONGELADO|PLAQUETAS|CRIOPRECIPITADO"
+      },
+      "grupo": {
+        "equalTo": "B"
+      },
+      "rh": {
+        "equalTo": "NEGATIVO"
+      }
+    },
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "No se pudo verificar el conteo."
+      ]
+    }
+  }
+}

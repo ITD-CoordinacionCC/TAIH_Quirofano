@@ -1,0 +1,45 @@
+{
+  "name": "env-011-requisicion",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/requisiciones",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.claveOrigen"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.solicitanteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.articulos[0].claveArticulo"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "requisicion",
+        "attributes": {
+          "folioRequisicion": "ALM-REQ-{{jsonPath request.body '$.data.attributes.claveOrigen'}}",
+          "estado": "RECIBIDA"
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

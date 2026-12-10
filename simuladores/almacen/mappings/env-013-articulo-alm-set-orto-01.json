@@ -1,0 +1,31 @@
+{
+  "name": "env-013-articulo-alm-set-orto-01",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/articulos/ALM-SET-ORTO-01",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "articulo",
+        "attributes": {
+          "claveArticulo": "ALM-SET-ORTO-01",
+          "nombre": "Set de instrumental de traumatología y ortopedia",
+          "tipo": "INSTRUMENTAL",
+          "existencia": 2,
+          "activo": true
+        }
+      }
+    }
+  }
+}

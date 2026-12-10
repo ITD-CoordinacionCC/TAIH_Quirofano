@@ -1,0 +1,33 @@
+{
+  "name": "env-004-personal-inactivo",
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/personal/00000000-0000-0000-0000-000000000100",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "personal",
+        "attributes": {
+          "personalUuid": "00000000-0000-0000-0000-000000000100",
+          "nombreCompleto": "Persona inactiva de ejemplo",
+          "puesto": "ENFERMERIA",
+          "especialidad": null,
+          "cedulaProfesional": "87654321",
+          "turno": "VESPERTINO",
+          "activo": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "env-017-consulta-no-existe",
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/solicitudes/IMG-NO-EXISTE",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "La solicitud no existe."
+      ]
+    }
+  }
+}

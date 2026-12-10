@@ -1,0 +1,31 @@
+{
+  "name": "env-013-articulo-alm-set-cesarea-01",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/articulos/ALM-SET-CESAREA-01",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "articulo",
+        "attributes": {
+          "claveArticulo": "ALM-SET-CESAREA-01",
+          "nombre": "Set de instrumental de cesárea",
+          "tipo": "INSTRUMENTAL",
+          "existencia": 3,
+          "activo": true
+        }
+      }
+    }
+  }
+}

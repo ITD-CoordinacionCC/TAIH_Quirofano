@@ -1,0 +1,29 @@
+{
+  "name": "env-015-ingreso-reserva-rechazada",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/ingresos-postoperatorios",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.folioReserva == 'PH-RC-RECHAZADA')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "La reserva de cama fue rechazada."
+      ]
+    }
+  }
+}
