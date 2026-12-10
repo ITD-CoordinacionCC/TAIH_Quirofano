@@ -1,0 +1,58 @@
+@page
+@model Quirofano.Web.Pages.Solicitudes.IndexModel
+@{
+    ViewData["Title"] = "Solicitudes";
+}
+
+<h1 class="h3 mb-3">Solicitudes de cirugía pendientes</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (Model.Pendientes.Count == 0 && Model.Errores.Count == 0)
+{
+    <p class="text-body-secondary">No hay solicitudes pendientes.</p>
+}
+
+@foreach (var solicitud in Model.Pendientes)
+{
+    <article class="card mb-3">
+        <div class="card-body">
+            <h2 class="h6 card-title">@solicitud.FolioSolicitud · @solicitud.TipoCirugia</h2>
+            <dl class="row small mb-2">
+                <dt class="col-sm-3">Origen</dt>
+                <dd class="col-sm-9">@solicitud.ModuloOrigen · @solicitud.FolioReferencia</dd>
+                <dt class="col-sm-3">Procedimiento</dt>
+                <dd class="col-sm-9">@solicitud.ClaveProcedimiento · @solicitud.Procedimiento</dd>
+                <dt class="col-sm-3">Diagnóstico</dt>
+                <dd class="col-sm-9">@solicitud.Diagnostico</dd>
+                <dt class="col-sm-3">Sangre</dt>
+                <dd class="col-sm-9">@(solicitud.RequiereSangre ? $"{solicitud.UnidadesSangre} u. de {solicitud.ComponenteSangre}" : "No requiere")</dd>
+                <dt class="col-sm-3">Fecha</dt>
+                <dd class="col-sm-9">@solicitud.FechaSolicitud.ToString("yyyy-MM-dd HH:mm")</dd>
+            </dl>
+            <form method="post" asp-page-handler="Rechazar" class="row g-2 align-items-end">
+                <input type="hidden" name="Rechazo.FolioSolicitud" value="@solicitud.FolioSolicitud" />
+                <div class="col-12 col-md-9">
+                    <label class="form-label" for="motivo-@solicitud.FolioSolicitud">Motivo del rechazo</label>
+                    <input class="form-control" id="motivo-@solicitud.FolioSolicitud" name="Rechazo.Motivo" maxlength="500"
+                           value="@(Model.Rechazo.FolioSolicitud == solicitud.FolioSolicitud ? Model.Rechazo.Motivo : string.Empty)" />
+                    @if (Model.Rechazo.FolioSolicitud == solicitud.FolioSolicitud)
+                    {
+                        <span asp-validation-for="Rechazo.Motivo" class="text-danger"></span>
+                    }
+                </div>
+                <div class="col-12 col-md-3">
+                    <button type="submit" class="btn btn-outline-danger w-100">Rechazar</button>
+                </div>
+            </form>
+        </div>
+    </article>
+}

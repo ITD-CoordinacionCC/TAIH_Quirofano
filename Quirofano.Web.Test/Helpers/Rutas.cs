@@ -12,4 +12,6 @@ public static class Rutas
     public const string Registrar = "/Salas?handler=Registrar";
     public const string CambiarEstado = "/Salas?handler=CambiarEstado";
     public const string Acceso = "/Salas/Acceso";
+    public const string Solicitudes = "/Solicitudes";
+    public const string Rechazar = "/Solicitudes?handler=Rechazar";
 }

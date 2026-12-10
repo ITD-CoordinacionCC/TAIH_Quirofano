@@ -72,6 +72,7 @@ public static class DependencyContainer
         services.AddTransient<TokenApiHandler>();
         services.AddHttpClient<AutenticacionService>(ConfigurarCliente);
         services.AddHttpClient<SalasService>(ConfigurarCliente).AddHttpMessageHandler<TokenApiHandler>();
+        services.AddHttpClient<SolicitudesService>(ConfigurarCliente).AddHttpMessageHandler<TokenApiHandler>();
     }
 
     private static void ConfigurarCliente(IServiceProvider proveedor, HttpClient cliente)

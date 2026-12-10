@@ -43,6 +43,7 @@ public class QuirofanoWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
             servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio));
             servicios.AddHttpClient<AutenticacionService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
             servicios.AddHttpClient<SalasService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
+            servicios.AddHttpClient<SolicitudesService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
         });
     }
 }
