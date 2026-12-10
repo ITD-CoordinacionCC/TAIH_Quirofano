@@ -122,6 +122,8 @@ services:
     build:
       context: .
       dockerfile: Quirofano.Web/Dockerfile
+    environment:
+      Api__Url: http://api:8080/
     ports:
       - "${QX_WEB_PUERTO:-5207}:8080"
     depends_on:

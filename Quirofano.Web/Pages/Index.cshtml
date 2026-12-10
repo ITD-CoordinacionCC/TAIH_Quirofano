@@ -1,6 +1,8 @@
-﻿@page
+@page
+@model IndexModel
 @{
     ViewData["Title"] = "Inicio";
 }
 
 <h1 class="display-6">Quirófano</h1>
+<p class="lead">Sesión iniciada como <strong>@Model.Usuario</strong> (@Model.Rol).</p>

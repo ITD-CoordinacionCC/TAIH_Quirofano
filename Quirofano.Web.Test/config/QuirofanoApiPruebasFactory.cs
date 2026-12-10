@@ -1,0 +1,31 @@
+extern alias api;
+
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using Quirofano.Api.Test.BaseDatos;
+using Quirofano.Web.Test.BaseDatos;
+using Quirofano.Web.Test.Helpers;
+
+namespace Quirofano.Web.Test.config;
+
+/// <summary>Servidor de pruebas de la API al que se conectan los clientes HTTP de la Web.</summary>
+public sealed class QuirofanoApiPruebasFactory : WebApplicationFactory<api::Program>
+{
+    private const string LlavePrueba = "llave-de-prueba-solo-para-las-pruebas-web-0123456789";
+    private const string LimiteTokenAmplio = "1000";
+    private string conexion = string.Empty;
+
+    public async Task PrepararAsync() =>
+        conexion = await BaseDatosPruebas.PrepararAsync(CuentasWebPrueba.BaseDatos, CuentasWebPrueba.Sql);
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:Escritura", conexion);
+        builder.UseSetting("ConnectionStrings:Lectura", conexion);
+        builder.UseSetting("Jwt:Llave", LlavePrueba);
+        builder.UseSetting("LimitePeticiones:Token:Limite", LimiteTokenAmplio);
+        builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio)));
+    }
+}

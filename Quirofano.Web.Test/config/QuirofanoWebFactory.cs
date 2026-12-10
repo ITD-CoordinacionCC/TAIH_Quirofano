@@ -1,5 +1,41 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using Quirofano.Web.Services;
+using Quirofano.Web.Test.Helpers;
 
 namespace Quirofano.Web.Test.config;
 
-public class QuirofanoWebFactory : WebApplicationFactory<Program>;
+public class QuirofanoWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly QuirofanoApiPruebasFactory api = new();
+
+    public HttpClient CrearCliente() => CreateClient(new WebApplicationFactoryClientOptions
+    {
+        AllowAutoRedirect = false,
+        BaseAddress = new Uri("https://localhost"),
+    });
+
+    public async Task InitializeAsync() => await api.PrepararAsync();
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await api.DisposeAsync();
+        await DisposeAsync();
+    }
+
+    /// <summary>Handler con el que el cliente tipado llega a la API: por defecto, su servidor de pruebas.</summary>
+    protected virtual HttpMessageHandler CrearHandlerApi() => api.Server.CreateHandler();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("Api:Url", "http://localhost/");
+        builder.ConfigureTestServices(servicios =>
+        {
+            servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio));
+            servicios.AddHttpClient<AutenticacionService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
+        });
+    }
+}
