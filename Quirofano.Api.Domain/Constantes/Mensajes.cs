@@ -212,6 +212,38 @@ public static class Mensajes
 
     public const string ImagenologiaNoRespondio = "Imagenología no respondió; no se pudo confirmar el estudio. Intenta más tarde.";
 
+    public const string TipoConsumoInvalido = "El tipo de consumo debe ser MATERIAL, MEDICAMENTO o SANGRE.";
+
+    public const string CantidadConsumoInvalida = "La cantidad es obligatoria y debe ir de 1 a 999.";
+
+    public const string ClaveArticuloInvalida = "La clave del artículo es obligatoria y no puede pasar de 30 caracteres.";
+
+    public const string DescripcionMedicamentoInvalida = "El medicamento es obligatorio y no puede pasar de 100 caracteres.";
+
+    public const string FolioEntregaInvalido = "El folio de entrega de la unidad es obligatorio y no puede pasar de 40 caracteres.";
+
+    public const string UnidadUidInvalido = "El UID de la unidad de sangre es obligatorio.";
+
+    public const string CantidadSangreInvalida = "Cada unidad de sangre se registra por separado: la cantidad es 1.";
+
+    public const string FaltaCirculanteConsumo = "Falta la circulante que registra el consumo.";
+
+    /// <summary>{0}: la persona; {1}: el folio de la cirugía.</summary>
+    public const string CirculanteConsumoInvalido = "La persona {0} no es circulante del equipo de la cirugía {1}.";
+
+    /// <summary>{0}: la clave del artículo.</summary>
+    public const string ArticuloNoEncontrado = "El artículo {0} no existe en Almacén.";
+
+    /// <summary>{0}: el UID de la unidad; {1}: el folio de entrega.</summary>
+    public const string UnidadSangreRechazada = "Banco de Sangre no reconoce la unidad {0} en la entrega {1}.";
+
+    /// <summary>{0}: el UID de la unidad.</summary>
+    public const string UnidadSangreYaRegistrada = "La unidad {0} ya se registró como usada.";
+
+    public const string AlmacenNoRecibioConsumo = "Almacén no recibió el aviso del material; no se registró. Intenta más tarde.";
+
+    public const string BancoSangreNoRecibioConsumo = "Banco de Sangre no recibió el aviso de la unidad; no se registró. Intenta más tarde.";
+
     public const string BancoSangreNoRecibioPedido =
         "Banco de Sangre no recibió el pedido urgente de sangre; no se registró. Intenta más tarde.";
 

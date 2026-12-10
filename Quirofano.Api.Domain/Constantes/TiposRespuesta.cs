@@ -27,4 +27,6 @@ public static class TiposRespuesta
     public const string EstudioImagen = "estudioImagen";
     public const string EstudiosImagenCirugia = "estudiosImagenCirugia";
     public const string ConfirmacionEstudioImagen = "confirmacionEstudioImagen";
+    public const string Consumo = "consumo";
+    public const string ConsumosCirugia = "consumosCirugia";
 }

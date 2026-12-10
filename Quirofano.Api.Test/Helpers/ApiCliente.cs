@@ -102,6 +102,10 @@ public static class ApiCliente
         return Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.VerificacionPreoperatoria, attributes = new { respuestas } } }));
     }
 
+    /// <summary>Cuerpo del consumo con los atributos tal cual.</summary>
+    public static StringContent CuerpoConsumo(object atributos) =>
+        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.Consumo, attributes = atributos } }));
+
     /// <summary>Cuerpo del pedido de estudio de imagen con los atributos tal cual.</summary>
     public static StringContent CuerpoEstudioImagen(object atributos) =>
         Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.EstudioImagen, attributes = atributos } }));

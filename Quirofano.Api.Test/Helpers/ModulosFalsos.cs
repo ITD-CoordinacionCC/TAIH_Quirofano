@@ -12,9 +12,9 @@ using Microsoft.IdentityModel.Tokens;
 namespace Quirofano.Api.Test.Helpers;
 
 /// <summary>
-/// Banco de Sangre, Piso, Trabajo Social, Expediente e Imagenología falsos para las pruebas (CLAUDE.md, sección
+/// Banco de Sangre, Piso, Trabajo Social, Expediente, Imagenología y Almacén falsos para las pruebas (CLAUDE.md, sección
 /// 15): nunca se llama a otro módulo ni a un simulador. Responden según el contrato acordado
-/// (ENV-001 a ENV-008 y ENV-014 a ENV-017), validan el token de servicio de Quirófano y guardan lo que reciben para
+/// (ENV-001 a ENV-009, ENV-012 y ENV-014 a ENV-017), validan el token de servicio de Quirófano y guardan lo que reciben para
 /// revisarlo en la prueba. Ciertos pacientes y personas provocan las fallas, como en los simuladores. Quirofano.Web.Test
 /// enlaza este mismo archivo.
 /// </summary>
@@ -57,6 +57,21 @@ public static class ModulosFalsos
     private const string ClienteBancoSangre = "IBancoSangreCliente";
     private const string ClienteExpediente = "IExpedienteCliente";
     private const string ClienteImagenologia = "IImagenologiaCliente";
+    private const string ClienteAlmacen = "IAlmacenCliente";
+
+    /// <summary>ENV-012: Almacén responde 404 a este artículo, y 503 al segundo.</summary>
+    public const string ArticuloNoExiste = "ALM-NO-EXISTE";
+    public const string ArticuloAlmacenCaido = "ALM-T-CAIDO";
+
+    /// <summary>ENV-009: Banco de Sangre responde 404 (la unidad no es de la entrega) y 503.</summary>
+    public const string EntregaAjena = "ENT-T-AJENA";
+    public const string EntregaBancoCaido = "ENT-T-CAIDA";
+
+    /// <summary>Los consumos que recibió Almacén, por claveOrigen (ENV-012).</summary>
+    public static ConcurrentDictionary<string, JsonElement> ConsumosAlmacen { get; } = new();
+
+    /// <summary>Los destinos de unidades que recibió Banco de Sangre, por unidadUid (ENV-009).</summary>
+    public static ConcurrentDictionary<string, List<JsonElement>> DestinosSangre { get; } = new();
 
     /// <summary>Paciente cuya cirugía no logra pedir estudios: Imagenología responde 503 (ENV-016).</summary>
     public const string PacienteImagenologiaCaida = "00000000-0000-0000-0000-000000001223";
@@ -122,6 +137,7 @@ public static class ModulosFalsos
         builder.UseSetting("Modulos:TrabajoSocial:Url", "http://trabajo-social.pruebas");
         builder.UseSetting("Modulos:Expediente:Url", "http://expediente.pruebas");
         builder.UseSetting("Modulos:Imagenologia:Url", "http://imagenologia.pruebas");
+        builder.UseSetting("Modulos:Almacen:Url", "http://almacen.pruebas");
         builder.ConfigureTestServices(servicios =>
         {
             servicios.Configure<HttpClientFactoryOptions>(ClienteBancoSangre, opciones =>
@@ -134,6 +150,8 @@ public static class ModulosFalsos
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new TrabajoSocialFalso()));
             servicios.Configure<HttpClientFactoryOptions>(ClienteImagenologia, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new ImagenologiaFalso()));
+            servicios.Configure<HttpClientFactoryOptions>(ClienteAlmacen, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new AlmacenFalso()));
         });
     }
 
@@ -171,6 +189,26 @@ public static class ModulosFalsos
         private static readonly List<string> Prioridades = ["NORMAL", "URGENTE"];
         private const string RutaCancelacion = "/cancelacion";
         private const string RutaAdicionales = "/adicionales";
+        private const string RutaDestinos = "/destinos";
+
+        /// <summary>ENV-009: POST api/v1/entregas/{folioEntrega}/unidades/{unidadUid}/destinos.</summary>
+        private static async Task<HttpResponseMessage> DestinoAsync(HttpRequestMessage request, CancellationToken cancelacion)
+        {
+            var partes = request.RequestUri!.AbsolutePath.Split('/');
+            var (folioEntrega, unidad) = (Uri.UnescapeDataString(partes[^4]), partes[^2]);
+            var cuerpo = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancelacion)).RootElement.Clone();
+            DestinosSangre.AddOrUpdate(unidad, [cuerpo], (_, previos) => [.. previos, cuerpo]);
+            var valido = Texto(cuerpo, "idOperacionOrigen")
+                && cuerpo.GetProperty("destino").GetString() == "TRANSFUNDIDA"
+                && cuerpo.GetProperty("informadoEn").GetString()!.EndsWith('Z');
+            return (folioEntrega, valido) switch
+            {
+                (EntregaBancoCaido, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (EntregaAjena, _) => Json(HttpStatusCode.NotFound, """{"errors":[]}"""),
+                (_, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.Created, $$"""{"folioEntrega":"{{folioEntrega}}","unidadUid":"{{unidad}}","destino":"TRANSFUNDIDA"}"""),
+            };
+        }
 
         /// <summary>ENV-008: POST api/v1/solicitudes/{folio}/adicionales; el adicional tiene su propio folio.</summary>
         private static async Task<HttpResponseMessage> AdicionalAsync(HttpRequestMessage request, CancellationToken cancelacion)
@@ -201,6 +239,11 @@ public static class ModulosFalsos
             if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/v1/disponibilidad")
             {
                 return Disponibilidad(request.RequestUri.Query.TrimStart('?'));
+            }
+
+            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath.EndsWith(RutaDestinos, StringComparison.Ordinal))
+            {
+                return await DestinoAsync(request, cancellationToken);
             }
 
             if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath.EndsWith(RutaAdicionales, StringComparison.Ordinal))
@@ -336,6 +379,40 @@ public static class ModulosFalsos
                             activo = persona != PersonalInactivo,
                         },
                     },
+                })),
+            };
+        }
+    }
+
+    /// <summary>ENV-012: POST api/consumos, en { data: { type, attributes } }.</summary>
+    private sealed class AlmacenFalso : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.Method != HttpMethod.Post || request.RequestUri!.AbsolutePath != "/api/consumos" || !await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
+            var atributos = datos.GetProperty("attributes").Clone();
+            var clave = atributos.GetProperty("claveOrigen").GetString()!;
+            ConsumosAlmacen[clave] = atributos;
+            var articulos = atributos.GetProperty("articulos");
+            var articulo = articulos[0];
+            var valido = datos.GetProperty("type").GetString() == "consumoAlmacen"
+                && articulos.GetArrayLength() == 1
+                && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+                && Texto(atributos, "folioReferencia")
+                && articulo.GetProperty("cantidad").GetInt32() > 0;
+            return (articulo.GetProperty("claveArticulo").GetString(), valido) switch
+            {
+                (ArticuloNoExiste, _) => Json(HttpStatusCode.NotFound, """{"errors":["Un artículo no existe."]}"""),
+                (ArticuloAlmacenCaido, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
+                {
+                    data = new { type = "consumoAlmacen", attributes = new { folioConsumo = "ALM-CON-" + clave } },
                 })),
             };
         }
