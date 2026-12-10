@@ -35,4 +35,13 @@ public static class CodigosError
     public const string SalaOcupada = "SALA_OCUPADA";
     public const string BancoSangreNoDisponible = "BANCO_SANGRE_NO_DISPONIBLE";
     public const string PisoNoDisponible = "PISO_NO_DISPONIBLE";
+    public const string CirugiaNoEncontrada = "CIRUGIA_NO_ENCONTRADA";
+    public const string FaseInvalida = "FASE_INVALIDA";
+    public const string PuntosSinConfirmar = "PUNTOS_SIN_CONFIRMAR";
+    public const string FaseAnteriorPendiente = "FASE_ANTERIOR_PENDIENTE";
+    public const string FaseYaRegistrada = "FASE_YA_REGISTRADA";
+    public const string EstadoCirugiaInvalido = "ESTADO_CIRUGIA_INVALIDO";
+    public const string ConteoInvalido = "CONTEO_INVALIDO";
+    public const string SalidaPendiente = "SALIDA_PENDIENTE";
+    public const string CuentaIncorrecta = "CUENTA_INCORRECTA";
 }

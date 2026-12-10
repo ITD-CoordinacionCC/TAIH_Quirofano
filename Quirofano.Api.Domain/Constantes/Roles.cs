@@ -20,4 +20,7 @@ public static class Roles
 
     /// <summary>Roles que programan una solicitud (QX-03, equipo.md "Roles").</summary>
     public static readonly List<string> ProgramanCirugias = [Cirujano];
+
+    /// <summary>Enfermería quirúrgica (la circulante) aplica la cirugía segura y termina la cirugía (QX-07, equipo.md "Roles").</summary>
+    public static readonly List<string> AplicanCirugiaSegura = [Enfermeria];
 }

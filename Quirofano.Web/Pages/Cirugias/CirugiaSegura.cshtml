@@ -1,0 +1,116 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.CirugiaSeguraModel
+@{
+    ViewData["Title"] = "Cirugía segura";
+}
+
+<h1 class="h3 mb-3">Lista de verificación de cirugía segura</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Lista is { } lista)
+{
+    <h2 class="h5">@lista.FolioCirugia · @lista.EstadoCirugia</h2>
+
+    <ol class="list-group list-group-numbered mb-3">
+        @foreach (var fase in lista.Fases)
+        {
+            <li class="list-group-item">
+                <strong>@fase.Fase</strong>
+                @if (fase.Registrada)
+                {
+                    <span class="badge text-bg-success ms-2">Registrada</span>
+                    <span class="small text-body-secondary ms-2">@fase.Responsable · @CirugiaSeguraModel.Hora(fase.RegistradaEn)</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary ms-2">Pendiente</span>
+                }
+            </li>
+        }
+    </ol>
+
+    @if (Model.SiguienteFase is { } siguiente)
+    {
+        <form method="post" asp-page-handler="Fase" class="card card-body mb-3">
+            <h3 class="h6">Registrar @siguiente.Fase</h3>
+            <input type="hidden" name="Fase.FolioCirugia" value="@lista.FolioCirugia" />
+            <input type="hidden" name="Fase.Fase" value="@siguiente.Fase" />
+            @foreach (var punto in siguiente.Puntos)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="punto-@punto" name="Fase.Puntos" value="@punto" />
+                    <label class="form-check-label" for="punto-@punto">@punto</label>
+                </div>
+            }
+            <div class="mt-2">
+                <button type="submit" class="btn btn-primary">Registrar fase</button>
+            </div>
+        </form>
+    }
+
+    <form method="post" asp-page-handler="Conteo" class="card card-body mb-3">
+        <h3 class="h6">Conteo de gasas e instrumental</h3>
+        @if (lista.Conteo is { } conteo)
+        {
+            <p class="small mb-2">
+                Último conteo: gasas @conteo.GasasContadas de @conteo.GasasEntregadas,
+                instrumental @conteo.InstrumentalContado de @conteo.InstrumentalEntregado
+                (@conteo.InstrumentalNoUtilizado sin utilizar) ·
+                @(conteo.CuentaCorrecta ? "cuenta correcta" : "la cuenta no coincide") ·
+                @conteo.Responsable · @CirugiaSeguraModel.Hora(conteo.RegistradoEn)
+            </p>
+        }
+        <input type="hidden" name="Conteo.FolioCirugia" value="@lista.FolioCirugia" />
+        <div class="row g-2">
+            <div class="col-6 col-md">
+                <label class="form-label" asp-for="Conteo.GasasEntregadas"></label>
+                <input class="form-control" type="number" min="0" max="1000" asp-for="Conteo.GasasEntregadas" />
+            </div>
+            <div class="col-6 col-md">
+                <label class="form-label" asp-for="Conteo.GasasContadas"></label>
+                <input class="form-control" type="number" min="0" max="1000" asp-for="Conteo.GasasContadas" />
+            </div>
+            <div class="col-6 col-md">
+                <label class="form-label" asp-for="Conteo.InstrumentalEntregado"></label>
+                <input class="form-control" type="number" min="0" max="1000" asp-for="Conteo.InstrumentalEntregado" />
+            </div>
+            <div class="col-6 col-md">
+                <label class="form-label" asp-for="Conteo.InstrumentalContado"></label>
+                <input class="form-control" type="number" min="0" max="1000" asp-for="Conteo.InstrumentalContado" />
+            </div>
+            <div class="col-6 col-md">
+                <label class="form-label" asp-for="Conteo.InstrumentalNoUtilizado"></label>
+                <input class="form-control" type="number" min="0" max="1000" asp-for="Conteo.InstrumentalNoUtilizado" />
+            </div>
+        </div>
+        <div class="mt-2">
+            <button type="submit" class="btn btn-primary">Registrar conteo</button>
+        </div>
+    </form>
+
+    <form method="post" asp-page-handler="Terminar">
+        <input type="hidden" name="folioCirugia" value="@lista.FolioCirugia" />
+        <button type="submit" class="btn btn-success">Terminar cirugía</button>
+    </form>
+}
