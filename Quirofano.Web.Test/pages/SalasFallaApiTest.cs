@@ -5,7 +5,7 @@ using Quirofano.Web.Test.Helpers;
 
 namespace Quirofano.Web.Test.pages;
 
-/// <summary>Si la API no responde o falla sin cuerpo de error, las páginas de salas avisan sin romperse.</summary>
+/// <summary>Si la API no responde o falla sin cuerpo de error, las páginas de salas y de solicitudes avisan sin romperse.</summary>
 public class SalasFallaApiTest(QuirofanoWebFallaFactory factory) : IClassFixture<QuirofanoWebFallaFactory>
 {
     private const string MensajeNoDisponible = "No se pudo completar la operación en este momento. Intenta más tarde.";
@@ -14,6 +14,7 @@ public class SalasFallaApiTest(QuirofanoWebFallaFactory factory) : IClassFixture
     [InlineData(FallaApi.SinConexion, Rutas.Salas)]
     [InlineData(FallaApi.TiempoAgotado, Rutas.Salas)]
     [InlineData(FallaApi.Indisponible, Rutas.Salas)]
+    [InlineData(FallaApi.Indisponible, Rutas.Solicitudes)]
     [InlineData(FallaApi.DemasiadasPeticiones, Rutas.Acceso + "?ClaveSala=SALA-W02&PersonalUuid=" + SalasWebPrueba.PersonalAsignado)]
     public async Task Pagina_ApiFalla_Avisa(FallaApi falla, string ruta)
     {

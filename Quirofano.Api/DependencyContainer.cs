@@ -83,7 +83,10 @@ public static class DependencyContainer
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(Politicas.Interna, politica => politica.RequireRole(Roles.Personal))
             .AddPolicy(Politicas.Externa, politica => politica.RequireRole(Roles.Servicio))
-            .AddPolicy(Politicas.AdministrarSalas, politica => politica.RequireRole(Roles.AdministranSalas));
+            .AddPolicy(Politicas.AdministrarSalas, politica => politica.RequireRole(Roles.AdministranSalas))
+            .AddPolicy(Politicas.GestionarSolicitudes, politica => politica.RequireRole(Roles.GestionanSolicitudes))
+            .AddPolicy(Politicas.EnviarSolicitudes, politica =>
+                politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, Solicitudes.ModulosOrigen));
 
     private static void AddLimitePeticiones(this IServiceCollection services, IConfiguration configuracion)
     {

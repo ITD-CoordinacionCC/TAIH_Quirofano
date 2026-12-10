@@ -19,12 +19,32 @@ public static class CuentasPrueba
     public const string SecretoSalasLimpieza = "secreto-de-prueba-salas-limpieza";
     public const string SalasEnfermeria = "prueba-salas-enfermeria";
     public const string SecretoSalasEnfermeria = "secreto-de-prueba-salas-enfermeria";
+    public const string ServicioCe = "prueba-servicio-ce";
+    public const string SecretoServicioCe = "secreto-de-prueba-servicio-ce";
+    public const string ServicioUrg = "prueba-servicio-urg";
+    public const string SecretoServicioUrg = "secreto-de-prueba-servicio-urg";
+    public const string ServicioPh = "prueba-servicio-ph";
+    public const string SecretoServicioPh = "secreto-de-prueba-servicio-ph";
     public const string Inactiva = "prueba-token-inactiva";
     public const string SecretoInactiva = "secreto-de-prueba-inactiva";
     public const string NoExiste = "prueba-token-no-existe";
     public const string SecretoMuyLargo =
         "secreto-de-prueba-con-mas-de-setenta-y-dos-caracteres-que-es-el-limite-de-bcrypt";
     public const string ClientIdMuyLargo = "prueba-token-con-un-client-id-de-mas-de-sesenta-caracteres-x";
+
+    /// <summary>Secreto de cada cuenta, para que las pruebas reciban solo el client_id.</summary>
+    public static readonly Dictionary<string, string> Secretos = new()
+    {
+        [Cirujano] = SecretoCirujano,
+        [Farmacia] = SecretoFarmacia,
+        [PisoHos] = SecretoPisoHos,
+        [SalasJefe] = SecretoSalasJefe,
+        [SalasLimpieza] = SecretoSalasLimpieza,
+        [SalasEnfermeria] = SecretoSalasEnfermeria,
+        [ServicioCe] = SecretoServicioCe,
+        [ServicioUrg] = SecretoServicioUrg,
+        [ServicioPh] = SecretoServicioPh,
+    };
 
     public const string Sql = $"""
         INSERT INTO cuentas (client_id, secret_hash, rol, modulo, activa) VALUES
@@ -34,6 +54,9 @@ public static class CuentasPrueba
             ('{SalasJefe}', crypt('{SecretoSalasJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
             ('{SalasLimpieza}', crypt('{SecretoSalasLimpieza}', gen_salt('bf', 4)), 'QX_LIMPIEZA', NULL, true),
             ('{SalasEnfermeria}', crypt('{SecretoSalasEnfermeria}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
+            ('{ServicioCe}', crypt('{SecretoServicioCe}', gen_salt('bf', 4)), 'SERVICIO', 'CE', true),
+            ('{ServicioUrg}', crypt('{SecretoServicioUrg}', gen_salt('bf', 4)), 'SERVICIO', 'URG', true),
+            ('{ServicioPh}', crypt('{SecretoServicioPh}', gen_salt('bf', 4)), 'SERVICIO', 'PH', true),
             ('{Inactiva}', crypt('{SecretoInactiva}', gen_salt('bf', 4)), 'QX_JEFE', NULL, false);
         """;
 }

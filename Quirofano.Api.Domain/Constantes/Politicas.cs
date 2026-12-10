@@ -6,4 +6,6 @@ public static class Politicas
     public const string Externa = "Externa";
     public const string LimiteToken = "LimiteToken";
     public const string AdministrarSalas = "AdministrarSalas";
+    public const string EnviarSolicitudes = "EnviarSolicitudes";
+    public const string GestionarSolicitudes = "GestionarSolicitudes";
 }

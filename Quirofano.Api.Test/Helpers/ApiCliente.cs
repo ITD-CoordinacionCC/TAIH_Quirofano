@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Quirofano.Api.Domain.Constantes;
+using Quirofano.Api.Test.BaseDatos;
 
 namespace Quirofano.Api.Test.Helpers;
 
@@ -28,6 +29,9 @@ public static class ApiCliente
         cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
         return cliente;
     }
+
+    public static Task<HttpClient> CrearConTokenAsync(WebApplicationFactory<Program> factory, string clientId) =>
+        CrearConTokenAsync(factory, clientId, CuentasPrueba.Secretos[clientId]);
 
     /// <summary>Cuerpo JSON tal cual, para probar también cuerpos mal formados.</summary>
     public static StringContent Json(string cuerpo) => new(cuerpo, Encoding.UTF8, TipoJson);
@@ -70,4 +74,18 @@ public static class ApiCliente
             sala => sala.GetProperty("claveSala").GetString()!,
             sala => $"{sala.GetProperty("nombre").GetString()}|{sala.GetProperty("tipo").GetString()}|{sala.GetProperty("estado").GetString()}");
     }
+
+    /// <summary>Las solicitudes pendientes, por folio, que ve el jefe de quirófano.</summary>
+    public static async Task<Dictionary<string, JsonElement>> ConsultarPendientesAsync(WebApplicationFactory<Program> factory)
+    {
+        using var jefe = await CrearConTokenAsync(factory, CuentasPrueba.SalasJefe);
+        using var respuesta = await jefe.GetAsync(Rutas.SolicitudesInterna);
+        Assert.Equal(System.Net.HttpStatusCode.OK, respuesta.StatusCode);
+        var pendientes = await AtributosAsync(respuesta, TiposRespuesta.SolicitudesCirugia);
+        return pendientes.EnumerateArray().ToDictionary(solicitud => solicitud.GetProperty("folioSolicitud").GetString()!);
+    }
+
+    /// <summary>Cuántas solicitudes pendientes tiene el paciente.</summary>
+    public static async Task<int> ContarPendientesAsync(WebApplicationFactory<Program> factory, string paciente) =>
+        (await ConsultarPendientesAsync(factory)).Values.Count(solicitud => solicitud.GetProperty("pacienteUuid").GetString() == paciente);
 }

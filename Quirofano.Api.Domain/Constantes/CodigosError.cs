@@ -15,4 +15,20 @@ public static class CodigosError
     public const string EstadoSalaInvalido = "ESTADO_SALA_INVALIDO";
     public const string SalaDuplicada = "SALA_DUPLICADA";
     public const string SalaNoEncontrada = "SALA_NO_ENCONTRADA";
+    public const string ModuloOrigenInvalido = "MODULO_ORIGEN_INVALIDO";
+    public const string FolioReferenciaInvalido = "FOLIO_REFERENCIA_INVALIDO";
+    public const string PacienteRequerido = "PACIENTE_REQUERIDO";
+    public const string ProcedimientoInvalido = "PROCEDIMIENTO_INVALIDO";
+    public const string DiagnosticoInvalido = "DIAGNOSTICO_INVALIDO";
+    public const string Cie10Invalido = "CIE10_INVALIDO";
+    public const string TipoCirugiaInvalido = "TIPO_CIRUGIA_INVALIDO";
+    public const string EdadPacienteInvalida = "EDAD_PACIENTE_INVALIDA";
+    public const string RequiereSangreRequerido = "REQUIERE_SANGRE_REQUERIDO";
+    public const string ComponenteSangreInvalido = "COMPONENTE_SANGRE_INVALIDO";
+    public const string UnidadesSangreRequeridas = "UNIDADES_SANGRE_REQUERIDAS";
+    public const string UnidadesSangreInvalidas = "UNIDADES_SANGRE_INVALIDAS";
+    public const string SangreEstabilizacionInvalida = "SANGRE_ESTABILIZACION_INVALIDA";
+    public const string SolicitudNoEncontrada = "SOLICITUD_NO_ENCONTRADA";
+    public const string SolicitudNoPendiente = "SOLICITUD_NO_PENDIENTE";
+    public const string MotivoRechazoInvalido = "MOTIVO_RECHAZO_INVALIDO";
 }
