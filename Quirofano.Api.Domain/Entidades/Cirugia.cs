@@ -20,6 +20,7 @@ public sealed class Cirugia
     public static readonly Columna ColumnaFinProgramado = new("fin_programado", DbType.DateTime2, 8);
     public static readonly Columna ColumnaFolioBancoSangre = new("folio_banco_sangre", DbType.String, 40);
     public static readonly Columna ColumnaFolioReservaCama = new("folio_reserva_cama", DbType.String, 30);
+    public static readonly Columna ColumnaMotivoCancelacion = new("motivo_cancelacion", DbType.String, 30);
 
     /// <summary>Interno: nunca sale de la API.</summary>
     public long Id { get; init; }

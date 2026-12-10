@@ -93,6 +93,7 @@ public static class DependencyContainer
             .AddPolicy(Politicas.EntregarPaciente, politica => politica.RequireRole(Roles.EntreganPaciente))
             .AddPolicy(Politicas.RegistrarAnestesia, politica => politica.RequireRole(Roles.RegistranAnestesia))
             .AddPolicy(Politicas.RegistrarNotaPostoperatoria, politica => politica.RequireRole(Roles.RegistranNotaPostoperatoria))
+            .AddPolicy(Politicas.ModificarProgramacion, politica => politica.RequireRole(Roles.ModificanProgramacion))
             .AddPolicy(Politicas.EnviarSolicitudes, politica =>
                 politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, Solicitudes.ModulosOrigen));
 

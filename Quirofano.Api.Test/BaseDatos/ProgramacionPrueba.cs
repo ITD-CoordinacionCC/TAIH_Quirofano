@@ -72,8 +72,9 @@ public static class ProgramacionPrueba
         JOIN procedimientos p ON p.clave_procedimiento = v.procedimiento;
         INSERT INTO solicitudes_sangre_estabilizacion (solicitud_id, folio_banco_sangre, componente, solicitadas, entregadas, pendientes)
         SELECT id, 'BS-2026-000500', 'ERITROCITOS', 2, 1, 1 FROM solicitudes_cirugia WHERE folio = '{SangreUrgente}';
-        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado)
-        SELECT v.folio, sa.id, v.estado, so.id, v.inicio::timestamp, v.fin::timestamp
+        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado, motivo_cancelacion)
+        SELECT v.folio, sa.id, v.estado, so.id, v.inicio::timestamp, v.fin::timestamp,
+               CASE WHEN v.estado = 'CANCELADA' THEN 'DECISION_MEDICA' END
         FROM (VALUES
             ('{FolioCirugiaOcupada}', 'PROGRAMADA', '{FolioSolicitudProgramada}', '2026-12-15T09:00:00', '2026-12-15T10:00:00'),
             ('QX-T-0102', 'CANCELADA', 'QX-SOL-T-0102', '2026-12-15T12:00:00', '2026-12-15T13:00:00')

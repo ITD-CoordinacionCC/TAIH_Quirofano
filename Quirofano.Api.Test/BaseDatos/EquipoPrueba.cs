@@ -51,8 +51,9 @@ public static class EquipoPrueba
         FROM (VALUES ('{Completa}'), ('{SinCambios}'), ('{ConOcupada}'), ('{Empalmada}'), ('{Contigua}'), ('{Cancelada}'),
             ('{ConRepetida}'), ('{Terminada}'), ('{Rollback}')) AS v (folio)
         JOIN procedimientos p ON p.clave_procedimiento = 'PRC-001';
-        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado)
-        SELECT v.folio, sa.id, v.estado, so.id, v.inicio::timestamp, v.fin::timestamp
+        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado, motivo_cancelacion)
+        SELECT v.folio, sa.id, v.estado, so.id, v.inicio::timestamp, v.fin::timestamp,
+               CASE WHEN v.estado = 'CANCELADA' THEN 'DECISION_MEDICA' END
         FROM (VALUES
             ('{Completa}', '{SalaA}', 'PROGRAMADA', '2026-12-21T09:00:00', '2026-12-21T10:00:00'),
             ('{SinCambios}', '{SalaA}', 'PROGRAMADA', '2026-12-21T10:00:00', '2026-12-21T11:00:00'),

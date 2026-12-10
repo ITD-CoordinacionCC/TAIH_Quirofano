@@ -6,6 +6,7 @@ public static class Solicitudes
     public const string Solicitada = "SOLICITADA";
     public const string Programada = "PROGRAMADA";
     public const string Rechazada = "RECHAZADA";
+    public const string Cancelada = "CANCELADA";
 
     /// <summary>Solicitudes que siguen vivas: con ellas se empalma una nueva (QX-02.2).</summary>
     public static readonly List<string> EstadosActivos = [Solicitada, Programada];

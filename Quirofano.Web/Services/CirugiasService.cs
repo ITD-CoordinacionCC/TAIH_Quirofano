@@ -5,7 +5,8 @@ namespace Quirofano.Web.Services;
 /// <summary>
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
 /// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
-/// postoperatoria (QX-09) y entrega a Piso (QX-13).
+/// postoperatoria (QX-09), entrega a Piso (QX-13) y reprogramación, suspensión o cancelación
+/// (QX-04).
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -120,6 +121,29 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<ProgramacionCirugiaModel>> ConsultarProgramacionAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<ProgramacionCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/programacion"), cancelacion);
+
+    public Task<ResultadoApi<ProgramacionCirugiaModel>> ReprogramarAsync(ReprogramacionForm reprogramacion, CancellationToken cancelacion) =>
+        CambiarProgramacionAsync(
+            reprogramacion.FolioCirugia,
+            "reprogramacion",
+            new Reprogramacion(reprogramacion.ClaveSala, reprogramacion.InicioProgramado, reprogramacion.Motivo),
+            cancelacion);
+
+    /// <summary>accion: "suspension" o "cancelacion".</summary>
+    public Task<ResultadoApi<ProgramacionCirugiaModel>> DetenerAsync(MotivoForm motivo, string accion, CancellationToken cancelacion) =>
+        CambiarProgramacionAsync(motivo.FolioCirugia, accion, new MotivoCambio(motivo.Motivo), cancelacion);
+
+    private Task<ResultadoApi<ProgramacionCirugiaModel>> CambiarProgramacionAsync<T>(
+        string folioCirugia, string accion, T atributos, CancellationToken cancelacion) =>
+        EnviarAsync<ProgramacionCirugiaModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(folioCirugia)}/{accion}")
+            {
+                Content = Cuerpo(Constantes.TipoProgramacionCirugia, atributos),
+            },
+            cancelacion);
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
@@ -127,6 +151,10 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record Reprogramacion(string? ClaveSala, DateTime? InicioProgramado, string? Motivo);
+
+    private sealed record MotivoCambio(string? Motivo);
 
     private sealed record Nota(
         string? ProcedimientoRealizado,

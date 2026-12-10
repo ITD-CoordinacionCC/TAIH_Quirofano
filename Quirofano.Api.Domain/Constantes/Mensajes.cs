@@ -185,6 +185,13 @@ public static class Mensajes
     /// <summary>{0}: el folio de la cirugía.</summary>
     public const string NotaYaRegistrada = "La cirugía {0} ya tiene su nota postoperatoria.";
 
+    public const string MotivoInvalido =
+        "El motivo es obligatorio y debe ser uno del catálogo: PACIENTE_NO_APTO, PACIENTE_NO_SE_PRESENTO, SOLICITUD_DEL_PACIENTE, "
+        + "DECISION_MEDICA, FALTA_DE_SANGRE, FALTA_DE_INSUMOS, FALTA_DE_PERSONAL, SALA_NO_DISPONIBLE o EMERGENCIA.";
+
+    public const string BancoSangreNoLibero =
+        "Banco de Sangre no confirmó que liberó la sangre de la cirugía; no se hizo el cambio. Intenta más tarde.";
+
     public const string PisoNoRecibio = "Piso no respondió a la entrega; no se registró. Intenta más tarde.";
 
     /// <summary>{0}: los módulos que no respondieron, separados por comas.</summary>
