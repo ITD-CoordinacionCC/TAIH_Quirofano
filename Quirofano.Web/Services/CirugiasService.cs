@@ -4,8 +4,8 @@ namespace Quirofano.Web.Services;
 
 /// <summary>
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
-/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08) y
-/// entrega a Piso (QX-13).
+/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
+/// postoperatoria (QX-09) y entrega a Piso (QX-13).
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -100,6 +100,26 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<NotaCirugiaModel>> ConsultarNotaAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<NotaCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/nota-postoperatoria"), cancelacion);
+
+    /// <summary>Las piezas vacías no se envían.</summary>
+    public Task<ResultadoApi<NotaPostoperatoriaModel>> RegistrarNotaAsync(NotaPostoperatoriaForm nota, CancellationToken cancelacion) =>
+        EnviarAsync<NotaPostoperatoriaModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(nota.FolioCirugia)}/nota-postoperatoria")
+            {
+                Content = Cuerpo(
+                    Constantes.TipoNotaPostoperatoria,
+                    new Nota(
+                        nota.ProcedimientoRealizado,
+                        nota.Hallazgos,
+                        nota.SangradoMl,
+                        nota.Complicaciones,
+                        nota.PiezasPatologia.Where(pieza => !string.IsNullOrWhiteSpace(pieza)).ToList(),
+                        nota.CirujanoUuid)),
+            },
+            cancelacion);
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
@@ -107,6 +127,14 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record Nota(
+        string? ProcedimientoRealizado,
+        string? Hallazgos,
+        int? SangradoMl,
+        string? Complicaciones,
+        List<string?> PiezasPatologia,
+        Guid? CirujanoUuid);
 
     private sealed record Anestesia(
         string TipoAnestesia,

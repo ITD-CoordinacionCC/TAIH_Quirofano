@@ -22,6 +22,7 @@ public static class Constantes
     public const string EstadoTerminada = "TERMINADA";
     public const string TipoEntregaRecuperacion = "entregaRecuperacion";
     public const string TipoRegistroAnestesico = "registroAnestesico";
+    public const string TipoNotaPostoperatoria = "notaPostoperatoria";
 
     /// <summary>Estados en los que se registra la anestesia (QX-08); la API los vuelve a validar.</summary>
     public static readonly List<string> EstadosAnestesia = ["EN_PREPARACION", "EN_CURSO", "TERMINADA"];
