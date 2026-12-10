@@ -30,6 +30,7 @@ public static class DependencyContainer
         services.AddScoped<INotaPostoperatoriaRepository, NotaPostoperatoriaRepository>();
         services.AddScoped<IProgramacionCirugiaRepository, ProgramacionCirugiaRepository>();
         services.AddScoped<ISangreTransoperatoriaRepository, SangreTransoperatoriaRepository>();
+        services.AddScoped<IEstudiosImagenRepository, EstudiosImagenRepository>();
         services.AddScoped<IAntecedentesPreoperatorios, AntecedentesPreoperatoriosService>();
         services.AddClientesModulos(configuracion);
         services.AddSingleton<IHoraLocal, HoraLocal>();
@@ -61,6 +62,7 @@ public static class DependencyContainer
         services.AddClienteModulo<IPisoCliente, PisoCliente>(configuracion, OpcionesModulo.Piso);
         services.AddClienteModulo<ITrabajoSocialCliente, TrabajoSocialCliente>(configuracion, OpcionesModulo.TrabajoSocial);
         services.AddClienteModulo<IExpedienteCliente, ExpedienteCliente>(configuracion, OpcionesModulo.Expediente);
+        services.AddClienteModulo<IImagenologiaCliente, ImagenologiaCliente>(configuracion, OpcionesModulo.Imagenologia);
     }
 
     private static void AddClienteModulo<TInterfaz, TCliente>(

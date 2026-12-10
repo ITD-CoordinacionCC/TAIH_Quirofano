@@ -19,7 +19,7 @@ public class SangrePageModel(CirugiasService cirugias) : PageModel
     public SangreCirugiaModel? Cirugia { get; private set; }
 
     /// <summary>Se pide sobre la reserva, mientras la cirugía se prepara o está en curso.</summary>
-    public bool PuedePedir => Cirugia is { TieneReserva: true } && Constantes.EstadosPedirSangre.Contains(Cirugia.EstadoCirugia);
+    public bool PuedePedir => Cirugia is { TieneReserva: true } && Constantes.EstadosDuranteCirugia.Contains(Cirugia.EstadoCirugia);
 
     public List<string> Componentes => Constantes.ComponentesSangre;
 

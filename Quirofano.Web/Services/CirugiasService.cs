@@ -6,7 +6,8 @@ namespace Quirofano.Web.Services;
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
 /// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
 /// postoperatoria (QX-09), entrega a Piso (QX-13), reprogramación, suspensión o cancelación
-/// (QX-04) y sangre urgente durante la cirugía (QX-11).
+/// (QX-04), sangre urgente (QX-11) y estudios de imagen (QX-12) durante la
+/// cirugía.
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -144,6 +145,22 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<EstudiosImagenCirugiaModel>> ConsultarEstudiosImagenAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<EstudiosImagenCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, RutaEstudios(folioCirugia)), cancelacion);
+
+    public Task<ResultadoApi<EstudioImagenModel>> PedirEstudioImagenAsync(EstudioImagenForm estudio, CancellationToken cancelacion) =>
+        EnviarAsync<EstudioImagenModel>(
+            new HttpRequestMessage(HttpMethod.Post, RutaEstudios(estudio.FolioCirugia))
+            {
+                Content = Cuerpo(Constantes.TipoEstudioImagen, new EstudioImagen(estudio.Estudio, estudio.Indicaciones, estudio.CirujanoUuid)),
+            },
+            cancelacion);
+
+    public Task<ResultadoApi<ConfirmacionEstudioImagenModel>> ConfirmarEstudioImagenAsync(
+        string folioCirugia, string folioImagenologia, CancellationToken cancelacion) =>
+        EnviarAsync<ConfirmacionEstudioImagenModel>(
+            new HttpRequestMessage(HttpMethod.Get, $"{RutaEstudios(folioCirugia)}/{Uri.EscapeDataString(folioImagenologia)}"), cancelacion);
+
     public Task<ResultadoApi<SangreCirugiaModel>> ConsultarSangreAsync(string folioCirugia, CancellationToken cancelacion) =>
         EnviarAsync<SangreCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/sangre"), cancelacion);
 
@@ -155,6 +172,8 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    private static string RutaEstudios(string folioCirugia) => $"{Ruta(folioCirugia)}/estudios-imagen";
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
@@ -162,6 +181,8 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record EstudioImagen(string? Estudio, string? Indicaciones, Guid? CirujanoUuid);
 
     private sealed record PedidoSangre(string? Componente, int? Unidades);
 

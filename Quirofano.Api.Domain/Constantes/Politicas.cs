@@ -18,4 +18,5 @@ public static class Politicas
     public const string RegistrarNotaPostoperatoria = "RegistrarNotaPostoperatoria";
     public const string ModificarProgramacion = "ModificarProgramacion";
     public const string PedirSangre = "PedirSangre";
+    public const string PedirEstudiosImagen = "PedirEstudiosImagen";
 }
