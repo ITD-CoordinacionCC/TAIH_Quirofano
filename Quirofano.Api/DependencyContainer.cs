@@ -2,12 +2,14 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.dtos.responses;
+using Quirofano.Api.Domain.Entidades;
 using Quirofano.Api.Domain.POCOS;
 
 namespace Quirofano.Api;
@@ -16,6 +18,10 @@ public static class DependencyContainer
 {
     public const string RutaSalud = "/salud";
     private const string EsquemaSwagger = "Bearer";
+    private const string CampoClientId = "client_id";
+    private const string PrefijoIp = "ip:";
+    private const string PrefijoUsuario = "usuario:";
+    private const string PrefijoCuenta = "|cuenta:";
 
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuracion)
     {
@@ -75,19 +81,67 @@ public static class DependencyContainer
             opciones.OnRejected = async (contexto, cancelacion) =>
                 await contexto.HttpContext.Response.WriteAsJsonAsync(
                     new ErroresResponse([Mensajes.DemasiadasPeticiones]), cancelacion);
-            opciones.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(contexto =>
-                PorIp(contexto, limites => limites.General));
-            opciones.AddPolicy(Politicas.LimiteToken, contexto => PorIp(contexto, limites => limites.Token));
+            opciones.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                PartitionedRateLimiter.Create<HttpContext, string>(contexto =>
+                    Particion(contexto, ClaveGeneral(contexto), limites => limites.General)),
+                PartitionedRateLimiter.Create<HttpContext, string>(TopeTokenPorIp));
+            opciones.AddPolicy(Politicas.LimiteToken, contexto =>
+                Particion(contexto, ClaveToken(contexto), limites => limites.Token));
         });
     }
 
-    private static RateLimitPartition<string> PorIp(
-        HttpContext contexto, Func<OpcionesLimitePeticiones, LimiteVentana> elegirLimite)
+    /// <summary>
+    /// Lee el formulario de POST api/auth/token antes del rate limiter, para que la partición
+    /// por client_id no lea el cuerpo de forma síncrona. Va después de UseRouting. El endpoint
+    /// solo se selecciona con un formulario ([Consumes]), así que el cuerpo siempre lo es.
+    /// </summary>
+    public static IApplicationBuilder UseLecturaFormularioToken(this IApplicationBuilder app) =>
+        app.Use(async (contexto, siguiente) =>
+        {
+            if (EsEndpointToken(contexto))
+            {
+                await contexto.Request.ReadFormAsync(contexto.RequestAborted);
+            }
+
+            await siguiente(contexto);
+        });
+
+    private static bool EsEndpointToken(HttpContext contexto) =>
+        contexto.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Politicas.LimiteToken;
+
+    /// <summary>
+    /// Tope total de POST api/auth/token por IP, más alto que el de cada cuenta: impide probar
+    /// muchas cuentas distintas desde una sola IP. El resto de las rutas no tiene este tope.
+    /// </summary>
+    private static RateLimitPartition<string> TopeTokenPorIp(HttpContext contexto) =>
+        EsEndpointToken(contexto)
+            ? Particion(contexto, PrefijoIp + contexto.Connection.RemoteIpAddress, limites => limites.TokenPorIp)
+            : RateLimitPartition.GetNoLimiter(string.Empty);
+
+    /// <summary>Con token, cada usuario tiene su propio límite; sin token, cada IP.</summary>
+    private static string ClaveGeneral(HttpContext contexto) =>
+        contexto.User.Identity is { IsAuthenticated: true } identidad
+            ? PrefijoUsuario + identidad.Name
+            : PrefijoIp + contexto.Connection.RemoteIpAddress;
+
+    /// <summary>
+    /// Cada cuenta tiene su límite por IP: frena la fuerza bruta sobre una cuenta sin que los
+    /// usuarios que llegan por la misma IP (todos los de la Web) se bloqueen entre sí.
+    /// </summary>
+    private static string ClaveToken(HttpContext contexto)
+    {
+        var clientId = $"{contexto.Request.Form[CampoClientId]}";
+        var cuenta = clientId[..Math.Min(clientId.Length, Cuenta.ColumnaClientId.Tamano)];
+        return $"{PrefijoIp}{contexto.Connection.RemoteIpAddress}{PrefijoCuenta}{cuenta}";
+    }
+
+    private static RateLimitPartition<string> Particion(
+        HttpContext contexto, string clave, Func<OpcionesLimitePeticiones, LimiteVentana> elegirLimite)
     {
         var limite = elegirLimite(
             contexto.RequestServices.GetRequiredService<IOptions<OpcionesLimitePeticiones>>().Value);
         return RateLimitPartition.GetFixedWindowLimiter(
-            $"{contexto.Connection.RemoteIpAddress}",
+            clave,
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = limite.Limite,

@@ -21,8 +21,9 @@ app.UseSwaggerUI(opciones =>
 });
 
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseLecturaFormularioToken();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

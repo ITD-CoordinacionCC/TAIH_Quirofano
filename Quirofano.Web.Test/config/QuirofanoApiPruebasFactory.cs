@@ -26,6 +26,7 @@ public sealed class QuirofanoApiPruebasFactory : WebApplicationFactory<api::Prog
         builder.UseSetting("ConnectionStrings:Lectura", conexion);
         builder.UseSetting("Jwt:Llave", LlavePrueba);
         builder.UseSetting("LimitePeticiones:Token:Limite", LimiteTokenAmplio);
+        builder.UseSetting("LimitePeticiones:TokenPorIp:Limite", LimiteTokenAmplio);
         builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio)));
     }
 }
