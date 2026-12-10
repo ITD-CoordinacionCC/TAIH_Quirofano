@@ -4,6 +4,6 @@ namespace Quirofano.Api.Domain.dtos.responses;
 public sealed record EstadoSolicitudResponse(
     string FolioSolicitud, string FolioReferencia, string Estado, string? MotivoRechazo, CirugiaSolicitudResponse? Cirugia);
 
-/// <summary>ultimoMovimiento llega con QX-04 (reprogramar, suspender o recorrer); por ahora va en null.</summary>
+/// <summary>ultimoMovimiento es la última reprogramación, suspensión o retraso; null si no hay.</summary>
 public sealed record CirugiaSolicitudResponse(
-    string FolioCirugia, string Estado, string ClaveSala, DateTime InicioProgramado, DateTime FinProgramado, object? UltimoMovimiento);
+    string FolioCirugia, string Estado, string ClaveSala, DateTime InicioProgramado, DateTime FinProgramado, MovimientoResponse? UltimoMovimiento);

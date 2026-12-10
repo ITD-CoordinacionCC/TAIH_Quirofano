@@ -11,4 +11,6 @@ public static class Politicas
     public const string ProgramarCirugias = "ProgramarCirugias";
     public const string AplicarCirugiaSegura = "AplicarCirugiaSegura";
     public const string AsignarEquipo = "AsignarEquipo";
+    public const string ConsultarVerificacion = "ConsultarVerificacion";
+    public const string RealizarVerificacion = "RealizarVerificacion";
 }

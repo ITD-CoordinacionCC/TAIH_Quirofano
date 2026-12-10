@@ -13,6 +13,7 @@ public abstract class ControladorBase(ISender sender) : ControllerBase
     {
         [TipoFalla.Validacion] = StatusCodes.Status400BadRequest,
         [TipoFalla.NoAutenticado] = StatusCodes.Status401Unauthorized,
+        [TipoFalla.Prohibido] = StatusCodes.Status403Forbidden,
         [TipoFalla.NoEncontrado] = StatusCodes.Status404NotFound,
         [TipoFalla.Duplicado] = StatusCodes.Status409Conflict,
         [TipoFalla.Conflicto] = StatusCodes.Status409Conflict,

@@ -161,10 +161,20 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
                c.{Cirugia.ColumnaEstado.Nombre} AS {nameof(EstadoSolicitud.EstadoCirugia)},
                sa.{Sala.ColumnaClaveSala.Nombre} AS {nameof(EstadoSolicitud.ClaveSala)},
                c.{Cirugia.ColumnaInicioProgramado.Nombre} AS {nameof(EstadoSolicitud.InicioProgramado)},
-               c.{Cirugia.ColumnaFinProgramado.Nombre} AS {nameof(EstadoSolicitud.FinProgramado)}
+               c.{Cirugia.ColumnaFinProgramado.Nombre} AS {nameof(EstadoSolicitud.FinProgramado)},
+               m.{MovimientoCirugia.ColumnaTipo.Nombre} AS {nameof(EstadoSolicitud.TipoMovimiento)},
+               m.{MovimientoCirugia.ColumnaMotivo.Nombre} AS {nameof(EstadoSolicitud.MotivoMovimiento)},
+               m.{MovimientoCirugia.ColumnaFecha.Nombre} AS {nameof(EstadoSolicitud.FechaMovimiento)}
         FROM {SolicitudCirugia.Tabla} s
         LEFT JOIN {Cirugia.Tabla} c ON c.{Cirugia.ColumnaSolicitudId.Nombre} = s.{SolicitudCirugia.ColumnaId.Nombre}
         LEFT JOIN {Sala.Tabla} sa ON sa.{Sala.ColumnaId.Nombre} = c.{Cirugia.ColumnaSalaId.Nombre}
+        LEFT JOIN LATERAL (
+            SELECT {MovimientoCirugia.ColumnaTipo.Nombre}, {MovimientoCirugia.ColumnaMotivo.Nombre}, {MovimientoCirugia.ColumnaFecha.Nombre}
+            FROM {MovimientoCirugia.Tabla}
+            WHERE {MovimientoCirugia.ColumnaCirugiaId.Nombre} = c.{Cirugia.ColumnaId.Nombre}
+            ORDER BY {MovimientoCirugia.ColumnaId.Nombre} DESC
+            LIMIT 1
+        ) m ON true
         WHERE s.{SolicitudCirugia.ColumnaFolio.Nombre} = @{SolicitudCirugia.ColumnaFolio.Nombre}
           AND s.{SolicitudCirugia.ColumnaModuloOrigen.Nombre} = ANY(@{ParametroModulos})
         """;

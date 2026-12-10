@@ -7,6 +7,7 @@ public static class EstadosCirugia
     public const string EnPreparacion = "EN_PREPARACION";
     public const string EnCurso = "EN_CURSO";
     public const string Terminada = "TERMINADA";
+    public const string Suspendida = "SUSPENDIDA";
 
     /// <summary>La cirugía "se hace en la sala" mientras se prepara o está en curso.</summary>
     public static readonly List<string> ConAccesoASala = [EnPreparacion, EnCurso];

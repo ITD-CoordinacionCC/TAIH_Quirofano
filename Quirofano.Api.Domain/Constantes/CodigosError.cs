@@ -51,4 +51,8 @@ public static class CodigosError
     public const string PersonalNoEncontrado = "PERSONAL_NO_ENCONTRADO";
     public const string PersonalInactivo = "PERSONAL_INACTIVO";
     public const string TrabajoSocialNoDisponible = "TRABAJO_SOCIAL_NO_DISPONIBLE";
+    public const string EncargadoInvalido = "ENCARGADO_INVALIDO";
+    public const string EncargadoNoAsignado = "ENCARGADO_NO_ASIGNADO";
+    public const string NoEsEncargado = "NO_ES_ENCARGADO";
+    public const string PuntosSinContestar = "PUNTOS_SIN_CONTESTAR";
 }

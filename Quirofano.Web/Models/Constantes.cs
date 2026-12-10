@@ -16,6 +16,9 @@ public static class Constantes
     public const string TipoFaseCirugiaSegura = "faseCirugiaSegura";
     public const string TipoConteoQuirurgico = "conteoQuirurgico";
     public const string TipoIntegranteEquipo = "integranteEquipo";
+    public const string TipoEncargadoVerificacion = "encargadoVerificacion";
+    public const string TipoVerificacionPreoperatoria = "verificacionPreoperatoria";
+    public const string EstadoProgramada = "PROGRAMADA";
 
     /// <summary>Roles del equipo quirúrgico (QX-05.1); la API los vuelve a validar.</summary>
     public static readonly List<string> RolesEquipo =

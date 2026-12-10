@@ -102,6 +102,25 @@ public static class Mensajes
 
     public const string TrabajoSocialNoDisponible = "Trabajo Social no respondió; no se asignó a la persona. Intenta más tarde.";
 
+    /// <summary>{0}: el usuario.</summary>
+    public const string EncargadoInvalido =
+        "El usuario {0} no es una cuenta activa de enfermería quirúrgica o de anestesiología.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string EncargadoNoAsignado = "La cirugía {0} no tiene encargado de la verificación preoperatoria.";
+
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string NoEsEncargado = "Solo el encargado asignado registra la verificación preoperatoria de la cirugía {0}.";
+
+    /// <summary>{0}: los puntos sin contestar o que no existen, separados por comas.</summary>
+    public const string PuntosSinContestar = "La verificación debe contestar todos sus puntos; revisa: {0}.";
+
+    /// <summary>{0}: los puntos no cumplidos, separados por comas.</summary>
+    public const string MotivoNoApta = "Verificación preoperatoria no apta. Puntos no cumplidos: {0}.";
+
+    /// <summary>{0}: los módulos que no respondieron, separados por comas.</summary>
+    public const string MotivoNoVerificado = "No se pudo verificar: no respondió {0}.";
+
     /// <summary>{0}: el folio de la otra solicitud; {1}: su estado.</summary>
     public const string Empalme = "El paciente ya tiene la solicitud {0} en estado {1}.";
 }

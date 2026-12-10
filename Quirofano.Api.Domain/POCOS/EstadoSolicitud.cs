@@ -20,4 +20,10 @@ public sealed class EstadoSolicitud
     public DateTime? InicioProgramado { get; init; }
 
     public DateTime? FinProgramado { get; init; }
+
+    public string? TipoMovimiento { get; init; }
+
+    public string? MotivoMovimiento { get; init; }
+
+    public DateTime? FechaMovimiento { get; init; }
 }

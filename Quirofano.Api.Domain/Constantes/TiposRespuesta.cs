@@ -16,4 +16,6 @@ public static class TiposRespuesta
     public const string ConteoQuirurgico = "conteoQuirurgico";
     public const string IntegranteEquipo = "integranteEquipo";
     public const string EquipoQuirurgico = "equipoQuirurgico";
+    public const string EncargadoVerificacion = "encargadoVerificacion";
+    public const string VerificacionPreoperatoria = "verificacionPreoperatoria";
 }

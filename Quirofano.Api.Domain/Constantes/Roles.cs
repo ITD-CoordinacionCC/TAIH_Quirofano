@@ -24,6 +24,11 @@ public static class Roles
     /// <summary>Enfermería quirúrgica (la circulante) aplica la cirugía segura y termina la cirugía (QX-07, equipo.md "Roles").</summary>
     public static readonly List<string> AplicanCirugiaSegura = [Enfermeria];
 
-    /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05, equipo.md "Roles").</summary>
+    /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05) y al encargado de la verificación (QX-06.1), equipo.md "Roles".</summary>
     public static readonly List<string> AsignanEquipo = [Jefe];
+
+    /// <summary>La verificación la hace enfermería o anestesiología si es la encargada; el jefe la consulta (QX-06).</summary>
+    public static readonly List<string> RealizanVerificacion = [Enfermeria, Anestesiologo];
+
+    public static readonly List<string> ConsultanVerificacion = [Jefe, Enfermeria, Anestesiologo];
 }
