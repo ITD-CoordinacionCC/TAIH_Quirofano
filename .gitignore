@@ -43,6 +43,7 @@ ScaffoldingReadMe.txt
 ~$*
 *~
 CodeCoverage/
+coverage.opencover.xml
 
 # MSBuild Binary and Structured Log
 *.binlog
