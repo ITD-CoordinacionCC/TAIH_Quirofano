@@ -15,6 +15,10 @@
                 <a class="navbar-brand" asp-area="" asp-page="/Index">Quirófano</a>
                 @if (User.Identity!.IsAuthenticated)
                 {
+                    <ul class="navbar-nav flex-row gap-3 me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-page="/Salas/Index">Salas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Salas/Acceso">Acceso a sala</a></li>
+                    </ul>
                     <form method="post" asp-page="/Login" asp-page-handler="Salir" class="d-flex align-items-center gap-2">
                         <span class="navbar-text">@User.Identity.Name</span>
                         <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>

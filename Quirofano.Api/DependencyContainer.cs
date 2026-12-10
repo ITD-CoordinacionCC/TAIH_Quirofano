@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -25,7 +26,9 @@ public static class DependencyContainer
 
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuracion)
     {
-        services.AddControllers();
+        services.AddControllers().ConfigureApiBehaviorOptions(opciones =>
+            opciones.InvalidModelStateResponseFactory = contexto => new BadRequestObjectResult(RespuestasError.Crear(
+                contexto.HttpContext, StatusCodes.Status400BadRequest, CodigosError.SolicitudInvalida, Mensajes.SolicitudInvalida)));
         services.AddHealthChecks();
         services.AddAutenticacion();
         services.AddAutorizacion();
@@ -62,6 +65,12 @@ public static class DependencyContainer
                         await contexto.Response.WriteAsJsonAsync(RespuestasError.Crear(
                             StatusCodes.Status401Unauthorized, CodigosError.TokenRequerido, Mensajes.SinToken));
                     },
+                    OnForbidden = async contexto =>
+                    {
+                        contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        await contexto.Response.WriteAsJsonAsync(RespuestasError.Crear(
+                            contexto.HttpContext, StatusCodes.Status403Forbidden, CodigosError.SinPermiso, Mensajes.SinPermiso));
+                    },
                 };
             });
     }
@@ -73,7 +82,8 @@ public static class DependencyContainer
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(Politicas.Interna, politica => politica.RequireRole(Roles.Personal))
-            .AddPolicy(Politicas.Externa, politica => politica.RequireRole(Roles.Servicio));
+            .AddPolicy(Politicas.Externa, politica => politica.RequireRole(Roles.Servicio))
+            .AddPolicy(Politicas.AdministrarSalas, politica => politica.RequireRole(Roles.AdministranSalas));
 
     private static void AddLimitePeticiones(this IServiceCollection services, IConfiguration configuracion)
     {

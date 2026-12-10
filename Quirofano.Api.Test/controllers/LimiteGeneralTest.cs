@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Test.BaseDatos;
@@ -20,8 +19,8 @@ public class LimiteGeneralTest(QuirofanoApiLimiteGeneralFactory factory) : IClas
     public async Task General_UnUsuarioSuperaElLimite_ElOtroYLaIpSiguen(
         string usuarioAgotado, string secretoAgotado, string usuarioOtro, string secretoOtro)
     {
-        using var agotado = await ClienteConTokenAsync(usuarioAgotado, secretoAgotado);
-        using var otro = await ClienteConTokenAsync(usuarioOtro, secretoOtro);
+        using var agotado = await ApiCliente.CrearConTokenAsync(factory, usuarioAgotado, secretoAgotado);
+        using var otro = await ApiCliente.CrearConTokenAsync(factory, usuarioOtro, secretoOtro);
         using var anonimo = factory.CreateClient();
         for (var intento = 0; intento < QuirofanoApiLimiteGeneralFactory.Limite; intento++)
         {
@@ -38,16 +37,5 @@ public class LimiteGeneralTest(QuirofanoApiLimiteGeneralFactory factory) : IClas
         Assert.Equal(HttpStatusCode.NotFound, delOtro.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, sinToken.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, sinTokenExcedido.StatusCode);
-    }
-
-    /// <summary>Pide el token (dos peticiones anónimas que cuentan para la IP) y lo deja en el cliente.</summary>
-    private async Task<HttpClient> ClienteConTokenAsync(string clientId, string secreto)
-    {
-        var cliente = factory.CreateClient();
-        using var respuesta = await ApiCliente.PedirTokenAsync(cliente, clientId, secreto);
-        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-        var token = json.RootElement.GetProperty("data").GetProperty("attributes").GetProperty("accessToken").GetString();
-        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
-        return cliente;
     }
 }

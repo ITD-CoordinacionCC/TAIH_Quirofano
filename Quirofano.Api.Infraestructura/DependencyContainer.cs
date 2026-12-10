@@ -16,6 +16,7 @@ public static class DependencyContainer
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IConexiones, Conexiones>();
         services.AddScoped<ICuentasRepository, CuentasRepository>();
+        services.AddScoped<ISalasRepository, SalasRepository>();
         services.AddSingleton<IGeneradorToken, GeneradorToken>();
         services.AddOptions<OpcionesJwt>()
             .Bind(configuracion.GetSection(OpcionesJwt.Seccion))

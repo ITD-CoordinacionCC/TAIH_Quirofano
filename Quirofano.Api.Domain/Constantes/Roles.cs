@@ -11,4 +11,7 @@ public static class Roles
     public const string Servicio = "SERVICIO";
 
     public static readonly List<string> Personal = [Jefe, Cirujano, Anestesiologo, Enfermeria, Apoyo, Limpieza];
+
+    /// <summary>Roles que registran salas y cambian su estado (QX-01, equipo.md "Roles").</summary>
+    public static readonly List<string> AdministranSalas = [Jefe, Cirujano, Anestesiologo];
 }

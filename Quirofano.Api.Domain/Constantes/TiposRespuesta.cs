@@ -4,4 +4,7 @@ public static class TiposRespuesta
 {
     public const string Token = "token";
     public const string Bearer = "Bearer";
+    public const string Sala = "sala";
+    public const string Salas = "salas";
+    public const string AccesoSala = "accesoSala";
 }

@@ -4,6 +4,11 @@ public static class Constantes
 {
     public const string RutaSalud = "/salud";
     public const string RutaToken = "api/auth/token";
+    public const string RutaSalas = "api/interna/salas";
+    public const string PaginaSalas = "/Salas/Index";
+    public const string PaginaError = "/Error";
+    public const string TipoSala = "sala";
+    public const string ServicioNoDisponible = "No se pudo completar la operación en este momento. Intenta más tarde.";
     public const string PaginaLogin = "/Login";
     public const string PaginaInicio = "/Index";
     public const string RutaInicio = "/";

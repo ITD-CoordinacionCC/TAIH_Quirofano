@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Test.BaseDatos;
@@ -49,13 +48,7 @@ public class FormatoErroresTest(QuirofanoApiLimiteGeneralFactory factory) : ICla
     private async Task<(HttpResponseMessage EnController, HttpResponseMessage En429)> ProvocarErroresAsync(
         string clientId, string secreto)
     {
-        using var cliente = factory.CreateClient();
-        using (var respuesta = await ApiCliente.PedirTokenAsync(cliente, clientId, secreto))
-        {
-            using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-            var token = json.RootElement.GetProperty("data").GetProperty("attributes").GetProperty("accessToken").GetString();
-            cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
-        }
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, clientId, secreto);
 
         var enController = await ApiCliente.PedirTokenAsync(cliente, clientId, "secreto-incorrecto");
         for (var intento = 1; intento < QuirofanoApiLimiteGeneralFactory.Limite; intento++)

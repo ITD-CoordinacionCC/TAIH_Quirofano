@@ -18,7 +18,7 @@ public sealed class QuirofanoApiPruebasFactory : WebApplicationFactory<api::Prog
     private string conexion = string.Empty;
 
     public async Task PrepararAsync() =>
-        conexion = await BaseDatosPruebas.PrepararAsync(CuentasWebPrueba.BaseDatos, CuentasWebPrueba.Sql);
+        conexion = await BaseDatosPruebas.PrepararAsync(CuentasWebPrueba.BaseDatos, CuentasWebPrueba.Sql + SalasWebPrueba.Sql);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
