@@ -10,7 +10,7 @@ set -euo pipefail
 uso() {
     echo "Uso: alta-cuenta.sh <client_id> <rol> [modulo]" >&2
     echo "  rol: QX_JEFE, QX_CIRUJANO, QX_ANESTESIOLOGO, QX_ENFERMERIA, QX_APOYO, QX_LIMPIEZA o SERVICIO" >&2
-    echo "  modulo (solo con SERVICIO): CE, URG, PH, FAR, ALM, TS o SEG" >&2
+    echo "  modulo (solo con SERVICIO): CE, URG, PH, HOS, FAR, ALM, TS o SEG" >&2
     exit 1
 }
 

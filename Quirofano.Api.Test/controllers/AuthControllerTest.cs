@@ -17,6 +17,7 @@ public class AuthControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qui
     [Theory]
     [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.SecretoCirujano, Roles.Cirujano, null)]
     [InlineData(CuentasPrueba.Farmacia, CuentasPrueba.SecretoFarmacia, Roles.Servicio, "FAR")]
+    [InlineData(CuentasPrueba.PisoHos, CuentasPrueba.SecretoPisoHos, Roles.Servicio, "HOS")]
     public async Task Token_CredencialesValidas_EmiteTokenQueLaApiAcepta(
         string clientId, string secreto, string rol, string? modulo)
     {

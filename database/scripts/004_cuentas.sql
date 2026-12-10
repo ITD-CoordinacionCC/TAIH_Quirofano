@@ -17,6 +17,6 @@ CREATE TABLE cuentas (
     CONSTRAINT ck_cuentas_rol CHECK (rol IN (
         'QX_JEFE', 'QX_CIRUJANO', 'QX_ANESTESIOLOGO', 'QX_ENFERMERIA', 'QX_APOYO',
         'QX_LIMPIEZA', 'SERVICIO')),
-    CONSTRAINT ck_cuentas_modulo CHECK (modulo IN ('CE', 'URG', 'PH', 'FAR', 'ALM', 'TS', 'SEG')),
+    CONSTRAINT ck_cuentas_modulo CHECK (modulo IN ('CE', 'URG', 'PH', 'HOS', 'FAR', 'ALM', 'TS', 'SEG')),
     CONSTRAINT ck_cuentas_servicio_modulo CHECK ((rol = 'SERVICIO') = (modulo IS NOT NULL))
 );
