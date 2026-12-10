@@ -21,5 +21,6 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+app.MapHealthChecks(DependencyContainer.RutaSalud);
 
 app.Run();

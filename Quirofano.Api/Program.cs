@@ -16,5 +16,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks(Quirofano.Api.DependencyContainer.RutaSalud);
 
 app.Run();
