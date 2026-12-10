@@ -1,0 +1,63 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.ProgramaPageModel
+@{
+    ViewData["Title"] = "Programa del día";
+}
+
+<h1 class="h3 mb-3">Programa quirúrgico del día</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-3">
+        <label class="form-label" for="fecha">Fecha</label>
+        <input class="form-control" id="fecha" name="fecha" type="date" value="@Model.Fecha" />
+    </div>
+    <div class="col-12 col-md-3">
+        <label class="form-label" for="claveSala">Sala</label>
+        <select class="form-select" id="claveSala" name="claveSala" asp-items="Model.OpcionesSala">
+            <option value="">Todas</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-3">
+        <label class="form-label" for="estado">Estado</label>
+        <select class="form-select" id="estado" name="estado" asp-items="Model.OpcionesEstado">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Consultar</button>
+    </div>
+</form>
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (Model.Programa is { } programa)
+{
+    @if (programa.Cirugias.Count == 0)
+    {
+        <p class="text-body-secondary">No hay cirugías el @programa.Fecha.ToString("yyyy-MM-dd") con esos filtros.</p>
+    }
+    else
+    {
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr><th>Hora</th><th>Sala</th><th>Folio</th><th>Procedimiento</th><th>Tipo</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var cirugia in programa.Cirugias)
+                {
+                    <tr>
+                        <td>@ProgramaPageModel.Hora(cirugia.InicioProgramado)–@ProgramaPageModel.Hora(cirugia.FinProgramado)</td>
+                        <td>@cirugia.ClaveSala</td>
+                        <td>@cirugia.FolioCirugia</td>
+                        <td>@cirugia.Procedimiento</td>
+                        <td>@cirugia.TipoCirugia</td>
+                        <td>@cirugia.Estado</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
