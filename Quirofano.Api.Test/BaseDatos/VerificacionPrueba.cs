@@ -39,6 +39,9 @@ public static class VerificacionPrueba
     /// <summary>Programada, con encargado y un punto fallido: falla a mitad del guardado (rollback).</summary>
     public const string Rollback = "QX-T-0618";
 
+    /// <summary>Programada, con encargado: el jefe cambia al encargado mientras responden los otros módulos.</summary>
+    public const string CambiaDuranteLaConsulta = "QX-T-0619";
+
     public const string Sql = $"""
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES ('{Sala}', 'Sala de prueba de verificación', 'GENERAL', 'DISPONIBLE');
         INSERT INTO solicitudes_cirugia (folio, modulo_origen, folio_referencia, paciente_uuid, procedimiento_id,
@@ -64,7 +67,8 @@ public static class VerificacionPrueba
             ('{SinEncargado}', NULL, NULL),
             ('{ParaAsignar}', NULL, NULL),
             ('{EncargadoInvalido}', NULL, NULL),
-            ('{Rollback}', NULL, NULL)
+            ('{Rollback}', NULL, NULL),
+            ('{CambiaDuranteLaConsulta}', NULL, NULL)
         ) AS v (folio, paciente, componente)
         JOIN procedimientos p ON p.clave_procedimiento = 'PRC-001';
         INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado, encargado_verificacion)
@@ -81,7 +85,8 @@ public static class VerificacionPrueba
             ('{SinGrupo}', 'PROGRAMADA', 10, true), ('{EnCurso}', 'EN_CURSO', 11, true),
             ('{Suspendida}', 'SUSPENDIDA', 12, true), ('{SinCambios}', 'PROGRAMADA', 13, true),
             ('{SinEncargado}', 'PROGRAMADA', 14, false), ('{ParaAsignar}', 'PROGRAMADA', 15, false),
-            ('{EncargadoInvalido}', 'PROGRAMADA', 16, false), ('{Rollback}', 'PROGRAMADA', 17, true)
+            ('{EncargadoInvalido}', 'PROGRAMADA', 16, false), ('{Rollback}', 'PROGRAMADA', 17, true),
+            ('{CambiaDuranteLaConsulta}', 'PROGRAMADA', 18, true)
         ) AS v (folio, estado, hora, con_encargado)
         JOIN salas sa ON sa.clave_sala = '{Sala}'
         JOIN solicitudes_cirugia so ON so.folio = 'QX-SOL-' || v.folio;

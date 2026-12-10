@@ -11,8 +11,10 @@ using Quirofano.Api.Presenters.Resultados;
 namespace Quirofano.Api.Presenters.Commands.RegistrarVerificacion;
 
 /// <summary>
-/// Con la cirugía bloqueada consulta a Trabajo Social, Expediente y Banco de Sangre, calcula el
-/// resultado y lo guarda en una transacción: la verificación, sus puntos, el nuevo estado de la
+/// Consulta a Trabajo Social, Expediente y Banco de Sangre antes de abrir la transacción, para no
+/// tener bloqueada la cirugía mientras responden. Después la bloquea, vuelve a validar su estado y
+/// su encargado, que pudieron cambiar durante la consulta, calcula el resultado y lo guarda en la
+/// transacción: la verificación, sus puntos, el nuevo estado de la
 /// cirugía y, si no es apta, la suspensión con su motivo, que el módulo de origen ve como
 /// ultimoMovimiento al consultar su solicitud (QX-06.6). Una verificación no verificada también se
 /// guarda y la cirugía sigue programada (QX-06.7).
@@ -30,21 +32,36 @@ public sealed class RegistrarVerificacionHandler(
         }
 
         await using var conexion = await conexiones.AbrirEscrituraAsync(cancelacion);
-        await using var transaccion = await conexion.BeginTransactionAsync(cancelacion);
-        var cirugia = ReglasCirugiaSegura.FolioCabe(command.FolioCirugia)
-            ? await verificaciones.ObtenerCirugiaAsync(conexion, transaccion, command.FolioCirugia, cancelacion)
+        var previa = ReglasCirugiaSegura.FolioCabe(command.FolioCirugia)
+            ? await verificaciones.ObtenerCirugiaAsync(conexion, null, command.FolioCirugia, cancelacion)
             : null;
-        return cirugia is null
-            ? ReglasCirugiaSegura.NoEncontrada<VerificacionResultadoResponse>(command.FolioCirugia)
-            : ReglasVerificacion.ValidarEstado<VerificacionResultadoResponse>(cirugia)
-                ?? ReglasVerificacion.ValidarEncargado(cirugia, command.Usuario)
-                ?? await RegistrarAsync(transaccion, cirugia, command, cancelacion);
+        if (previa is null)
+        {
+            return ReglasCirugiaSegura.NoEncontrada<VerificacionResultadoResponse>(command.FolioCirugia);
+        }
+
+        var rechazo = ReglasVerificacion.ValidarCirugia(previa, command.Usuario);
+        if (rechazo is not null)
+        {
+            return rechazo;
+        }
+
+        var consultados = await antecedentes.ConsultarAsync(previa, cancelacion);
+        await using var transaccion = await conexion.BeginTransactionAsync(cancelacion);
+
+        // Las cirugías no se borran: la que se acaba de leer sigue existiendo.
+        var cirugia = (await verificaciones.ObtenerCirugiaAsync(conexion, transaccion, command.FolioCirugia, cancelacion))!;
+        return ReglasVerificacion.ValidarCirugia(cirugia, command.Usuario)
+            ?? await RegistrarAsync(transaccion, cirugia, consultados, command, cancelacion);
     }
 
     private async Task<Resultado<VerificacionResultadoResponse>> RegistrarAsync(
-        DbTransaction transaccion, CirugiaParaVerificar cirugia, RegistrarVerificacionCommand command, CancellationToken cancelacion)
+        DbTransaction transaccion,
+        CirugiaParaVerificar cirugia,
+        Antecedentes consultados,
+        RegistrarVerificacionCommand command,
+        CancellationToken cancelacion)
     {
-        var consultados = await antecedentes.ConsultarAsync(cirugia, cancelacion);
         var (resultado, motivo) = ReglasVerificacion.Calcular(consultados, command.Respuestas!);
         var verificacion = new VerificacionPreoperatoria
         {

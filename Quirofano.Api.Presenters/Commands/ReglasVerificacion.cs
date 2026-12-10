@@ -19,8 +19,12 @@ public static class ReglasVerificacion
             : ReglasCirugiaSegura.Falla<T>(
                 TipoFalla.Conflicto, CodigosError.EstadoCirugiaInvalido, Mensajes.EstadoCirugiaInvalido, cirugia.Folio, cirugia.Estado);
 
+    /// <summary>Para registrar: la cirugía programada (QX-06.8) y quien registra, su encargado.</summary>
+    public static Resultado<VerificacionResultadoResponse>? ValidarCirugia(CirugiaParaVerificar cirugia, string usuario) =>
+        ValidarEstado<VerificacionResultadoResponse>(cirugia) ?? ValidarEncargado(cirugia, usuario);
+
     /// <summary>Solo el encargado asignado registra la verificación.</summary>
-    public static Resultado<VerificacionResultadoResponse>? ValidarEncargado(CirugiaParaVerificar cirugia, string usuario) =>
+    private static Resultado<VerificacionResultadoResponse>? ValidarEncargado(CirugiaParaVerificar cirugia, string usuario) =>
         cirugia.Encargado switch
         {
             null => ReglasCirugiaSegura.Falla<VerificacionResultadoResponse>(
