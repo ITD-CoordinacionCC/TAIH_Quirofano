@@ -81,8 +81,10 @@ public static class DependencyContainer
             opciones.OnRejected = async (contexto, cancelacion) =>
                 await contexto.HttpContext.Response.WriteAsJsonAsync(
                     new ErroresResponse([Mensajes.DemasiadasPeticiones]), cancelacion);
-            opciones.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(contexto =>
-                Particion(contexto, ClaveGeneral(contexto), limites => limites.General));
+            opciones.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                PartitionedRateLimiter.Create<HttpContext, string>(contexto =>
+                    Particion(contexto, ClaveGeneral(contexto), limites => limites.General)),
+                PartitionedRateLimiter.Create<HttpContext, string>(TopeTokenPorIp));
             opciones.AddPolicy(Politicas.LimiteToken, contexto =>
                 Particion(contexto, ClaveToken(contexto), limites => limites.Token));
         });
@@ -96,14 +98,25 @@ public static class DependencyContainer
     public static IApplicationBuilder UseLecturaFormularioToken(this IApplicationBuilder app) =>
         app.Use(async (contexto, siguiente) =>
         {
-            var politica = contexto.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
-            if (politica == Politicas.LimiteToken)
+            if (EsEndpointToken(contexto))
             {
                 await contexto.Request.ReadFormAsync(contexto.RequestAborted);
             }
 
             await siguiente(contexto);
         });
+
+    private static bool EsEndpointToken(HttpContext contexto) =>
+        contexto.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Politicas.LimiteToken;
+
+    /// <summary>
+    /// Tope total de POST api/auth/token por IP, más alto que el de cada cuenta: impide probar
+    /// muchas cuentas distintas desde una sola IP. El resto de las rutas no tiene este tope.
+    /// </summary>
+    private static RateLimitPartition<string> TopeTokenPorIp(HttpContext contexto) =>
+        EsEndpointToken(contexto)
+            ? Particion(contexto, PrefijoIp + contexto.Connection.RemoteIpAddress, limites => limites.TokenPorIp)
+            : RateLimitPartition.GetNoLimiter(string.Empty);
 
     /// <summary>Con token, cada usuario tiene su propio límite; sin token, cada IP.</summary>
     private static string ClaveGeneral(HttpContext contexto) =>
