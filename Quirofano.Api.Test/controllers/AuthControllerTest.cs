@@ -17,6 +17,7 @@ public class AuthControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qui
     [Theory]
     [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.SecretoCirujano, Roles.Cirujano, null)]
     [InlineData(CuentasPrueba.Farmacia, CuentasPrueba.SecretoFarmacia, Roles.Servicio, "FAR")]
+    [InlineData(CuentasPrueba.PisoHos, CuentasPrueba.SecretoPisoHos, Roles.Servicio, "HOS")]
     public async Task Token_CredencialesValidas_EmiteTokenQueLaApiAcepta(
         string clientId, string secreto, string rol, string? modulo)
     {
@@ -46,24 +47,21 @@ public class AuthControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qui
     }
 
     [Theory]
-    [InlineData(CuentasPrueba.Cirujano, "secreto-incorrecto", HttpStatusCode.Unauthorized)]
-    [InlineData(CuentasPrueba.NoExiste, CuentasPrueba.SecretoCirujano, HttpStatusCode.Unauthorized)]
-    [InlineData(CuentasPrueba.Inactiva, CuentasPrueba.SecretoInactiva, HttpStatusCode.Unauthorized)]
-    [InlineData(CuentasPrueba.ClientIdMuyLargo, CuentasPrueba.SecretoCirujano, HttpStatusCode.Unauthorized)]
-    [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.SecretoMuyLargo, HttpStatusCode.Unauthorized)]
-    [InlineData(CuentasPrueba.Cirujano, "", HttpStatusCode.BadRequest)]
-    [InlineData("", CuentasPrueba.SecretoCirujano, HttpStatusCode.BadRequest)]
+    [InlineData(CuentasPrueba.Cirujano, "secreto-incorrecto", HttpStatusCode.Unauthorized, CodigosError.CredencialesInvalidas)]
+    [InlineData(CuentasPrueba.NoExiste, CuentasPrueba.SecretoCirujano, HttpStatusCode.Unauthorized, CodigosError.CredencialesInvalidas)]
+    [InlineData(CuentasPrueba.Inactiva, CuentasPrueba.SecretoInactiva, HttpStatusCode.Unauthorized, CodigosError.CredencialesInvalidas)]
+    [InlineData(CuentasPrueba.ClientIdMuyLargo, CuentasPrueba.SecretoCirujano, HttpStatusCode.Unauthorized, CodigosError.CredencialesInvalidas)]
+    [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.SecretoMuyLargo, HttpStatusCode.Unauthorized, CodigosError.CredencialesInvalidas)]
+    [InlineData(CuentasPrueba.Cirujano, "", HttpStatusCode.BadRequest, CodigosError.CredencialesRequeridas)]
+    [InlineData("", CuentasPrueba.SecretoCirujano, HttpStatusCode.BadRequest, CodigosError.CredencialesRequeridas)]
     public async Task Token_CredencialesInvalidas_NoEmiteToken(
-        string clientId, string secreto, HttpStatusCode codigoEsperado)
+        string clientId, string secreto, HttpStatusCode codigoEsperado, string codigoError)
     {
         using var cliente = factory.CreateClient();
 
         using var respuesta = await ApiCliente.PedirTokenAsync(cliente, clientId, secreto);
 
-        Assert.Equal(codigoEsperado, respuesta.StatusCode);
-        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-        Assert.False(json.RootElement.TryGetProperty("data", out _));
-        Assert.NotEmpty(json.RootElement.GetProperty("errors").EnumerateArray());
+        await ErroresEsperados.AfirmarAsync(respuesta, codigoEsperado, codigoError);
     }
 
     [Theory]
@@ -81,8 +79,6 @@ public class AuthControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qui
 
         using var respuesta = await cliente.GetAsync(ruta);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, respuesta.StatusCode);
-        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-        Assert.Equal(Mensajes.SinToken, json.RootElement.GetProperty("errors")[0].GetString());
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
     }
 }

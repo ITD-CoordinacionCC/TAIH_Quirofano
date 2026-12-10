@@ -20,8 +20,14 @@ public abstract class ControladorBase(ISender sender) : ControllerBase
 
     protected ISender Sender { get; } = sender;
 
-    protected IActionResult Responder<T>(Resultado<T> resultado, string tipo) =>
-        resultado.EsExitoso
-            ? Ok(new DataResponse<T>(new DatosResponse<T>(tipo, resultado.Valor!)))
-            : StatusCode(CodigosPorFalla[resultado.Falla!.Value], new ErroresResponse(resultado.Errores));
+    protected IActionResult Responder<T>(Resultado<T> resultado, string tipo)
+    {
+        if (resultado.EsExitoso)
+        {
+            return Ok(new DataResponse<T>(new DatosResponse<T>(tipo, resultado.Valor!)));
+        }
+
+        var status = CodigosPorFalla[resultado.Falla!.Value];
+        return StatusCode(status, RespuestasError.Crear(HttpContext, status, resultado.Errores));
+    }
 }

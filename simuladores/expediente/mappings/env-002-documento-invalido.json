@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos del documento no son válidos."
+        {
+          "code": "DOCUMENTO_INVALIDO",
+          "title": "Bad Request",
+          "detail": "Los datos del documento no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

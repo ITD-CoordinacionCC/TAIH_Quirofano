@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Faltan campos o no son válidos."
+        {
+          "code": "SOLICITUD_INVALIDA",
+          "title": "Bad Request",
+          "detail": "Faltan campos o no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

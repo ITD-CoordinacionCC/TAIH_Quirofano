@@ -22,7 +22,12 @@
     },
     "jsonBody": {
       "errors": [
-        "El paciente ya está hospitalizado."
+        {
+          "code": "PACIENTE_YA_HOSPITALIZADO",
+          "title": "Conflict",
+          "detail": "El paciente ya está hospitalizado.",
+          "status": 409
+        }
       ]
     }
   }

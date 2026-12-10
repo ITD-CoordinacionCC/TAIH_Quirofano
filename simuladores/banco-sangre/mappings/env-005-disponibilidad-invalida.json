@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "El componente, el grupo o el Rh no son válidos."
+        {
+          "code": "COMPONENTE_INVALIDO",
+          "title": "Bad Request",
+          "detail": "El componente, el grupo o el Rh no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

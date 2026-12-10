@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Expediente no está disponible."
+        {
+          "code": "SERVICIO_NO_DISPONIBLE",
+          "title": "Service Unavailable",
+          "detail": "Expediente no está disponible.",
+          "status": 503
+        }
       ]
     }
   }

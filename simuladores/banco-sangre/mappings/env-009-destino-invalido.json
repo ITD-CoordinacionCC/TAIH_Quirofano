@@ -17,7 +17,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Los datos del destino no son válidos."
+        {
+          "code": "DESTINO_INVALIDO",
+          "title": "Bad Request",
+          "detail": "Los datos del destino no son válidos.",
+          "status": 400
+        }
       ]
     }
   }

@@ -27,9 +27,7 @@ public class AuthLimiteTest(QuirofanoApiLimiteFactory factory) : IClassFixture<Q
         using var rechazada = await ApiCliente.PedirTokenAsync(cliente, clientIdAgotado, "secreto");
         using var otraCuenta = await ApiCliente.PedirTokenAsync(cliente, clientIdOtro, secretoOtro);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, rechazada.StatusCode);
-        using var json = JsonDocument.Parse(await rechazada.Content.ReadAsStringAsync());
-        Assert.Equal(Mensajes.DemasiadasPeticiones, json.RootElement.GetProperty("errors")[0].GetString());
+        await ErroresEsperados.AfirmarAsync(rechazada, HttpStatusCode.TooManyRequests, CodigosError.DemasiadasPeticiones);
         Assert.Equal(HttpStatusCode.OK, otraCuenta.StatusCode);
     }
 }

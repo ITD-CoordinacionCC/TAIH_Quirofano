@@ -12,17 +12,23 @@ public sealed class ObtenerTokenHandler(
     ICuentasRepository cuentas,
     IGeneradorToken generadorToken) : IRequestHandler<ObtenerTokenQuery, Resultado<TokenResponse>>
 {
+    private static readonly ErrorResultado FaltanCredenciales =
+        new(CodigosError.CredencialesRequeridas, Mensajes.FaltanCredenciales);
+
+    private static readonly ErrorResultado CredencialesInvalidas =
+        new(CodigosError.CredencialesInvalidas, Mensajes.CredencialesInvalidas);
+
     public async Task<Resultado<TokenResponse>> Handle(ObtenerTokenQuery query, CancellationToken cancelacion)
     {
         if (string.IsNullOrWhiteSpace(query.ClientId) || string.IsNullOrWhiteSpace(query.ClientSecret))
         {
-            return Resultado<TokenResponse>.Fallo(TipoFalla.Validacion, [Mensajes.FaltanCredenciales]);
+            return Resultado<TokenResponse>.Fallo(TipoFalla.Validacion, [FaltanCredenciales]);
         }
 
         if (query.ClientId.Length > Cuenta.ColumnaClientId.Tamano
             || query.ClientSecret.Length > Cuenta.SecretoLongitudMaxima)
         {
-            return Resultado<TokenResponse>.Fallo(TipoFalla.NoAutenticado, [Mensajes.CredencialesInvalidas]);
+            return Resultado<TokenResponse>.Fallo(TipoFalla.NoAutenticado, [CredencialesInvalidas]);
         }
 
         await using var conexion = await conexiones.AbrirLecturaAsync(cancelacion);
@@ -30,7 +36,7 @@ public sealed class ObtenerTokenHandler(
             conexion, query.ClientId, query.ClientSecret, cancelacion);
 
         return cuenta is null
-            ? Resultado<TokenResponse>.Fallo(TipoFalla.NoAutenticado, [Mensajes.CredencialesInvalidas])
+            ? Resultado<TokenResponse>.Fallo(TipoFalla.NoAutenticado, [CredencialesInvalidas])
             : Resultado<TokenResponse>.Exito(generadorToken.Generar(cuenta));
     }
 }

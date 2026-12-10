@@ -22,7 +22,12 @@
     },
     "jsonBody": {
       "errors": [
-        "La reserva de cama fue rechazada."
+        {
+          "code": "RESERVA_RECHAZADA",
+          "title": "Conflict",
+          "detail": "La reserva de cama fue rechazada.",
+          "status": 409
+        }
       ]
     }
   }

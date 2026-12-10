@@ -16,7 +16,12 @@
     },
     "jsonBody": {
       "errors": [
-        "Falta el token de servicio."
+        {
+          "code": "TOKEN_REQUERIDO",
+          "title": "Unauthorized",
+          "detail": "Falta el token de servicio.",
+          "status": 401
+        }
       ]
     }
   }

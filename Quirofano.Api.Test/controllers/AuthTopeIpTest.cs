@@ -27,9 +27,7 @@ public class AuthTopeIpTest(QuirofanoApiTopeIpFactory factory) : IClassFixture<Q
         using var rechazada = await ApiCliente.PedirTokenAsync(cliente, $"{prefijoCuenta}nueva", "secreto");
         using var otra = await cliente.GetAsync(otraRuta);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, rechazada.StatusCode);
-        using var json = JsonDocument.Parse(await rechazada.Content.ReadAsStringAsync());
-        Assert.Equal(Mensajes.DemasiadasPeticiones, json.RootElement.GetProperty("errors")[0].GetString());
+        await ErroresEsperados.AfirmarAsync(rechazada, HttpStatusCode.TooManyRequests, CodigosError.DemasiadasPeticiones);
         Assert.Equal(HttpStatusCode.Unauthorized, otra.StatusCode);
     }
 }

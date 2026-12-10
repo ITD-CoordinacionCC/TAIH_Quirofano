@@ -24,12 +24,12 @@ public static class DependencyContainer
         services.AddAntiforgery(opciones =>
         {
             // SameAsRequest: con Always, la validación lanza una excepción si la petición llega por HTTP
-            // (el contenedor escucha en HTTP). La cookie de sesión sí es Secure siempre.
+            // (el contenedor escucha en HTTP). La cookie de sesión es Secure según Sesion:CookieSoloHttps.
             opciones.Cookie.Name = Constantes.CookieAntifalsificacion;
             opciones.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
             opciones.Cookie.SameSite = SameSiteMode.Strict;
         });
-        services.AddSesion();
+        services.AddSesion(configuracion);
         services.AddClientesApi(configuracion);
         return services;
     }
@@ -42,18 +42,21 @@ public static class DependencyContainer
             await siguiente(contexto);
         });
 
-    private static void AddSesion(this IServiceCollection services)
+    private static void AddSesion(this IServiceCollection services, IConfiguration configuracion)
     {
+        services.Configure<OpcionesSesion>(configuracion.GetSection(OpcionesSesion.Seccion));
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
-            .Configure<TimeProvider>((opciones, reloj) =>
+            .Configure<TimeProvider, IOptions<OpcionesSesion>>((opciones, reloj, sesion) =>
             {
                 opciones.TimeProvider = reloj;
                 opciones.LoginPath = Constantes.PaginaLogin;
                 opciones.SlidingExpiration = false;
                 opciones.Cookie.Name = Constantes.CookieSesion;
                 opciones.Cookie.HttpOnly = true;
-                opciones.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                opciones.Cookie.SecurePolicy = sesion.Value.CookieSoloHttps
+                    ? CookieSecurePolicy.Always
+                    : CookieSecurePolicy.SameAsRequest;
                 opciones.Cookie.SameSite = SameSiteMode.Strict;
             });
         services.AddScoped<SesionService>();
