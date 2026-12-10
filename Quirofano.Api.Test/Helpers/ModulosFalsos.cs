@@ -61,6 +61,16 @@ public static class ModulosFalsos
     /// <summary>Los atributos que recibió Piso, por pacienteUuid.</summary>
     public static ConcurrentDictionary<string, JsonElement> PedidosCama { get; } = new();
 
+    /// <summary>Entregas que recibió Piso (ENV-015), por folioReferencia (el folio de la cirugía).</summary>
+    public static ConcurrentDictionary<string, List<JsonElement>> Ingresos { get; } = new();
+
+    /// <summary>Reservas de cama con las que Piso rechaza la entrega (ENV-015).</summary>
+    public const string ReservaNoExiste = "PH-RC-NO-EXISTE";
+    public const string ReservaRechazada = "PH-RC-RECHAZADA";
+
+    /// <summary>Paciente cuya entrega Piso no recibe (503).</summary>
+    public const string PacienteEntregaCaida = "00000000-0000-0000-0000-000000001313";
+
     /// <summary>Las consultas de disponibilidad que recibió Banco de Sangre, con su query string.</summary>
     public static ConcurrentDictionary<string, int> ConsultasDisponibilidad { get; } = new();
 
@@ -292,14 +302,20 @@ public static class ModulosFalsos
         }));
     }
 
-    /// <summary>ENV-014: POST api/reservas-cama, en { data: { type, attributes } }.</summary>
+    /// <summary>ENV-014: POST api/reservas-cama, y ENV-015: POST api/ingresos-postoperatorios, en { data: { type, attributes } }.</summary>
     private sealed class PisoFalso : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (request.RequestUri!.AbsolutePath != "/api/reservas-cama" || !await TokenValidoAsync(request))
+            var ruta = request.RequestUri!.AbsolutePath;
+            if (!await TokenValidoAsync(request) || ruta is not ("/api/reservas-cama" or "/api/ingresos-postoperatorios"))
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            if (ruta == "/api/ingresos-postoperatorios")
+            {
+                return Ingreso(JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data"));
             }
 
             var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
@@ -329,6 +345,40 @@ public static class ModulosFalsos
                 })),
             };
         }
+
+        /// <summary>ENV-015: la misma claveOrigen recibe el mismo folio de ingreso.</summary>
+        private static HttpResponseMessage Ingreso(JsonElement datos)
+        {
+            var atributos = datos.GetProperty("attributes").Clone();
+            var folioCirugia = atributos.GetProperty("folioReferencia").GetString()!;
+            Ingresos.AddOrUpdate(folioCirugia, [atributos], (_, previos) => [.. previos, atributos]);
+            var reserva = atributos.GetProperty("folioReserva");
+            return (reserva.ValueKind == JsonValueKind.String ? reserva.GetString() : null, atributos.GetProperty("pacienteUuid").GetString()) switch
+            {
+                (ReservaNoExiste, _) => Json(HttpStatusCode.NotFound, """{"errors":[]}"""),
+                (ReservaRechazada, _) => Json(HttpStatusCode.Conflict, """{"errors":[]}"""),
+                (_, PacienteEntregaCaida) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                _ when !IngresoValido(datos, atributos) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
+                {
+                    data = new
+                    {
+                        type = "ingresoPostoperatorio",
+                        attributes = new { folioIngreso = "PH-ING-" + atributos.GetProperty("claveOrigen").GetString()![^8..], estado = "RECIBIDO" },
+                    },
+                })),
+            };
+        }
+
+        private static bool IngresoValido(JsonElement datos, JsonElement atributos) =>
+            datos.GetProperty("type").GetString() == "ingresoPostoperatorio"
+            && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+            && Texto(atributos, "claveOrigen")
+            && Texto(atributos, "procedimientoRealizado")
+            && Texto(atributos, "tipoAnestesia")
+            && Texto(atributos, "indicacionesPostoperatorias")
+            && Texto(atributos, "entregadoPorUuid")
+            && !atributos.GetProperty("horaSalidaSala").GetString()!.EndsWith('Z');
 
         private static bool Valida(JsonElement datos, JsonElement atributos) =>
             datos.GetProperty("type").GetString() == "reservaCama"

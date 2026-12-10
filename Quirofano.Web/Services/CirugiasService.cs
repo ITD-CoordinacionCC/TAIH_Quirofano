@@ -4,7 +4,7 @@ namespace Quirofano.Web.Services;
 
 /// <summary>
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
-/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07).
+/// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), y entrega a Piso (QX-13).
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -65,6 +65,19 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<EntregaCirugiaModel>> ConsultarEntregaAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<EntregaCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/entrega"), cancelacion);
+
+    public Task<ResultadoApi<EntregaModel>> EntregarAsync(EntregaForm entrega, CancellationToken cancelacion) =>
+        EnviarAsync<EntregaModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(entrega.FolioCirugia)}/entrega")
+            {
+                Content = Cuerpo(
+                    Constantes.TipoEntregaRecuperacion,
+                    new Entrega(entrega.TipoAnestesia, entrega.IndicacionesPostoperatorias, entrega.EntregadoPorUuid)),
+            },
+            cancelacion);
+
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
 
     private sealed record Fase(List<string> PuntosConfirmados);
@@ -72,6 +85,8 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record Entrega(string TipoAnestesia, string IndicacionesPostoperatorias, Guid? EntregadoPorUuid);
 
     private sealed record PuntosContestados(List<Respuesta> Respuestas);
 

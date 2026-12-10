@@ -10,6 +10,7 @@ public sealed class Cirugia
     public const string SecuenciaFolio = "cirugias_folio_seq";
 
     public static readonly Columna ColumnaId = new("id", DbType.Int64, 8);
+    public static readonly Columna ColumnaClave = new("clave", DbType.Guid, 16);
     public static readonly Columna ColumnaFolio = new("folio", DbType.String, 20);
     public static readonly Columna ColumnaSalaId = new("sala_id", DbType.Int64, 8);
     public static readonly Columna ColumnaEstado = new("estado", DbType.String, 15);

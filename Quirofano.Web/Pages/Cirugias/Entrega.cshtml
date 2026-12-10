@@ -1,0 +1,71 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.EntregaPageModel
+@{
+    ViewData["Title"] = "Entrega a recuperación";
+}
+
+<h1 class="h3 mb-3">Entrega a recuperación</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Cirugia is { } cirugia)
+{
+    <h2 class="h5">@cirugia.FolioCirugia <span class="badge text-bg-secondary">@cirugia.EstadoCirugia</span></h2>
+
+    @if (cirugia.Entrega is { } entrega)
+    {
+        <dl class="row">
+            <dt class="col-sm-4">Ingreso en Piso</dt><dd class="col-sm-8">@entrega.FolioIngreso</dd>
+            <dt class="col-sm-4">Reserva de cama</dt><dd class="col-sm-8">@(entrega.FolioReserva ?? "sin reserva (ya hospitalizado)")</dd>
+            <dt class="col-sm-4">Tipo de anestesia</dt><dd class="col-sm-8">@entrega.TipoAnestesia</dd>
+            <dt class="col-sm-4">Indicaciones</dt><dd class="col-sm-8">@entrega.IndicacionesPostoperatorias</dd>
+            <dt class="col-sm-4">Salida de sala</dt><dd class="col-sm-8">@EntregaPageModel.Hora(entrega.HoraSalidaSala) · @entrega.Responsable</dd>
+        </dl>
+    }
+    else if (!Model.PuedeEntregar)
+    {
+        <p class="text-body-secondary">La cirugía debe estar terminada para entregar al paciente.</p>
+    }
+
+    @if (Model.PuedeEntregar)
+    {
+        <form method="post" class="row g-2">
+            <input type="hidden" name="Entrega.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <div class="col-12 col-md-6">
+                <label class="form-label" asp-for="Entrega.EntregadoPorUuid"></label>
+                <select class="form-select" asp-for="Entrega.EntregadoPorUuid" asp-items="Model.Circulantes"></select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" asp-for="Entrega.TipoAnestesia"></label>
+                <select class="form-select" asp-for="Entrega.TipoAnestesia" asp-items="@(new SelectList(Model.TiposAnestesia))"></select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" asp-for="Entrega.IndicacionesPostoperatorias"></label>
+                <textarea class="form-control" asp-for="Entrega.IndicacionesPostoperatorias" maxlength="500" rows="3"></textarea>
+            </div>
+            <div class="col-12 col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Entregar a Piso</button>
+            </div>
+        </form>
+    }
+}
