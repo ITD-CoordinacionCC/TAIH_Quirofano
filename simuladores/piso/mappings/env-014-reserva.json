@@ -1,0 +1,54 @@
+{
+  "name": "env-014-reserva",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/reservas-cama",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.claveOrigen"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.fechaIngresoEstimada"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.servicio == 'RECUPERACION_QUIRURGICA')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "reservaCama",
+        "attributes": {
+          "folioReserva": "PH-RC-{{jsonPath request.body '$.data.attributes.claveOrigen'}}",
+          "servicio": "RECUPERACION_QUIRURGICA",
+          "estado": "SOLICITADA",
+          "habitacion": null,
+          "cama": null
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

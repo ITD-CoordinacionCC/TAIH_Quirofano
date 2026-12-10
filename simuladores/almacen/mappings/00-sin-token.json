@@ -1,0 +1,23 @@
+{
+  "name": "Sin token: 401",
+  "priority": 1,
+  "request": {
+    "urlPattern": ".*",
+    "headers": {
+      "Authorization": {
+        "absent": true
+      }
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Falta el token de servicio."
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "env-011-requisicion-invalida",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/requisiciones",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Los datos de la requisición no son válidos."
+      ]
+    }
+  }
+}

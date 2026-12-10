@@ -1,0 +1,29 @@
+{
+  "name": "env-012-consumo-articulo-no-existe",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/consumos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.articulos[?(@.claveArticulo == 'ALM-NO-EXISTE')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Un artículo no existe."
+      ]
+    }
+  }
+}

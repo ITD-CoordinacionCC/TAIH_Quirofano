@@ -1,0 +1,48 @@
+{
+  "name": "env-015-ingreso",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/ingresos-postoperatorios",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.claveOrigen"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.entregadoPorUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "ingresoPostoperatorio",
+        "attributes": {
+          "folioIngreso": "PH-ING-{{jsonPath request.body '$.data.attributes.claveOrigen'}}",
+          "estado": "RECIBIDO"
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

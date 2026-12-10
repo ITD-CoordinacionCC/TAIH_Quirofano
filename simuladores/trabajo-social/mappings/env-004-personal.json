@@ -1,0 +1,36 @@
+{
+  "name": "env-004-personal",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPathTemplate": "/api/personal/{personalUuid}",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "personal",
+        "attributes": {
+          "personalUuid": "{{request.path.personalUuid}}",
+          "nombreCompleto": "Cirujano de ejemplo",
+          "puesto": "MEDICO_ESPECIALISTA",
+          "especialidad": "Cirugía general",
+          "cedulaProfesional": "12345678",
+          "turno": "MATUTINO",
+          "activo": true
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "env-006-solicitud",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/solicitudes",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.uidSolicitudOrigen"
+      },
+      {
+        "matchesJsonPath": "$.uidPaciente"
+      },
+      {
+        "matchesJsonPath": "$[?(@.componente in ['ERITROCITOS', 'PLASMA_FRESCO_CONGELADO', 'PLAQUETAS', 'CRIOPRECIPITADO'])]"
+      },
+      {
+        "matchesJsonPath": "$[?(@.cantidad > 0)]"
+      },
+      {
+        "matchesJsonPath": "$[?(@.prioridad in ['NORMAL', 'URGENTE'])]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "folio": "SOL-{{jsonPath request.body '$.uidSolicitudOrigen'}}",
+      "estado": "recibida"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

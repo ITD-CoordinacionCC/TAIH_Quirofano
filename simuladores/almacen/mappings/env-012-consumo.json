@@ -1,0 +1,44 @@
+{
+  "name": "env-012-consumo",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/consumos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes.claveOrigen"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.articulos[0].claveArticulo"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'QX')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "consumoAlmacen",
+        "attributes": {
+          "folioConsumo": "ALM-CON-{{jsonPath request.body '$.data.attributes.claveOrigen'}}"
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

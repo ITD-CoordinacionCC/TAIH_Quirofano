@@ -1,0 +1,24 @@
+{
+  "name": "env-010-despacho-invalido",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/despachos-hospitalarios",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Los datos del despacho no son válidos."
+      ]
+    }
+  }
+}

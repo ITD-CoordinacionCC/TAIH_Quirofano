@@ -1,0 +1,31 @@
+{
+  "name": "env-013-articulo-alm-eq-monitor",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/articulos/ALM-EQ-MONITOR",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "articulo",
+        "attributes": {
+          "claveArticulo": "ALM-EQ-MONITOR",
+          "nombre": "Monitor de signos vitales",
+          "tipo": "EQUIPO",
+          "existencia": 6,
+          "activo": true
+        }
+      }
+    }
+  }
+}

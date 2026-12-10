@@ -1,0 +1,24 @@
+{
+  "name": "env-001-resumen-no-existe",
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/pacientes/00000000-0000-0000-0000-000000000404/resumen-clinico",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "El paciente no existe."
+      ]
+    }
+  }
+}

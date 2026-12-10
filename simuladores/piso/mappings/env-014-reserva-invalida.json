@@ -1,0 +1,24 @@
+{
+  "name": "env-014-reserva-invalida",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/reservas-cama",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Los datos de la reserva no son válidos."
+      ]
+    }
+  }
+}

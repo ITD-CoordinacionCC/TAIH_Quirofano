@@ -1,0 +1,38 @@
+{
+  "name": "env-003-identidad",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPathTemplate": "/api/pacientes/{pacienteUuid}/identidad-consentimiento",
+    "queryParameters": {
+      "folioReferencia": {
+        "matches": ".+"
+      }
+    },
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "identidadConsentimiento",
+        "attributes": {
+          "pacienteUuid": "{{request.path.pacienteUuid}}",
+          "nombreCompleto": "Paciente de ejemplo",
+          "curp": "AAAA000101HDGXXX00",
+          "consentimientos": []
+        }
+      }
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

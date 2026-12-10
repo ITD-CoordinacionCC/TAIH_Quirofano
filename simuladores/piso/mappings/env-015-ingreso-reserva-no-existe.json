@@ -1,0 +1,29 @@
+{
+  "name": "env-015-ingreso-reserva-no-existe",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/ingresos-postoperatorios",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.folioReserva == 'PH-RC-NO-EXISTE')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "La reserva de cama no existe."
+      ]
+    }
+  }
+}

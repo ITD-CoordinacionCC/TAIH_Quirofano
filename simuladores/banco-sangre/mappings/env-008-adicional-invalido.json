@@ -1,0 +1,24 @@
+{
+  "name": "env-008-adicional-invalido",
+  "priority": 8,
+  "request": {
+    "method": "POST",
+    "urlPathTemplate": "/api/v1/solicitudes/{folio}/adicionales",
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "errors": [
+        "Faltan campos o no son válidos."
+      ]
+    }
+  }
+}
