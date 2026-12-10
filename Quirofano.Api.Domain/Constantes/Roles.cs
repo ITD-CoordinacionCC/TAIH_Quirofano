@@ -33,6 +33,9 @@ public static class Roles
     /// <summary>El cirujano registra la nota postoperatoria (QX-09, equipo.md "Roles").</summary>
     public static readonly List<string> RegistranNotaPostoperatoria = [Cirujano];
 
+    /// <summary>El jefe de quirófano reprograma, suspende o cancela (QX-04, equipo.md "Roles").</summary>
+    public static readonly List<string> ModificanProgramacion = [Jefe];
+
     /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05) y al encargado de la verificación (QX-06.1), equipo.md "Roles".</summary>
     public static readonly List<string> AsignanEquipo = [Jefe];
 

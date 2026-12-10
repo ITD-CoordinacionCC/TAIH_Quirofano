@@ -34,5 +34,5 @@ public static class Verificacion
     public const string Expediente = "Expediente Clínico";
     public const string BancoSangre = "Banco de Sangre";
 
-    public const string MovimientoSuspension = "SUSPENSION";
+    public const string MovimientoSuspension = MovimientosCirugia.Suspension;
 }

@@ -27,6 +27,8 @@ public static class CuentasPrueba
     public const string SecretoAnestesia = "secreto-de-prueba-anestesia";
     public const string Nota = "prueba-nota-postoperatoria";
     public const string SecretoNota = "secreto-de-prueba-nota-postoperatoria";
+    public const string ProgramacionJefe = "prueba-programacion-jefe";
+    public const string SecretoProgramacionJefe = "secreto-de-prueba-programacion-jefe";
     public const string EquipoJefe = "prueba-equipo-jefe";
     public const string SecretoEquipoJefe = "secreto-de-prueba-equipo-jefe";
     public const string Circulante = "prueba-circulante";
@@ -56,6 +58,7 @@ public static class CuentasPrueba
         [EquipoJefe] = SecretoEquipoJefe,
         [Anestesia] = SecretoAnestesia,
         [Nota] = SecretoNota,
+        [ProgramacionJefe] = SecretoProgramacionJefe,
         [VerificacionEnfermeria] = SecretoVerificacionEnfermeria,
         [VerificacionAnestesia] = SecretoVerificacionAnestesia,
         [Circulante] = SecretoCirculante,
@@ -76,6 +79,7 @@ public static class CuentasPrueba
             ('{VerificacionAnestesia}', crypt('{SecretoVerificacionAnestesia}', gen_salt('bf', 4)), 'QX_ANESTESIOLOGO', NULL, true),
             ('{Anestesia}', crypt('{SecretoAnestesia}', gen_salt('bf', 4)), 'QX_ANESTESIOLOGO', NULL, true),
             ('{Nota}', crypt('{SecretoNota}', gen_salt('bf', 4)), 'QX_CIRUJANO', NULL, true),
+            ('{ProgramacionJefe}', crypt('{SecretoProgramacionJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
             ('{EquipoJefe}', crypt('{SecretoEquipoJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
             ('{Circulante}', crypt('{SecretoCirculante}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
             ('{ServicioCe}', crypt('{SecretoServicioCe}', gen_salt('bf', 4)), 'SERVICIO', 'CE', true),

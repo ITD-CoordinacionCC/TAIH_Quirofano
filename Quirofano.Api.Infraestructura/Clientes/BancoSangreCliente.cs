@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Quirofano.Api.Domain.POCOS;
@@ -5,7 +6,7 @@ using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
-/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 y ENV-006).</summary>
+/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 a ENV-007).</summary>
 public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(cliente), IBancoSangreCliente
 {
     public const string RutaSolicitudes = "api/v1/solicitudes";
@@ -68,6 +69,19 @@ public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(clien
             return RespuestaModulo<int?>.SinRespuesta();
         }
     }
+
+    /// <summary>ENV-007: 200 si la acepta; 409 si la solicitud ya se entregó completa y no queda nada que liberar.</summary>
+    public Task<RespuestaModulo<bool>> CancelarSolicitudAsync(string folio, CancelacionSangre cancelacion, CancellationToken token) =>
+        EnviarAsync(
+            new HttpRequestMessage(HttpMethod.Post, $"{RutaSolicitudes}/{Uri.EscapeDataString(folio)}/cancelacion")
+            {
+                Content = JsonContent.Create(cancelacion),
+            },
+            (respuesta, _) => Task.FromResult(
+                respuesta.IsSuccessStatusCode || respuesta.StatusCode == HttpStatusCode.Conflict
+                    ? RespuestaModulo<bool>.Exito(true)
+                    : RespuestaModulo<bool>.SinRespuesta()),
+            token);
 
     private sealed record SolicitudSangreRespuesta(string? Folio, string? Estado);
 

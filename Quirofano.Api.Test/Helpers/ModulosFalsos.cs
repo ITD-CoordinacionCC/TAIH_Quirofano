@@ -14,7 +14,7 @@ namespace Quirofano.Api.Test.Helpers;
 /// <summary>
 /// Banco de Sangre, Piso, Trabajo Social y Expediente falsos para las pruebas (CLAUDE.md, sección
 /// 15): nunca se llama a otro módulo ni a un simulador. Responden según el contrato acordado
-/// (ENV-001, ENV-003 a ENV-006 y ENV-014), validan el token de servicio de Quirófano y guardan lo que reciben para
+/// (ENV-001 a ENV-007, ENV-014 y ENV-015), validan el token de servicio de Quirófano y guardan lo que reciben para
 /// revisarlo en la prueba. Ciertos pacientes y personas provocan las fallas, como en los simuladores. Quirofano.Web.Test
 /// enlaza este mismo archivo.
 /// </summary>
@@ -50,10 +50,17 @@ public static class ModulosFalsos
 
     public const string NombrePaciente = "Paciente de prueba";
 
+    /// <summary>Folios de Banco de Sangre que provocan cada respuesta a la cancelación (ENV-007).</summary>
+    public const string FolioSangreCaido = "SOL-T-CAIDO";
+    public const string FolioSangreEntregada = "SOL-T-ENTREGADA";
+
     private const string ClienteBancoSangre = "IBancoSangreCliente";
     private const string ClienteExpediente = "IExpedienteCliente";
     private const string ClienteTrabajoSocial = "ITrabajoSocialCliente";
     private const string ClientePiso = "IPisoCliente";
+
+    /// <summary>Las cancelaciones que recibió Banco de Sangre, por folio (ENV-007).</summary>
+    public static ConcurrentDictionary<string, List<JsonElement>> CancelacionesSangre { get; } = new();
 
     /// <summary>Lo que recibió Banco de Sangre, por uidPaciente.</summary>
     public static ConcurrentDictionary<string, JsonElement> PedidosSangre { get; } = new();
@@ -133,11 +140,12 @@ public static class ModulosFalsos
     private static bool Texto(JsonElement json, string campo) =>
         json.TryGetProperty(campo, out var valor) && valor.ValueKind == JsonValueKind.String && valor.GetString()!.Length > 0;
 
-    /// <summary>ENV-006: POST api/v1/solicitudes, JSON sin "data".</summary>
+    /// <summary>ENV-005 a ENV-007: JSON sin "data".</summary>
     private sealed class BancoSangreFalso : HttpMessageHandler
     {
         private static readonly List<string> Componentes = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
         private static readonly List<string> Prioridades = ["NORMAL", "URGENTE"];
+        private const string RutaCancelacion = "/cancelacion";
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -149,6 +157,11 @@ public static class ModulosFalsos
             if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/v1/disponibilidad")
             {
                 return Disponibilidad(request.RequestUri.Query.TrimStart('?'));
+            }
+
+            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath.EndsWith(RutaCancelacion, StringComparison.Ordinal))
+            {
+                return await CancelacionAsync(request, cancellationToken);
             }
 
             if (request.RequestUri!.AbsolutePath != "/api/v1/solicitudes")
@@ -167,6 +180,22 @@ public static class ModulosFalsos
                 PacienteBancoRespuestaInvalida => Json(HttpStatusCode.Created, "<html>"),
                 _ when !Valido(cuerpo) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
                 _ => Json(HttpStatusCode.Created, $$"""{"folio":"SOL-{{cuerpo.GetProperty("uidSolicitudOrigen").GetString()}}","estado":"recibida"}"""),
+            };
+        }
+
+        /// <summary>ENV-007: POST api/v1/solicitudes/{folio}/cancelacion; 409 si ya se entregó completa.</summary>
+        private static async Task<HttpResponseMessage> CancelacionAsync(HttpRequestMessage request, CancellationToken cancelacion)
+        {
+            var ruta = request.RequestUri!.AbsolutePath;
+            var folio = ruta["/api/v1/solicitudes/".Length..^RutaCancelacion.Length];
+            var cuerpo = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancelacion)).RootElement.Clone();
+            CancelacionesSangre.AddOrUpdate(folio, [cuerpo], (_, previas) => [.. previas, cuerpo]);
+            return folio switch
+            {
+                FolioSangreCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                FolioSangreEntregada => Json(HttpStatusCode.Conflict, """{"errors":[]}"""),
+                _ when !Texto(cuerpo, "uidCancelacionOrigen") || !Texto(cuerpo, "motivo") => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ => Json(HttpStatusCode.OK, $$"""{"folio":"{{folio}}","estado":"cancelada"}"""),
             };
         }
 
