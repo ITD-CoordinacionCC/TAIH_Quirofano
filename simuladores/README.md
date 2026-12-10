@@ -11,7 +11,7 @@ Las pruebas automáticas nunca los usan: allí cada cliente tiene un handler fal
 ## Reglas comunes
 
 - Toda petición sin `Authorization: Bearer ...` responde **401**. El simulador no valida el token.
-- Los errores usan el formato de CONTRATO-HOSPITAL v0.2: `{ "errors": [ { "code", "title", "detail", "status" } ] }`, con `code` en MAYÚSCULAS, `title` con el texto estándar del código HTTP y `detail` en español.
+- Los errores usan el formato de CONTRATO-HOSPITAL v0.2: `{ "errors": [ { "code", "title", "detail", "status" } ] }`, con `code` en MAYÚSCULAS, `title` con el texto estándar del código HTTP y `detail` en español. Trabajo Social, Almacén y Farmacia acordaron el formato anterior y sus simuladores responden `{ "errors": [ "texto" ] }`.
 - Los folios se arman con la clave de origen (`claveOrigen`, `uidSolicitudOrigen` o
   `folioReferencia`), así que un reintento con la misma clave recibe el mismo folio.
 - Una petición que no cumple el contrato (falta un campo o un valor no es válido) responde

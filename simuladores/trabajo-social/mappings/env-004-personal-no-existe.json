@@ -17,12 +17,7 @@
     },
     "jsonBody": {
       "errors": [
-        {
-          "code": "PERSONA_NO_ENCONTRADA",
-          "title": "Not Found",
-          "detail": "La persona no existe.",
-          "status": 404
-        }
+        "La persona no existe."
       ]
     }
   }

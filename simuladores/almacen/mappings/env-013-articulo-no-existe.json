@@ -17,12 +17,7 @@
     },
     "jsonBody": {
       "errors": [
-        {
-          "code": "ARTICULO_NO_ENCONTRADO",
-          "title": "Not Found",
-          "detail": "El artículo no existe.",
-          "status": 404
-        }
+        "El artículo no existe."
       ]
     }
   }

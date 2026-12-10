@@ -17,12 +17,7 @@
     },
     "jsonBody": {
       "errors": [
-        {
-          "code": "SERVICIO_NO_DISPONIBLE",
-          "title": "Service Unavailable",
-          "detail": "Trabajo Social no está disponible.",
-          "status": 503
-        }
+        "Trabajo Social no está disponible."
       ]
     }
   }

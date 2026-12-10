@@ -17,12 +17,7 @@
     },
     "jsonBody": {
       "errors": [
-        {
-          "code": "CONSUMO_INVALIDO",
-          "title": "Bad Request",
-          "detail": "Los datos del consumo no son válidos.",
-          "status": 400
-        }
+        "Los datos del consumo no son válidos."
       ]
     }
   }
