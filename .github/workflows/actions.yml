@@ -1,23 +1,22 @@
-name: Quirofano_service
+name: CI
 
 on:
-  push:
-    branches:
-      - 'features/**'
   pull_request:
     branches:
       - develop
+      - main
+  push:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
 
 jobs:
-  call_env:
-    uses: ./.github/workflows/actionsvariables.yml
-
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     # Base exclusiva de pruebas: PostgreSQL 18 desechable que solo vive durante el job.
-    # Las pruebas crean en ella la base quirofano_pruebas con database/scripts.
     services:
       postgres:
         image: postgres:18
@@ -35,18 +34,46 @@ jobs:
       QX_PRUEBAS_CONEXION: Host=localhost;Port=5432;Username=qx_pruebas;Password=qx_pruebas_ci;Database=postgres
     steps:
       - name: Revision de codigo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
+      # Falla si hay un paquete con vulnerabilidades conocidas (Directory.Build.props).
       - name: Restaurar dependencias
         run: dotnet restore ./Quirofano.Api.slnx
 
       - name: Compilar proyecto
         run: dotnet build ./Quirofano.Api.slnx --configuration Release --no-restore
 
+      # Ejecuta los scripts numerados en una base limpia y se detiene en el primer error. Las
+      # pruebas vuelven a crear con los mismos scripts su propia base (quirofano_pruebas y
+      # quirofano_pruebas_web).
+      - name: Crear la base de pruebas con los scripts
+        env:
+          PGHOST: localhost
+          PGUSER: qx_pruebas
+          PGPASSWORD: qx_pruebas_ci
+        run: |
+          createdb quirofano_esquema
+          for script in database/scripts/*.sql; do
+            echo "Ejecutando $script"
+            psql -v ON_ERROR_STOP=1 -q -d quirofano_esquema -f "$script"
+          done
+
       - name: Ejecutar pruebas con cobertura de codigo
-        run: dotnet test ./Quirofano.Api.slnx --configuration Release --no-build -p:CollectCoverage=true -p:CoverletOutputFormat=opencover
+        run: >-
+          dotnet test ./Quirofano.Api.slnx --configuration Release --no-build
+          -p:CollectCoverage=true -p:CoverletOutputFormat=opencover
+          -p:Threshold=80 -p:ThresholdType=branch -p:ThresholdStat=total
+
+      - name: Subir el reporte de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cobertura
+          path: '**/coverage.opencover.xml'
+          retention-days: 1
+          if-no-files-found: error
