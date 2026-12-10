@@ -1,0 +1,85 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.ConsumosPageModel
+@{
+    ViewData["Title"] = "Consumos";
+}
+
+<h1 class="h3 mb-3">Consumos de la cirugía</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Cirugia is { } cirugia)
+{
+    <h2 class="h5">@cirugia.FolioCirugia <span class="badge text-bg-secondary">@cirugia.EstadoCirugia</span></h2>
+
+    <ul>
+        @foreach (var consumo in cirugia.Consumos)
+        {
+            <li>@ConsumosPageModel.Hora(consumo.RegistradoEn) · @consumo.Tipo: @ConsumosPageModel.Detalle(consumo)</li>
+        }
+    </ul>
+
+    @if (Model.PuedeRegistrar)
+    {
+        <form method="post" class="row g-2">
+            <input type="hidden" name="Consumo.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="consumo-tipo">Tipo</label>
+                <select class="form-select" id="consumo-tipo" name="Consumo.Tipo" asp-items="@(new SelectList(Model.Tipos, Model.Consumo.Tipo))"></select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="consumo-cantidad">Cantidad (material o medicamento)</label>
+                <input class="form-control" id="consumo-cantidad" name="Consumo.Cantidad" type="number" min="1" max="999" value="@Model.Consumo.Cantidad" />
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="consumo-circulante">Circulante</label>
+                <select class="form-select" id="consumo-circulante" name="Consumo.CirculanteUuid" asp-items="Model.Circulantes">
+                    <option value="">Elige a la circulante</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="consumo-articulo">Clave del artículo (material)</label>
+                <input class="form-control" id="consumo-articulo" name="Consumo.ClaveArticulo" maxlength="30" value="@Model.Consumo.ClaveArticulo" />
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="consumo-descripcion">Medicamento</label>
+                <input class="form-control" id="consumo-descripcion" name="Consumo.Descripcion" maxlength="100" value="@Model.Consumo.Descripcion" />
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="consumo-entrega">Folio de entrega (sangre)</label>
+                <input class="form-control" id="consumo-entrega" name="Consumo.FolioEntrega" maxlength="40" value="@Model.Consumo.FolioEntrega" />
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="consumo-unidad">UID de la unidad (sangre)</label>
+                <input class="form-control" id="consumo-unidad" name="Consumo.UnidadUid" maxlength="36" value="@Model.Consumo.UnidadUid" />
+            </div>
+            <div class="col-12 col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Registrar consumo</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="text-body-secondary">Los consumos se registran con la cirugía en curso o terminada.</p>
+    }
+}

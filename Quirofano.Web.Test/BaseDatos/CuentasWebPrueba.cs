@@ -22,6 +22,8 @@ public static class CuentasWebPrueba
     public const string SecretoSangre = "secreto-de-prueba-web-sangre";
     public const string Imagen = "prueba-web-imagen";
     public const string SecretoImagen = "secreto-de-prueba-web-imagen";
+    public const string Consumos = "prueba-web-consumos";
+    public const string SecretoConsumos = "secreto-de-prueba-web-consumos";
     public const string Servicio = "prueba-web-servicio";
     public const string SecretoServicio = "secreto-de-prueba-web-servicio";
 
@@ -36,6 +38,7 @@ public static class CuentasWebPrueba
             ('{ProgramacionJefe}', crypt('{SecretoProgramacionJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL),
             ('{Sangre}', crypt('{SecretoSangre}', gen_salt('bf', 4)), 'QX_ANESTESIOLOGO', NULL),
             ('{Imagen}', crypt('{SecretoImagen}', gen_salt('bf', 4)), 'QX_CIRUJANO', NULL),
+            ('{Consumos}', crypt('{SecretoConsumos}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL),
             ('{Servicio}', crypt('{SecretoServicio}', gen_salt('bf', 4)), 'SERVICIO', 'CE');
         """;
 }
