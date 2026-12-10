@@ -3,6 +3,7 @@ namespace Quirofano.Api.Presenters.Resultados;
 public enum TipoFalla
 {
     Validacion,
+    NoAutenticado,
     NoEncontrado,
     Duplicado,
     ServicioExterno

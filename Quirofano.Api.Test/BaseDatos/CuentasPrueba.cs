@@ -1,0 +1,26 @@
+namespace Quirofano.Api.Test.BaseDatos;
+
+/// <summary>
+/// Cuentas de prueba, una por escenario. Sus secretos son falsos y solo existen en la base
+/// de pruebas: no abren nada real.
+/// </summary>
+public static class CuentasPrueba
+{
+    public const string Cirujano = "prueba-token-cirujano";
+    public const string SecretoCirujano = "secreto-de-prueba-cirujano";
+    public const string Farmacia = "prueba-token-farmacia";
+    public const string SecretoFarmacia = "secreto-de-prueba-farmacia";
+    public const string Inactiva = "prueba-token-inactiva";
+    public const string SecretoInactiva = "secreto-de-prueba-inactiva";
+    public const string NoExiste = "prueba-token-no-existe";
+    public const string SecretoMuyLargo =
+        "secreto-de-prueba-con-mas-de-setenta-y-dos-caracteres-que-es-el-limite-de-bcrypt";
+    public const string ClientIdMuyLargo = "prueba-token-con-un-client-id-de-mas-de-sesenta-caracteres-x";
+
+    public const string Sql = $"""
+        INSERT INTO cuentas (client_id, secret_hash, rol, modulo, activa) VALUES
+            ('{Cirujano}', crypt('{SecretoCirujano}', gen_salt('bf', 4)), 'QX_CIRUJANO', NULL, true),
+            ('{Farmacia}', crypt('{SecretoFarmacia}', gen_salt('bf', 4)), 'SERVICIO', 'FAR', true),
+            ('{Inactiva}', crypt('{SecretoInactiva}', gen_salt('bf', 4)), 'QX_JEFE', NULL, false);
+        """;
+}

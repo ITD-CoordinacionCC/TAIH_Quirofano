@@ -1,0 +1,27 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Quirofano.Api.Domain.dtos.responses;
+using Quirofano.Api.Presenters.Resultados;
+
+namespace Quirofano.Api.Controllers;
+
+/// <summary>Convierte el Resultado de un handler en la respuesta HTTP (sección 4).</summary>
+[ApiController]
+public abstract class ControladorBase(ISender sender) : ControllerBase
+{
+    private static readonly Dictionary<TipoFalla, int> CodigosPorFalla = new()
+    {
+        [TipoFalla.Validacion] = StatusCodes.Status400BadRequest,
+        [TipoFalla.NoAutenticado] = StatusCodes.Status401Unauthorized,
+        [TipoFalla.NoEncontrado] = StatusCodes.Status404NotFound,
+        [TipoFalla.Duplicado] = StatusCodes.Status409Conflict,
+        [TipoFalla.ServicioExterno] = StatusCodes.Status503ServiceUnavailable,
+    };
+
+    protected ISender Sender { get; } = sender;
+
+    protected IActionResult Responder<T>(Resultado<T> resultado, string tipo) =>
+        resultado.EsExitoso
+            ? Ok(new DataResponse<T>(new DatosResponse<T>(tipo, resultado.Valor!)))
+            : StatusCode(CodigosPorFalla[resultado.Falla!.Value], new ErroresResponse(resultado.Errores));
+}

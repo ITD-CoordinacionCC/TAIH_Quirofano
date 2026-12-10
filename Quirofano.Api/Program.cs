@@ -1,22 +1,32 @@
 using Quirofano.Api;
+using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Infraestructura;
 using Quirofano.Api.Presenters;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
-    .AddApiServices()
+    .AddApiServices(builder.Configuration)
     .AddPresentersServices()
-    .AddInfraestructuraServices();
+    .AddInfraestructuraServices(builder.Configuration);
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
+app.UseSwagger();
+app.UseSwaggerUI(opciones =>
+{
+    opciones.SwaggerEndpoint($"/swagger/{DocumentosSwagger.Interna}/swagger.json", DocumentosSwagger.Interna);
+    opciones.SwaggerEndpoint($"/swagger/{DocumentosSwagger.ExternaV1}/swagger.json", DocumentosSwagger.ExternaV1);
+    opciones.DefaultModelsExpandDepth(-1);
+});
 
+app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks(Quirofano.Api.DependencyContainer.RutaSalud).AllowAnonymous();
+app.MapHealthChecks(Quirofano.Api.DependencyContainer.RutaSalud).AllowAnonymous().DisableRateLimiting();
 
 app.Run();
 

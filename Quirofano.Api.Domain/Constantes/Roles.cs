@@ -8,4 +8,7 @@ public static class Roles
     public const string Enfermeria = "QX_ENFERMERIA";
     public const string Apoyo = "QX_APOYO";
     public const string Limpieza = "QX_LIMPIEZA";
+    public const string Servicio = "SERVICIO";
+
+    public static readonly List<string> Personal = [Jefe, Cirujano, Anestesiologo, Enfermeria, Apoyo, Limpieza];
 }
