@@ -1,0 +1,167 @@
+# Módulo de Quirófano. Uso local:
+#   dotnet publish Quirofano.Api -c Release -o publish/Quirofano.Api
+#   dotnet publish Quirofano.Web -c Release -o publish/Quirofano.Web
+#   docker compose up -d --build
+# Los valores salen de .env (ver .env.example). Con COMPOSE_PROFILES=simuladores en .env
+# también se levantan los simuladores de WireMock de los módulos que aún no están disponibles.
+
+name: quirofano
+
+x-simulador: &simulador
+  image: wiremock/wiremock:3.13.2
+  profiles: ["simuladores"]
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "-fs", "http://localhost:8080/__admin/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 10
+    start_period: 20s
+
+# La imagen aspnet no trae curl: se manda un GET real a /salud por /dev/tcp de bash y se
+# exige la respuesta 200 con el cuerpo Healthy (no basta con que el puerto esté abierto).
+x-salud-dotnet: &salud-dotnet
+  test:
+    - CMD
+    - bash
+    - -c
+    - >-
+      exec 3<>/dev/tcp/127.0.0.1/8080 &&
+      printf 'GET /salud HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+      respuesta=$$(cat <&3) &&
+      grep -q '^HTTP/1\.[01] 200 ' <<< "$$respuesta" &&
+      grep -q 'Healthy' <<< "$$respuesta"
+  interval: 10s
+  timeout: 5s
+  retries: 10
+  start_period: 20s
+
+services:
+  db-principal:
+    image: postgres:18
+    command: ["postgres", "-c", "wal_keep_size=512MB"]
+    environment:
+      POSTGRES_USER: ${QX_DB_USUARIO:?Falta QX_DB_USUARIO en .env}
+      POSTGRES_PASSWORD: ${QX_DB_PASSWORD:?Falta QX_DB_PASSWORD en .env}
+      POSTGRES_DB: ${QX_DB_NOMBRE:-quirofano}
+      REPLICACION_USUARIO: ${REPLICACION_USUARIO:?Falta REPLICACION_USUARIO en .env}
+      REPLICACION_PASSWORD: ${REPLICACION_PASSWORD:?Falta REPLICACION_PASSWORD en .env}
+    volumes:
+      - ./database:/qx-database:ro
+      - ./database/replicacion/inicializar-principal.sh:/docker-entrypoint-initdb.d/inicializar-principal.sh:ro
+      - db-principal-datos:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${QX_DB_PRINCIPAL_PUERTO:-5437}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  db-replica:
+    image: postgres:18
+    entrypoint: ["replica-entrypoint.sh"]
+    environment:
+      DB_PRINCIPAL_HOST: db-principal
+      REPLICACION_USUARIO: ${REPLICACION_USUARIO:?Falta REPLICACION_USUARIO en .env}
+      REPLICACION_PASSWORD: ${REPLICACION_PASSWORD:?Falta REPLICACION_PASSWORD en .env}
+      QX_DB_USUARIO: ${QX_DB_USUARIO:?Falta QX_DB_USUARIO en .env}
+      QX_DB_NOMBRE: ${QX_DB_NOMBRE:-quirofano}
+    volumes:
+      - ./database/replicacion/replica-entrypoint.sh:/usr/local/bin/replica-entrypoint.sh:ro
+      - db-replica-datos:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${QX_DB_REPLICA_PUERTO:-5438}:5432"
+    depends_on:
+      db-principal:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -U "$$QX_DB_USUARIO" -d "$$QX_DB_NOMBRE" &&
+          psql -U "$$QX_DB_USUARIO" -d "$$QX_DB_NOMBRE" -tAc 'select pg_is_in_recovery()' | grep -q t
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Quirofano.Api/Dockerfile
+    environment:
+      ConnectionStrings__Escritura: >-
+        Host=db-principal;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_USUARIO};Password=${QX_DB_PASSWORD}
+      ConnectionStrings__Lectura: >-
+        Host=db-replica;Port=5432;Database=${QX_DB_NOMBRE:-quirofano};Username=${QX_DB_USUARIO};Password=${QX_DB_PASSWORD}
+      Modulos__Expediente__Url: ${QX_URL_EXPEDIENTE:-http://sim-expediente:8080}
+      Modulos__TrabajoSocial__Url: ${QX_URL_TRABAJO_SOCIAL:-http://sim-trabajo-social:8080}
+      Modulos__BancoSangre__Url: ${QX_URL_BANCO_SANGRE:-http://sim-banco-sangre:8080}
+      Modulos__Farmacia__Url: ${QX_URL_FARMACIA:-http://sim-farmacia:8080}
+      Modulos__Almacen__Url: ${QX_URL_ALMACEN:-http://sim-almacen:8080}
+      Modulos__Piso__Url: ${QX_URL_PISO:-http://sim-piso:8080}
+      Modulos__Imagenologia__Url: ${QX_URL_IMAGENOLOGIA:-http://sim-imagenologia:8080}
+    ports:
+      - "${QX_API_PUERTO:-5107}:8080"
+    depends_on:
+      db-principal:
+        condition: service_healthy
+      db-replica:
+        condition: service_healthy
+    healthcheck: *salud-dotnet
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Quirofano.Web/Dockerfile
+    ports:
+      - "${QX_WEB_PUERTO:-5207}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck: *salud-dotnet
+    restart: unless-stopped
+
+  sim-expediente:
+    <<: *simulador
+    volumes:
+      - ./simuladores/expediente:/home/wiremock:ro
+
+  sim-trabajo-social:
+    <<: *simulador
+    volumes:
+      - ./simuladores/trabajo-social:/home/wiremock:ro
+
+  sim-banco-sangre:
+    <<: *simulador
+    volumes:
+      - ./simuladores/banco-sangre:/home/wiremock:ro
+
+  sim-farmacia:
+    <<: *simulador
+    volumes:
+      - ./simuladores/farmacia:/home/wiremock:ro
+
+  sim-almacen:
+    <<: *simulador
+    volumes:
+      - ./simuladores/almacen:/home/wiremock:ro
+
+  sim-piso:
+    <<: *simulador
+    volumes:
+      - ./simuladores/piso:/home/wiremock:ro
+
+  sim-imagenologia:
+    <<: *simulador
+    volumes:
+      - ./simuladores/imagenologia:/home/wiremock:ro
+
+volumes:
+  db-principal-datos:
+  db-replica-datos:
