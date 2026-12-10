@@ -12,9 +12,9 @@ using Microsoft.IdentityModel.Tokens;
 namespace Quirofano.Api.Test.Helpers;
 
 /// <summary>
-/// Banco de Sangre, Piso y Trabajo Social falsos para las pruebas (CLAUDE.md, sección 15): nunca
-/// se llama a otro módulo ni a un simulador. Responden según el contrato acordado (ENV-006,
-/// ENV-014 y ENV-004), validan el token de servicio de Quirófano y guardan lo que reciben para
+/// Banco de Sangre, Piso, Trabajo Social y Expediente falsos para las pruebas (CLAUDE.md, sección
+/// 15): nunca se llama a otro módulo ni a un simulador. Responden según el contrato acordado
+/// (ENV-001, ENV-003 a ENV-006 y ENV-014), validan el token de servicio de Quirófano y guardan lo que reciben para
 /// revisarlo en la prueba. Ciertos pacientes y personas provocan las fallas, como en los simuladores. Quirofano.Web.Test
 /// enlaza este mismo archivo.
 /// </summary>
@@ -35,7 +35,23 @@ public static class ModulosFalsos
     public const string PersonalTrabajoSocialSinConexion = "00000000-0000-0000-0000-000000000524";
     public const string PersonalRespuestaInvalida = "00000000-0000-0000-0000-000000000526";
 
+    /// <summary>Pacientes de la verificación preoperatoria (QX-06) que provocan cada respuesta.</summary>
+    public const string PacienteSinIdentidad = "00000000-0000-0000-0000-000000000614";
+    public const string PacienteIdentidadCaida = "00000000-0000-0000-0000-000000000613";
+    public const string PacienteSinExpediente = "00000000-0000-0000-0000-000000000624";
+    public const string PacienteExpedienteCaido = "00000000-0000-0000-0000-000000000623";
+    public const string PacienteSinGrupo = "00000000-0000-0000-0000-000000000625";
+
+    /// <summary>Expediente le da B negativo, y Banco de Sangre tiene 0 unidades de ese grupo.</summary>
+    public const string PacienteGrupoSinSangre = "00000000-0000-0000-0000-000000000626";
+
+    /// <summary>Expediente le da AB negativo, y Banco de Sangre responde 503 para ese grupo.</summary>
+    public const string PacienteDisponibilidadCaida = "00000000-0000-0000-0000-000000000633";
+
+    public const string NombrePaciente = "Paciente de prueba";
+
     private const string ClienteBancoSangre = "IBancoSangreCliente";
+    private const string ClienteExpediente = "IExpedienteCliente";
     private const string ClienteTrabajoSocial = "ITrabajoSocialCliente";
     private const string ClientePiso = "IPisoCliente";
 
@@ -44,6 +60,9 @@ public static class ModulosFalsos
 
     /// <summary>Los atributos que recibió Piso, por pacienteUuid.</summary>
     public static ConcurrentDictionary<string, JsonElement> PedidosCama { get; } = new();
+
+    /// <summary>Las consultas de disponibilidad que recibió Banco de Sangre, con su query string.</summary>
+    public static ConcurrentDictionary<string, int> ConsultasDisponibilidad { get; } = new();
 
     /// <summary>Las personas que Quirófano consultó en Trabajo Social.</summary>
     public static ConcurrentDictionary<string, int> ConsultasPersonal { get; } = new();
@@ -57,12 +76,15 @@ public static class ModulosFalsos
         builder.UseSetting("Modulos:BancoSangre:Url", "http://banco-sangre.pruebas");
         builder.UseSetting("Modulos:Piso:Url", "http://piso.pruebas");
         builder.UseSetting("Modulos:TrabajoSocial:Url", "http://trabajo-social.pruebas");
+        builder.UseSetting("Modulos:Expediente:Url", "http://expediente.pruebas");
         builder.ConfigureTestServices(servicios =>
         {
             servicios.Configure<HttpClientFactoryOptions>(ClienteBancoSangre, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new BancoSangreFalso()));
             servicios.Configure<HttpClientFactoryOptions>(ClientePiso, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new PisoFalso()));
+            servicios.Configure<HttpClientFactoryOptions>(ClienteExpediente, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new ExpedienteFalso()));
             servicios.Configure<HttpClientFactoryOptions>(ClienteTrabajoSocial, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new TrabajoSocialFalso()));
         });
@@ -103,7 +125,17 @@ public static class ModulosFalsos
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (request.RequestUri!.AbsolutePath != "/api/v1/solicitudes" || !await TokenValidoAsync(request))
+            if (!await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            if (request.Method == HttpMethod.Get && request.RequestUri!.AbsolutePath == "/api/v1/disponibilidad")
+            {
+                return Disponibilidad(request.RequestUri.Query.TrimStart('?'));
+            }
+
+            if (request.RequestUri!.AbsolutePath != "/api/v1/solicitudes")
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
             }
@@ -122,6 +154,22 @@ public static class ModulosFalsos
             };
         }
 
+        /// <summary>ENV-005: GET api/v1/disponibilidad?componente=...&amp;grupo=...&amp;rh=...</summary>
+        private static HttpResponseMessage Disponibilidad(string consulta)
+        {
+            ConsultasDisponibilidad.AddOrUpdate(consulta, 1, (_, veces) => veces + 1);
+            return consulta switch
+            {
+                _ when !Componentes.Exists(c => consulta.StartsWith($"componente={c}", StringComparison.Ordinal)) =>
+                    Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ when consulta.EndsWith("grupo=AB&rh=NEGATIVO", StringComparison.Ordinal) =>
+                    Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                _ when consulta.EndsWith("grupo=B&rh=NEGATIVO", StringComparison.Ordinal) =>
+                    Json(HttpStatusCode.OK, """{"disponibles":0,"consultadoEn":"2026-12-10T08:00:00Z"}"""),
+                _ => Json(HttpStatusCode.OK, """{"disponibles":6,"consultadoEn":"2026-12-10T08:00:00Z"}"""),
+            };
+        }
+
         private static bool Valido(JsonElement cuerpo) =>
             Texto(cuerpo, "uidSolicitudOrigen")
             && Componentes.Contains(cuerpo.GetProperty("componente").GetString()!)
@@ -133,13 +181,41 @@ public static class ModulosFalsos
     private sealed class TrabajoSocialFalso : HttpMessageHandler
     {
         private const string Ruta = "/api/personal/";
+        private const string RutaPacientes = "/api/pacientes/";
+        private const string RutaIdentidad = "/identidad-consentimiento";
+
+        /// <summary>ENV-003: consentimientos siempre vacío, porque no son de Trabajo Social.</summary>
+        private static HttpResponseMessage Identidad(string paciente) => paciente switch
+        {
+            PacienteSinIdentidad => Json(HttpStatusCode.NotFound, """{"errors":["El paciente no existe."]}"""),
+            PacienteIdentidadCaida => Json(HttpStatusCode.ServiceUnavailable, """{"errors":["No disponible."]}"""),
+            _ => Json(HttpStatusCode.OK, JsonSerializer.Serialize(new
+            {
+                data = new
+                {
+                    type = "identidadConsentimiento",
+                    attributes = new { pacienteUuid = paciente, nombreCompleto = NombrePaciente, curp = "AAAA000101HDGXXX00", consentimientos = new List<object>() },
+                },
+            })),
+        };
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var ruta = request.RequestUri!.AbsolutePath;
-            if (request.Method != HttpMethod.Get || !ruta.StartsWith(Ruta, StringComparison.Ordinal) || !await TokenValidoAsync(request))
+            if (request.Method != HttpMethod.Get || !await TokenValidoAsync(request))
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":["Token inválido."]}""");
+            }
+
+            if (ruta.StartsWith(RutaPacientes, StringComparison.Ordinal) && ruta.EndsWith(RutaIdentidad, StringComparison.Ordinal)
+                && request.RequestUri.Query.StartsWith("?folioReferencia=QX-", StringComparison.Ordinal))
+            {
+                return Identidad(ruta[RutaPacientes.Length..^RutaIdentidad.Length]);
+            }
+
+            if (!ruta.StartsWith(Ruta, StringComparison.Ordinal))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":["Ruta inválida."]}""");
             }
 
             var persona = ruta[Ruta.Length..];
@@ -169,6 +245,51 @@ public static class ModulosFalsos
                 })),
             };
         }
+    }
+
+    /// <summary>ENV-001: GET api/pacientes/{pacienteUuid}/resumen-clinico, en { data: { type, attributes } }.</summary>
+    private sealed class ExpedienteFalso : HttpMessageHandler
+    {
+        private const string RutaPacientes = "/api/pacientes/";
+        private const string RutaResumen = "/resumen-clinico";
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var ruta = request.RequestUri!.AbsolutePath;
+            if (request.Method != HttpMethod.Get || !ruta.StartsWith(RutaPacientes, StringComparison.Ordinal)
+                || !ruta.EndsWith(RutaResumen, StringComparison.Ordinal) || !await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            var paciente = ruta[RutaPacientes.Length..^RutaResumen.Length];
+            return paciente switch
+            {
+                PacienteSinExpediente => Json(HttpStatusCode.NotFound, """{"errors":[]}"""),
+                PacienteExpedienteCaido => throw new HttpRequestException("Expediente no responde."),
+                PacienteSinGrupo => Resumen(paciente, null, null),
+                PacienteGrupoSinSangre => Resumen(paciente, "B", "NEGATIVO"),
+                PacienteDisponibilidadCaida => Resumen(paciente, "AB", "NEGATIVO"),
+                _ => Resumen(paciente, "O", "POSITIVO"),
+            };
+        }
+
+        /// <summary>Sin medicamentosActuales, que está por confirmar (ENV-001).</summary>
+        private static HttpResponseMessage Resumen(string paciente, string? grupo, string? rh) => Json(HttpStatusCode.OK, JsonSerializer.Serialize(new
+        {
+            data = new
+            {
+                type = "resumenClinico",
+                attributes = new
+                {
+                    pacienteUuid = paciente,
+                    grupoSanguineo = grupo,
+                    rh,
+                    alergias = new List<object> { new { sustancia = "Penicilina", reaccion = "Urticaria", gravedad = "MODERADA" } },
+                    diagnosticos = new List<object> { new { codigoCie10 = "K35.8", descripcion = "Apendicitis aguda", fecha = "2026-12-05" } },
+                },
+            },
+        }));
     }
 
     /// <summary>ENV-014: POST api/reservas-cama, en { data: { type, attributes } }.</summary>

@@ -94,6 +94,26 @@ public static class ApiCliente
         "{\"data\":{\"type\":\"cirugia\",\"attributes\":{\"claveSala\":" + JsonSerializer.Serialize(claveSala)
         + ",\"inicioProgramado\":" + JsonSerializer.Serialize(inicio) + "}}}");
 
+    /// <summary>Cuerpo de la verificación: todos los puntos contestados, cumplidos salvo los de noCumplidos (separados por comas).</summary>
+    public static StringContent CuerpoVerificacion(string noCumplidos)
+    {
+        var fallidos = noCumplidos.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
+        var respuestas = Verificacion.Puntos.ConvertAll(punto => new { punto, cumplido = !fallidos.Contains(punto) });
+        return Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.VerificacionPreoperatoria, attributes = new { respuestas } } }));
+    }
+
+    public static StringContent CuerpoEncargado(string? usuario) =>
+        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.EncargadoVerificacion, attributes = new { usuario } } }));
+
+    /// <summary>La verificación de la cirugía como la ve el jefe.</summary>
+    public static async Task<JsonElement> VerificacionAsync(WebApplicationFactory<Program> factory, string folioCirugia)
+    {
+        using var cliente = await CrearConTokenAsync(factory, CuentasPrueba.EquipoJefe);
+        using var respuesta = await cliente.GetAsync(Rutas.Verificacion(folioCirugia));
+        Assert.Equal(System.Net.HttpStatusCode.OK, respuesta.StatusCode);
+        return await AtributosAsync(respuesta, TiposRespuesta.VerificacionPreoperatoria);
+    }
+
     /// <summary>Cuerpo de la asignación al equipo; los valores van tal cual en el JSON.</summary>
     public static StringContent CuerpoIntegrante(string? personalUuid, string? rol) => Json(
         "{\"data\":{\"type\":\"integranteEquipo\",\"attributes\":{\"personalUuid\":" + JsonSerializer.Serialize(personalUuid)

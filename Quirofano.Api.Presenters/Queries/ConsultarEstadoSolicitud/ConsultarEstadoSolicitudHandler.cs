@@ -37,5 +37,12 @@ public sealed class ConsultarEstadoSolicitudHandler(IConexiones conexiones, ISol
         estado.FolioCirugia is null
             ? null
             : new CirugiaSolicitudResponse(
-                estado.FolioCirugia, estado.EstadoCirugia!, estado.ClaveSala!, estado.InicioProgramado!.Value, estado.FinProgramado!.Value, null));
+                estado.FolioCirugia,
+                estado.EstadoCirugia!,
+                estado.ClaveSala!,
+                estado.InicioProgramado!.Value,
+                estado.FinProgramado!.Value,
+                estado.TipoMovimiento is null
+                    ? null
+                    : new MovimientoResponse(estado.TipoMovimiento, estado.MotivoMovimiento!, estado.FechaMovimiento!.Value)));
 }

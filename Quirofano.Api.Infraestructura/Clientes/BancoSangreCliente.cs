@@ -5,10 +5,11 @@ using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
-/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-006).</summary>
+/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 y ENV-006).</summary>
 public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(cliente), IBancoSangreCliente
 {
     public const string RutaSolicitudes = "api/v1/solicitudes";
+    public const string RutaDisponibilidad = "api/v1/disponibilidad";
 
     public Task<RespuestaModulo<string>> SolicitarSangreAsync(PedidoSangre pedido, CancellationToken cancelacion) =>
         EnviarAsync(
@@ -37,5 +38,38 @@ public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(clien
         }
     }
 
+    /// <summary>ENV-005: el componente es obligatorio; el grupo y el Rh se mandan juntos o no se mandan.</summary>
+    public Task<RespuestaModulo<int?>> ConsultarDisponibilidadAsync(ConsultaDisponibilidad consulta, CancellationToken cancelacion)
+    {
+        var ruta = $"{RutaDisponibilidad}?componente={Uri.EscapeDataString(consulta.Componente)}";
+        if (consulta.Grupo is not null && consulta.Rh is not null)
+        {
+            ruta += $"&grupo={Uri.EscapeDataString(consulta.Grupo)}&rh={Uri.EscapeDataString(consulta.Rh)}";
+        }
+
+        return EnviarAsync(new HttpRequestMessage(HttpMethod.Get, ruta), InterpretarDisponibilidadAsync, cancelacion);
+    }
+
+    /// <summary>Un 200 trae disponibles (0 es cero confirmado); un 400, un 503 o cualquier otra falla es "sin respuesta".</summary>
+    private static async Task<RespuestaModulo<int?>> InterpretarDisponibilidadAsync(HttpResponseMessage respuesta, CancellationToken cancelacion)
+    {
+        if (!respuesta.IsSuccessStatusCode)
+        {
+            return RespuestaModulo<int?>.SinRespuesta();
+        }
+
+        try
+        {
+            var disponibles = (await respuesta.Content.ReadFromJsonAsync<DisponibilidadRespuesta>(cancelacion))?.Disponibles;
+            return disponibles is >= 0 ? RespuestaModulo<int?>.Exito(disponibles) : RespuestaModulo<int?>.SinRespuesta();
+        }
+        catch (JsonException)
+        {
+            return RespuestaModulo<int?>.SinRespuesta();
+        }
+    }
+
     private sealed record SolicitudSangreRespuesta(string? Folio, string? Estado);
+
+    private sealed record DisponibilidadRespuesta(int? Disponibles);
 }

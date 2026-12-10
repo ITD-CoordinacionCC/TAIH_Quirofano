@@ -13,6 +13,7 @@ public sealed class Cirugia
     public static readonly Columna ColumnaFolio = new("folio", DbType.String, 20);
     public static readonly Columna ColumnaSalaId = new("sala_id", DbType.Int64, 8);
     public static readonly Columna ColumnaEstado = new("estado", DbType.String, 15);
+    public static readonly Columna ColumnaEncargadoVerificacion = new("encargado_verificacion", DbType.String, 60);
     public static readonly Columna ColumnaSolicitudId = new("solicitud_id", DbType.Int64, 8);
     public static readonly Columna ColumnaInicioProgramado = new("inicio_programado", DbType.DateTime2, 8);
     public static readonly Columna ColumnaFinProgramado = new("fin_programado", DbType.DateTime2, 8);
