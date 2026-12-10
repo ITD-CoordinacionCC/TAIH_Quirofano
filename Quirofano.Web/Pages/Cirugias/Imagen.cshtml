@@ -1,0 +1,90 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.ImagenPageModel
+@{
+    ViewData["Title"] = "Estudios de imagen";
+}
+
+<h1 class="h3 mb-3">Estudios de imagen durante la cirugía</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Confirmacion is { } confirmacion)
+{
+    <div class="alert @(confirmacion.Coincide ? "alert-success" : "alert-warning")" role="status">
+        @if (!confirmacion.Recibida)
+        {
+            <span>Imagenología no tiene el estudio @confirmacion.FolioImagenologia.</span>
+        }
+        else if (confirmacion.Coincide)
+        {
+            <span>Imagenología recibió @confirmacion.FolioImagenologia: @confirmacion.EstudioRecibido, estado @confirmacion.EstadoImagenologia.</span>
+        }
+        else
+        {
+            <span>Imagenología tiene @confirmacion.FolioImagenologia como @confirmacion.EstudioRecibido, pero se pidió @confirmacion.EstudioPedido.</span>
+        }
+    </div>
+}
+
+@if (Model.Cirugia is { } cirugia)
+{
+    <h2 class="h5">@cirugia.FolioCirugia <span class="badge text-bg-secondary">@cirugia.EstadoCirugia</span></h2>
+
+    <ul>
+        @foreach (var estudio in cirugia.Estudios)
+        {
+            <li>
+                @ImagenPageModel.Hora(estudio.SolicitadoEn): @estudio.Estudio, folio @estudio.FolioImagenologia (@estudio.Indicaciones)
+                <a asp-page="/Cirugias/Imagen" asp-route-folio="@cirugia.FolioCirugia" asp-route-confirmar="@estudio.FolioImagenologia">Confirmar con Imagenología</a>
+            </li>
+        }
+    </ul>
+
+    @if (Model.PuedePedir)
+    {
+        <form method="post" class="row g-2">
+            <input type="hidden" name="Estudio.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="estudio-estudio">Estudio</label>
+                <select class="form-select" id="estudio-estudio" name="Estudio.Estudio" asp-items="@(new SelectList(Model.Estudios, Model.Estudio.Estudio))"></select>
+            </div>
+            <div class="col-12 col-md-8">
+                <label class="form-label" for="estudio-cirujano">Cirujano que lo pide</label>
+                <select class="form-select" id="estudio-cirujano" name="Estudio.CirujanoUuid" asp-items="Model.Cirujanos">
+                    <option value="">Elige al cirujano</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="estudio-indicaciones">Indicaciones</label>
+                <textarea class="form-control" id="estudio-indicaciones" name="Estudio.Indicaciones" maxlength="250" rows="2">@Model.Estudio.Indicaciones</textarea>
+            </div>
+            <div class="col-12 col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Pedir a Imagenología</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="text-body-secondary">Los estudios se piden con la cirugía en preparación o en curso.</p>
+    }
+}

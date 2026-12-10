@@ -25,9 +25,13 @@ public static class Constantes
     public const string TipoNotaPostoperatoria = "notaPostoperatoria";
     public const string TipoProgramacionCirugia = "programacionCirugia";
     public const string TipoPedidoSangre = "pedidoSangre";
+    public const string TipoEstudioImagen = "estudioImagen";
 
-    /// <summary>Se pide sangre urgente mientras la cirugía se prepara o está en curso (QX-11); la API lo vuelve a validar.</summary>
-    public static readonly List<string> EstadosPedirSangre = ["EN_PREPARACION", "EN_CURSO"];
+    /// <summary>Estudios que se piden a Imagenología durante la cirugía (QX-12); la API los vuelve a validar.</summary>
+    public static readonly List<string> EstudiosImagen = ["FLUOROSCOPIA", "RADIOGRAFIA_PORTATIL"];
+
+    /// <summary>"Durante la cirugía": se prepara o está en curso. Se pide sangre (QX-11) o imagen (QX-12); la API lo vuelve a validar.</summary>
+    public static readonly List<string> EstadosDuranteCirugia = ["EN_PREPARACION", "EN_CURSO"];
 
     /// <summary>Catálogo de componentes de Banco de Sangre; la API lo vuelve a validar.</summary>
     public static readonly List<string> ComponentesSangre = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
