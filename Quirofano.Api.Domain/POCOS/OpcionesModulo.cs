@@ -6,6 +6,7 @@ public sealed class OpcionesModulo
     public const string Seccion = "Modulos";
     public const string BancoSangre = "BancoSangre";
     public const string Piso = "Piso";
+    public const string TrabajoSocial = "TrabajoSocial";
 
     public string Url { get; init; } = string.Empty;
 

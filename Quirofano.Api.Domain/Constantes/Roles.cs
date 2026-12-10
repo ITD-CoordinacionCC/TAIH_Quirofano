@@ -23,4 +23,7 @@ public static class Roles
 
     /// <summary>Enfermería quirúrgica (la circulante) aplica la cirugía segura y termina la cirugía (QX-07, equipo.md "Roles").</summary>
     public static readonly List<string> AplicanCirugiaSegura = [Enfermeria];
+
+    /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05, equipo.md "Roles").</summary>
+    public static readonly List<string> AsignanEquipo = [Jefe];
 }

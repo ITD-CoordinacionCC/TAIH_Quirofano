@@ -6,7 +6,7 @@ using Quirofano.Api.Test.Fallas;
 
 namespace Quirofano.Api.Test.config;
 
-/// <summary>API cuyos repositorios de solicitudes, de cirugías y de cirugía segura fallan a mitad del guardado (rollback).</summary>
+/// <summary>API cuyos repositorios de solicitudes, de cirugías, de cirugía segura y del equipo fallan a mitad del guardado (rollback).</summary>
 public sealed class QuirofanoApiFallaGuardadoFactory : QuirofanoApiFactory
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -17,6 +17,7 @@ public sealed class QuirofanoApiFallaGuardadoFactory : QuirofanoApiFactory
             servicios.AddScoped<ISolicitudesRepository, SolicitudesRepositoryQueFalla>();
             servicios.AddScoped<ICirugiasRepository, CirugiasRepositoryQueFalla>();
             servicios.AddScoped<ICirugiaSeguraRepository, CirugiaSeguraRepositoryQueFalla>();
+            servicios.AddScoped<IEquipoQuirurgicoRepository, EquipoQuirurgicoRepositoryQueFalla>();
         });
     }
 }

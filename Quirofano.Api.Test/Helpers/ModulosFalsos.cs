@@ -12,10 +12,10 @@ using Microsoft.IdentityModel.Tokens;
 namespace Quirofano.Api.Test.Helpers;
 
 /// <summary>
-/// Banco de Sangre y Piso falsos para las pruebas (CLAUDE.md, sección 15): nunca se llama a otro
-/// módulo ni a un simulador. Responden según el contrato acordado (ENV-006 y ENV-014), validan el
-/// token de servicio de Quirófano y guardan lo que reciben, por paciente, para revisarlo en la
-/// prueba. Ciertos pacientes provocan las fallas, como en los simuladores. Quirofano.Web.Test
+/// Banco de Sangre, Piso y Trabajo Social falsos para las pruebas (CLAUDE.md, sección 15): nunca
+/// se llama a otro módulo ni a un simulador. Responden según el contrato acordado (ENV-006,
+/// ENV-014 y ENV-004), validan el token de servicio de Quirófano y guardan lo que reciben para
+/// revisarlo en la prueba. Ciertos pacientes y personas provocan las fallas, como en los simuladores. Quirofano.Web.Test
 /// enlaza este mismo archivo.
 /// </summary>
 public static class ModulosFalsos
@@ -29,7 +29,14 @@ public static class ModulosFalsos
     public const string PacientePisoCaido = "00000000-0000-0000-0000-000000000513";
     public const string PacientePisoSinFolio = "00000000-0000-0000-0000-000000000514";
 
+    public const string PersonalNoExiste = "00000000-0000-0000-0000-000000000404";
+    public const string PersonalInactivo = "00000000-0000-0000-0000-000000000100";
+    public const string PersonalTrabajoSocialCaido = "00000000-0000-0000-0000-000000000523";
+    public const string PersonalTrabajoSocialSinConexion = "00000000-0000-0000-0000-000000000524";
+    public const string PersonalRespuestaInvalida = "00000000-0000-0000-0000-000000000526";
+
     private const string ClienteBancoSangre = "IBancoSangreCliente";
+    private const string ClienteTrabajoSocial = "ITrabajoSocialCliente";
     private const string ClientePiso = "IPisoCliente";
 
     /// <summary>Lo que recibió Banco de Sangre, por uidPaciente.</summary>
@@ -38,17 +45,26 @@ public static class ModulosFalsos
     /// <summary>Los atributos que recibió Piso, por pacienteUuid.</summary>
     public static ConcurrentDictionary<string, JsonElement> PedidosCama { get; } = new();
 
+    /// <summary>Las personas que Quirófano consultó en Trabajo Social.</summary>
+    public static ConcurrentDictionary<string, int> ConsultasPersonal { get; } = new();
+
+    /// <summary>El nombre que Trabajo Social da a cada persona activa.</summary>
+    public static string NombrePersona(string personalUuid) => $"Persona de prueba {personalUuid[^4..]}";
+
     public static void Configurar(IWebHostBuilder builder)
     {
         builder.UseSetting("TokenServicio:Llave", LlaveServicio);
         builder.UseSetting("Modulos:BancoSangre:Url", "http://banco-sangre.pruebas");
         builder.UseSetting("Modulos:Piso:Url", "http://piso.pruebas");
+        builder.UseSetting("Modulos:TrabajoSocial:Url", "http://trabajo-social.pruebas");
         builder.ConfigureTestServices(servicios =>
         {
             servicios.Configure<HttpClientFactoryOptions>(ClienteBancoSangre, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new BancoSangreFalso()));
             servicios.Configure<HttpClientFactoryOptions>(ClientePiso, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new PisoFalso()));
+            servicios.Configure<HttpClientFactoryOptions>(ClienteTrabajoSocial, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new TrabajoSocialFalso()));
         });
     }
 
@@ -111,6 +127,48 @@ public static class ModulosFalsos
             && Componentes.Contains(cuerpo.GetProperty("componente").GetString()!)
             && cuerpo.GetProperty("cantidad").GetInt32() > 0
             && Prioridades.Contains(cuerpo.GetProperty("prioridad").GetString()!);
+    }
+
+    /// <summary>ENV-004: GET api/personal/{personalUuid}, en { data: { type, attributes } }.</summary>
+    private sealed class TrabajoSocialFalso : HttpMessageHandler
+    {
+        private const string Ruta = "/api/personal/";
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var ruta = request.RequestUri!.AbsolutePath;
+            if (request.Method != HttpMethod.Get || !ruta.StartsWith(Ruta, StringComparison.Ordinal) || !await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":["Token inválido."]}""");
+            }
+
+            var persona = ruta[Ruta.Length..];
+            ConsultasPersonal.AddOrUpdate(persona, 1, (_, veces) => veces + 1);
+            return persona switch
+            {
+                PersonalNoExiste => Json(HttpStatusCode.NotFound, """{"errors":["La persona no existe."]}"""),
+                PersonalTrabajoSocialCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":["No disponible."]}"""),
+                PersonalTrabajoSocialSinConexion => throw new HttpRequestException("Trabajo Social no responde."),
+                PersonalRespuestaInvalida => Json(HttpStatusCode.OK, """{"data":{"type":"personal","attributes":{}}}"""),
+                _ => Json(HttpStatusCode.OK, JsonSerializer.Serialize(new
+                {
+                    data = new
+                    {
+                        type = "personal",
+                        attributes = new
+                        {
+                            personalUuid = persona,
+                            nombreCompleto = NombrePersona(persona),
+                            puesto = "MEDICO_ESPECIALISTA",
+                            especialidad = (string?)null,
+                            cedulaProfesional = "12345678",
+                            turno = "MATUTINO",
+                            activo = persona != PersonalInactivo,
+                        },
+                    },
+                })),
+            };
+        }
     }
 
     /// <summary>ENV-014: POST api/reservas-cama, en { data: { type, attributes } }.</summary>

@@ -47,11 +47,11 @@ public static class SalasPrueba
         ) AS v (folio, sala, estado, solicitud, inicio, fin)
         JOIN salas sa ON sa.clave_sala = v.sala
         JOIN solicitudes_cirugia so ON so.folio = v.solicitud;
-        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)
-            SELECT id, '{PersonalEnCurso}' FROM cirugias WHERE folio = '{FolioEnCurso}';
-        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)
-            SELECT id, '{PersonalCirugiaTerminada}' FROM cirugias WHERE folio = 'QX-T-0002';
-        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid)
-            SELECT id, '{PersonalEnPreparacion}' FROM cirugias WHERE folio = '{FolioEnPreparacion}';
+        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
+            SELECT id, '{PersonalEnCurso}', 'CIRUJANO', 'Persona de prueba' FROM cirugias WHERE folio = '{FolioEnCurso}';
+        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
+            SELECT id, '{PersonalCirugiaTerminada}', 'CIRUJANO', 'Persona de prueba' FROM cirugias WHERE folio = 'QX-T-0002';
+        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
+            SELECT id, '{PersonalEnPreparacion}', 'CIRUJANO', 'Persona de prueba' FROM cirugias WHERE folio = '{FolioEnPreparacion}';
         """;
 }

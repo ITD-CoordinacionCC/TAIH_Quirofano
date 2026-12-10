@@ -94,6 +94,23 @@ public static class ApiCliente
         "{\"data\":{\"type\":\"cirugia\",\"attributes\":{\"claveSala\":" + JsonSerializer.Serialize(claveSala)
         + ",\"inicioProgramado\":" + JsonSerializer.Serialize(inicio) + "}}}");
 
+    /// <summary>Cuerpo de la asignación al equipo; los valores van tal cual en el JSON.</summary>
+    public static StringContent CuerpoIntegrante(string? personalUuid, string? rol) => Json(
+        "{\"data\":{\"type\":\"integranteEquipo\",\"attributes\":{\"personalUuid\":" + JsonSerializer.Serialize(personalUuid)
+        + ",\"rol\":" + JsonSerializer.Serialize(rol) + "}}}");
+
+    /// <summary>El equipo de la cirugía, como "personalUuid|rol" en el orden en que se asignó.</summary>
+    public static async Task<List<string>> EquipoAsync(WebApplicationFactory<Program> factory, string folioCirugia)
+    {
+        using var cliente = await CrearConTokenAsync(factory, CuentasPrueba.EquipoJefe);
+        using var respuesta = await cliente.GetAsync(Rutas.Equipo(folioCirugia));
+        Assert.Equal(System.Net.HttpStatusCode.OK, respuesta.StatusCode);
+        var equipo = await AtributosAsync(respuesta, TiposRespuesta.EquipoQuirurgico);
+        return equipo.EnumerateArray()
+            .Select(integrante => $"{integrante.GetProperty("personalUuid").GetString()}|{integrante.GetProperty("rol").GetString()}")
+            .ToList();
+    }
+
     /// <summary>Cuerpo de una fase de cirugía segura con los puntos confirmados.</summary>
     public static StringContent CuerpoFase(List<string>? puntos) =>
         Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.FaseCirugiaSegura, attributes = new { puntosConfirmados = puntos } } }));

@@ -15,10 +15,14 @@ public static class Rutas
     public const string Solicitudes = "/Solicitudes";
     public const string Rechazar = "/Solicitudes?handler=Rechazar";
     public const string Programar = "/Solicitudes?handler=Programar";
+    public const string Equipo = "/Cirugias/Equipo";
+    public const string Asignar = "/Cirugias/Equipo?handler=Asignar";
     public const string CirugiaSegura = "/Cirugias/CirugiaSegura";
     public const string RegistrarFase = "/Cirugias/CirugiaSegura?handler=Fase";
     public const string RegistrarConteo = "/Cirugias/CirugiaSegura?handler=Conteo";
     public const string Terminar = "/Cirugias/CirugiaSegura?handler=Terminar";
+
+    public static string EquipoDe(string folio) => $"{Equipo}?folio={folio}";
 
     public static string CirugiaSeguraDe(string folio) => $"{CirugiaSegura}?folio={folio}";
 }

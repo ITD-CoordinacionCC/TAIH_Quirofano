@@ -44,4 +44,11 @@ public static class CodigosError
     public const string ConteoInvalido = "CONTEO_INVALIDO";
     public const string SalidaPendiente = "SALIDA_PENDIENTE";
     public const string CuentaIncorrecta = "CUENTA_INCORRECTA";
+    public const string PersonalUuidInvalido = "PERSONAL_UUID_INVALIDO";
+    public const string RolEquipoInvalido = "ROL_EQUIPO_INVALIDO";
+    public const string IntegranteDuplicado = "INTEGRANTE_DUPLICADO";
+    public const string PersonalNoDisponible = "PERSONAL_NO_DISPONIBLE";
+    public const string PersonalNoEncontrado = "PERSONAL_NO_ENCONTRADO";
+    public const string PersonalInactivo = "PERSONAL_INACTIVO";
+    public const string TrabajoSocialNoDisponible = "TRABAJO_SOCIAL_NO_DISPONIBLE";
 }
