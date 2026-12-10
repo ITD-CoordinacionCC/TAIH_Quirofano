@@ -34,9 +34,7 @@ public class LimiteGeneralTest(QuirofanoApiLimiteGeneralFactory factory) : IClas
         using var sinToken = await anonimo.GetAsync(Rutas.InternaSinEndpoint);
         using var sinTokenExcedido = await anonimo.GetAsync(Rutas.InternaSinEndpoint);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, rechazada.StatusCode);
-        using var json = JsonDocument.Parse(await rechazada.Content.ReadAsStringAsync());
-        Assert.Equal(Mensajes.DemasiadasPeticiones, json.RootElement.GetProperty("errors")[0].GetString());
+        await ErroresEsperados.AfirmarAsync(rechazada, HttpStatusCode.TooManyRequests, CodigosError.DemasiadasPeticiones);
         Assert.Equal(HttpStatusCode.NotFound, delOtro.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, sinToken.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, sinTokenExcedido.StatusCode);
