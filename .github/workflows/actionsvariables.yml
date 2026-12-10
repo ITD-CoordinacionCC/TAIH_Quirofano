@@ -37,7 +37,7 @@ jobs:
           $json = Get-Content $path -Raw | ConvertFrom-Json
           echo "antes..."
           echo $json
-          $json.ConnectionStrings.default = "prueba de la cadena de conexion"
+          $json.ConnectionStrings.Escritura ="prueba de la cadena de conexion"
           $json | ConvertTo-Json -Depth 10 | Set-Content $path
           echo "despues..."
           echo $json

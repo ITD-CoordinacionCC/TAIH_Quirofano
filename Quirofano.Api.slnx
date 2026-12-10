@@ -4,4 +4,6 @@
   <Project Path="Quirofano.Api.Presenters/Quirofano.Api.Presenters.csproj" />
   <Project Path="Quirofano.Api.Test/Quirofano.Api.Test.csproj" />
   <Project Path="Quirofano.Api/Quirofano.Api.csproj" />
+  <Project Path="Quirofano.Web.Test/Quirofano.Web.Test.csproj" />
+  <Project Path="Quirofano.Web/Quirofano.Web.csproj" />
 </Solution>

@@ -30,4 +30,4 @@ jobs:
         run: dotnet build ./Quirofano.Api.slnx --configuration Release --no-restore
 
       - name: Ejecutar pruebas con cobertura de codigo
-        run: dotnet test ./Quirofano.Api.Test/Quirofano.Api.Test.csproj --configuration Release --no-build --collect:"XPlat Code Coverage"
+        run: dotnet test ./Quirofano.Api.slnx --configuration Release --no-build -p:CollectCoverage=true -p:CoverletOutputFormat=opencover
