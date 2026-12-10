@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Quirofano.Api.Domain.Entidades;
+using Quirofano.Api.Domain.POCOS;
 
 namespace Quirofano.Api.Presenters.Interfaces;
 
@@ -29,4 +30,8 @@ public interface ISolicitudesRepository : IRepository<SolicitudCirugia>
     Task<SolicitudCirugia?> RechazarAsync(DbConnection conexion, string folio, string motivo, CancellationToken cancelacion);
 
     Task<SolicitudCirugia?> ObtenerPorFolioAsync(DbConnection conexion, string folio, CancellationToken cancelacion);
+
+    /// <summary>La solicitud con su cirugía, solo si la mandó alguno de los módulos indicados; null si no.</summary>
+    Task<EstadoSolicitud?> ConsultarEstadoAsync(
+        DbConnection conexion, string folio, List<string> modulosOrigen, CancellationToken cancelacion);
 }

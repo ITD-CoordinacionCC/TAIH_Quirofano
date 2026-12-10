@@ -15,4 +15,10 @@ public sealed record SolicitudResponse(
     int? UnidadesSangre,
     string Estado,
     string? MotivoRechazo,
-    DateTime FechaSolicitud);
+    DateTime FechaSolicitud,
+    int DuracionMinutos,
+    List<SangreEstabilizacionResponse> SangreEstabilizacion);
+
+/// <summary>Sangre que el módulo de origen pidió a Banco de Sangre; se muestra con la solicitud (REC-005).</summary>
+public sealed record SangreEstabilizacionResponse(
+    string FolioBancoSangre, string Componente, int Solicitadas, int Entregadas, int Pendientes);

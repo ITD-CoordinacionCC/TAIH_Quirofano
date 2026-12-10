@@ -9,4 +9,6 @@ public static class TiposRespuesta
     public const string AccesoSala = "accesoSala";
     public const string SolicitudCirugia = "solicitudCirugia";
     public const string SolicitudesCirugia = "solicitudesCirugia";
+    public const string Cirugia = "cirugia";
+    public const string Procedimientos = "procedimientos";
 }

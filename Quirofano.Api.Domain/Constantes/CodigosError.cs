@@ -31,4 +31,8 @@ public static class CodigosError
     public const string SolicitudNoEncontrada = "SOLICITUD_NO_ENCONTRADA";
     public const string SolicitudNoPendiente = "SOLICITUD_NO_PENDIENTE";
     public const string MotivoRechazoInvalido = "MOTIVO_RECHAZO_INVALIDO";
+    public const string InicioProgramadoInvalido = "INICIO_PROGRAMADO_INVALIDO";
+    public const string SalaOcupada = "SALA_OCUPADA";
+    public const string BancoSangreNoDisponible = "BANCO_SANGRE_NO_DISPONIBLE";
+    public const string PisoNoDisponible = "PISO_NO_DISPONIBLE";
 }

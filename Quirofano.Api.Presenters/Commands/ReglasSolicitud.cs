@@ -49,7 +49,10 @@ public static class ReglasSolicitud
         solicitud.UnidadesSangre,
         solicitud.Estado,
         solicitud.MotivoRechazo,
-        solicitud.FechaSolicitud);
+        solicitud.FechaSolicitud,
+        solicitud.DuracionMinutos,
+        solicitud.SangreEstabilizacion.ConvertAll(sangre => new SangreEstabilizacionResponse(
+            sangre.FolioBancoSangre, sangre.Componente, sangre.Solicitadas, sangre.Entregadas, sangre.Pendientes)));
 
     public static bool TextoCabe(string? texto, int tamano) => !string.IsNullOrWhiteSpace(texto) && texto.Length <= tamano;
 

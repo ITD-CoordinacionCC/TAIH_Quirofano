@@ -45,6 +45,17 @@ public static class Mensajes
     /// <summary>{0}: el folio; {1}: su estado.</summary>
     public const string SolicitudNoPendiente = "La solicitud {0} ya no está pendiente: está {1}.";
 
+    public const string InicioProgramadoInvalido =
+        "inicioProgramado es obligatorio, en hora local sin zona, y debe ser posterior a la hora actual.";
+
+    /// <summary>{0}: la clave de la sala; {1}: el inicio; {2}: el fin.</summary>
+    public const string SalaOcupada = "La sala {0} ya tiene una cirugía entre {1} y {2}.";
+
+    public const string BancoSangreNoDisponible =
+        "Banco de Sangre no respondió al pedido de sangre; la cirugía no se programó. Intenta más tarde.";
+    public const string PisoNoDisponible =
+        "Piso no respondió a la reserva de la cama; la cirugía no se programó. Intenta más tarde.";
+
     /// <summary>{0}: el folio de la otra solicitud; {1}: su estado.</summary>
     public const string Empalme = "El paciente ya tiene la solicitud {0} en estado {1}.";
 }

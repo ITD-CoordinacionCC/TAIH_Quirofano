@@ -9,6 +9,7 @@ public sealed class SolicitudCirugia
     public const string SecuenciaFolio = "solicitudes_folio_seq";
 
     public static readonly Columna ColumnaId = new("id", DbType.Int64, 8);
+    public static readonly Columna ColumnaClave = new("clave", DbType.Guid, 16);
     public static readonly Columna ColumnaFolio = new("folio", DbType.String, 20);
     public static readonly Columna ColumnaModuloOrigen = new("modulo_origen", DbType.String, 3);
     public static readonly Columna ColumnaFolioReferencia = new("folio_referencia", DbType.String, 30);
@@ -70,4 +71,9 @@ public sealed class SolicitudCirugia
     public string? MotivoRechazo { get; init; }
 
     public DateTime FechaSolicitud { get; init; }
+
+    /// <summary>Duración estándar de su procedimiento (QX-03.2).</summary>
+    public short DuracionMinutos { get; init; }
+
+    public List<SangreEstabilizacion> SangreEstabilizacion { get; } = [];
 }

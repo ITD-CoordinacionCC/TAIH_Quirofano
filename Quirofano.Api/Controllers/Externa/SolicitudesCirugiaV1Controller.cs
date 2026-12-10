@@ -5,6 +5,7 @@ using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.dtos.requests;
 using Quirofano.Api.Domain.dtos.responses;
 using Quirofano.Api.Presenters.Commands.RecibirSolicitud;
+using Quirofano.Api.Presenters.Queries.ConsultarEstadoSolicitud;
 
 namespace Quirofano.Api.Controllers.Externa;
 
@@ -34,4 +35,16 @@ public sealed class SolicitudesCirugiaV1Controller(ISender sender) : Controlador
         var status = resultado.Valor is { EsNueva: false } ? StatusCodes.Status200OK : StatusCodes.Status201Created;
         return Responder(resultado, TiposRespuesta.SolicitudCirugia, status);
     }
+
+    /// <summary>
+    /// QX-03.1: el módulo de origen consulta el estado de su solicitud y, si ya se programó, la
+    /// sala y el horario de la cirugía. Cada módulo solo ve sus propias solicitudes.
+    /// </summary>
+    [HttpGet("{folioSolicitud}")]
+    [ProducesResponseType<DataResponse<EstadoSolicitudResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErroresResponse>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Consultar(string folioSolicitud, CancellationToken cancelacion) =>
+        Responder(
+            await Sender.Send(new ConsultarEstadoSolicitudQuery(folioSolicitud, User.FindFirst(Claims.Modulo)?.Value), cancelacion),
+            TiposRespuesta.SolicitudCirugia);
 }
