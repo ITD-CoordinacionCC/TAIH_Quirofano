@@ -35,9 +35,42 @@
                 <dd class="col-sm-9">@solicitud.Diagnostico</dd>
                 <dt class="col-sm-3">Sangre</dt>
                 <dd class="col-sm-9">@(solicitud.RequiereSangre ? $"{solicitud.UnidadesSangre} u. de {solicitud.ComponenteSangre}" : "No requiere")</dd>
+                <dt class="col-sm-3">Duración estándar</dt>
+                <dd class="col-sm-9">@solicitud.DuracionMinutos min</dd>
+                @foreach (var sangre in solicitud.SangreEstabilizacion)
+                {
+                    <dt class="col-sm-3">Estabilización</dt>
+                    <dd class="col-sm-9">@sangre.FolioBancoSangre · @sangre.Componente · @sangre.Entregadas de @sangre.Solicitadas entregadas</dd>
+                }
                 <dt class="col-sm-3">Fecha</dt>
                 <dd class="col-sm-9">@solicitud.FechaSolicitud.ToString("yyyy-MM-dd HH:mm")</dd>
             </dl>
+            @if (Model.PuedeProgramar)
+            {
+                <form method="post" asp-page-handler="Programar" class="row g-2 align-items-end mb-2">
+                    <input type="hidden" name="Programacion.FolioSolicitud" value="@solicitud.FolioSolicitud" />
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="sala-@solicitud.FolioSolicitud">Sala</label>
+                        <select class="form-select" id="sala-@solicitud.FolioSolicitud" name="Programacion.ClaveSala">
+                            @foreach (var sala in Model.Salas)
+                            {
+                                <option value="@sala.ClaveSala">@sala.ClaveSala · @sala.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label" for="inicio-@solicitud.FolioSolicitud">Inicio</label>
+                        <input class="form-control" type="datetime-local" id="inicio-@solicitud.FolioSolicitud" name="Programacion.InicioProgramado" />
+                        @if (Model.Programacion.FolioSolicitud == solicitud.FolioSolicitud)
+                        {
+                            <span asp-validation-for="Programacion.InicioProgramado" class="text-danger"></span>
+                        }
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">Programar</button>
+                    </div>
+                </form>
+            }
             <form method="post" asp-page-handler="Rechazar" class="row g-2 align-items-end">
                 <input type="hidden" name="Rechazo.FolioSolicitud" value="@solicitud.FolioSolicitud" />
                 <div class="col-12 col-md-9">
