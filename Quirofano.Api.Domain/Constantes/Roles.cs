@@ -36,6 +36,9 @@ public static class Roles
     /// <summary>El jefe de quirófano reprograma, suspende o cancela (QX-04, equipo.md "Roles").</summary>
     public static readonly List<string> ModificanProgramacion = [Jefe];
 
+    /// <summary>El anestesiólogo pide sangre durante la cirugía (QX-11, equipo.md "Roles").</summary>
+    public static readonly List<string> PidenSangre = [Anestesiologo];
+
     /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05) y al encargado de la verificación (QX-06.1), equipo.md "Roles".</summary>
     public static readonly List<string> AsignanEquipo = [Jefe];
 

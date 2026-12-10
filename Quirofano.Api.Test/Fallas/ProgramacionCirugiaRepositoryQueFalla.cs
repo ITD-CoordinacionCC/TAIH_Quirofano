@@ -17,6 +17,9 @@ public sealed class ProgramacionCirugiaRepositoryQueFalla : IProgramacionCirugia
     public Task<CirugiaProgramada?> ObtenerAsync(DbConnection conexion, DbTransaction? transaccion, string folio, CancellationToken cancelacion) =>
         real.ObtenerAsync(conexion, transaccion, folio, cancelacion);
 
+    public Task<List<FolioSangre>> ConsultarFoliosSangreAsync(DbConnection conexion, long cirugiaId, CancellationToken cancelacion) =>
+        real.ConsultarFoliosSangreAsync(conexion, cirugiaId, cancelacion);
+
     public Task<bool> ReprogramarAsync(
         DbTransaction transaccion, long cirugiaId, long salaId, DateTime inicio, DateTime fin, CancellationToken cancelacion) =>
         real.ReprogramarAsync(transaccion, cirugiaId, salaId, inicio, fin, cancelacion);

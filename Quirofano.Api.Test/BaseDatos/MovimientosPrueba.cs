@@ -58,6 +58,9 @@ public static class MovimientosPrueba
 
     public static string FolioSangre(string folioCirugia) => "SOL-" + folioCirugia;
 
+    /// <summary>Folio del pedido urgente (QX-11) de las cirugías con sangre que se suspenden o se cancelan.</summary>
+    public static string FolioAdicional(string folioCirugia) => "SOL-ADIC-" + folioCirugia;
+
     public static string Solicitud(string folioCirugia) => "QX-SOL-" + folioCirugia;
 
     public const string Sql = $"""
@@ -100,5 +103,9 @@ public static class MovimientosPrueba
         ) AS v (folio, sala, estado, inicio, horas, sangre)
         JOIN salas sa ON sa.clave_sala = v.sala
         JOIN solicitudes_cirugia so ON so.folio = 'QX-SOL-' || v.folio;
+        INSERT INTO pedidos_sangre_adicionales (cirugia_id, componente, unidades, folio_banco_sangre, responsable, solicitado_en)
+        SELECT c.id, 'PLAQUETAS', 2, 'SOL-ADIC-' || c.folio, 'prueba-sangre', '2026-12-09T10:00:00'
+        FROM cirugias c
+        WHERE c.folio IN ('{Suspender}', '{Cancelar}');
         """;
 }

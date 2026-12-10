@@ -42,14 +42,24 @@ public static class ReglasMovimientos
             TipoFalla.ServicioExterno, CodigosError.BancoSangreNoDisponible, Mensajes.BancoSangreNoLibero);
 
     /// <summary>
-    /// QX-04.2 y QX-04.3: Banco de Sangre libera lo que se pidió para la cirugía (ENV-007). La
-    /// clave de la cirugía es el uidCancelacionOrigen, así que un reintento no se duplica. Sin
-    /// pedido de sangre no hay nada que liberar.
+    /// QX-04.2 y QX-04.3: Banco de Sangre libera la reserva y cada pedido urgente (QX-11), uno por
+    /// folio (ENV-007). Cada folio va con su propio uidCancelacionOrigen fijo, así que un reintento
+    /// no se duplica. Se detiene en el primero que no confirma. Sin folios no hay nada que liberar.
     /// </summary>
     public static async Task<bool> LiberarSangreAsync(
-        IBancoSangreCliente bancoSangre, CirugiaProgramada cirugia, string motivo, CancellationToken cancelacion) =>
-        cirugia.FolioBancoSangre is null
-        || (await bancoSangre.CancelarSolicitudAsync(cirugia.FolioBancoSangre, new CancelacionSangre(cirugia.Clave, motivo), cancelacion)).Respondio;
+        IBancoSangreCliente bancoSangre, List<FolioSangre> folios, string motivo, CancellationToken cancelacion)
+    {
+        foreach (var folio in folios)
+        {
+            var respuesta = await bancoSangre.CancelarSolicitudAsync(folio.Folio, new CancelacionSangre(folio.Uid, motivo), cancelacion);
+            if (!respuesta.Respondio)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public static ProgramacionCirugiaResponse ARespuesta(CirugiaProgramada cirugia) => new(
         cirugia.Folio,

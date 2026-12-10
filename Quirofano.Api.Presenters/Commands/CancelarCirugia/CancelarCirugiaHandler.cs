@@ -36,7 +36,8 @@ public sealed class CancelarCirugiaHandler(
         }
 
         var liberada = previa!.Estado == EstadosCirugia.Suspendida
-            || await ReglasMovimientos.LiberarSangreAsync(bancoSangre, previa, motivo, cancelacion);
+            || await ReglasMovimientos.LiberarSangreAsync(
+                bancoSangre, await programacion.ConsultarFoliosSangreAsync(conexion, previa.Id, cancelacion), motivo, cancelacion);
         if (!liberada)
         {
             return ReglasMovimientos.BancoSangreNoLibero();

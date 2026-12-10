@@ -69,7 +69,8 @@ public class ProgramacionCirugiaControllerTest(QuirofanoApiFactory factory) : IC
     /// <summary>
     /// QX-04.2: el jefe suspende con un motivo del catálogo; Banco de Sangre recibe la cancelación
     /// de la sangre pedida (ENV-007) y el módulo de origen ve la suspensión. Sin sangre pedida no se
-    /// llama a Banco de Sangre; si ya la entregó completa, la suspensión sigue.
+    /// llama a Banco de Sangre; si ya la entregó completa, la suspensión sigue. Los pedidos urgentes
+    /// (QX-11) se liberan igual, cada uno por su folio.
     /// </summary>
     [Theory]
     [InlineData(MovimientosPrueba.Suspender, "SOL-" + MovimientosPrueba.Suspender)]
@@ -197,6 +198,13 @@ public class ProgramacionCirugiaControllerTest(QuirofanoApiFactory factory) : IC
         var cancelacion = Assert.Single(ModulosFalsos.CancelacionesSangre[folioSangre]);
         Assert.Equal(motivo, cancelacion.GetProperty("motivo").GetString());
         Assert.True(Guid.TryParse(cancelacion.GetProperty("uidCancelacionOrigen").GetString(), out _));
+        if (folio is MovimientosPrueba.Suspender or MovimientosPrueba.Cancelar)
+        {
+            // El pedido urgente (QX-11) se libera por su folio, con su propio uidCancelacionOrigen.
+            var adicional = Assert.Single(ModulosFalsos.CancelacionesSangre[MovimientosPrueba.FolioAdicional(folio)]);
+            Assert.Equal(motivo, adicional.GetProperty("motivo").GetString());
+            Assert.NotEqual(cancelacion.GetProperty("uidCancelacionOrigen").GetString(), adicional.GetProperty("uidCancelacionOrigen").GetString());
+        }
     }
 
     /// <summary>La respuesta de la consulta como texto, para comparar antes y después; el error si no existe.</summary>

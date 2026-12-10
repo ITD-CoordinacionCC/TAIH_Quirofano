@@ -25,6 +25,9 @@ public sealed class BancoSangreQueCambiaLaCirugia(IHttpClientFactory fabrica, IC
     public Task<RespuestaModulo<int?>> ConsultarDisponibilidadAsync(ConsultaDisponibilidad consulta, CancellationToken cancelacion) =>
         real.ConsultarDisponibilidadAsync(consulta, cancelacion);
 
+    public Task<RespuestaModulo<string>> PedirAdicionalAsync(string folioReserva, PedidoAdicionalSangre pedido, CancellationToken cancelacion) =>
+        real.PedirAdicionalAsync(folioReserva, pedido, cancelacion);
+
     public async Task<RespuestaModulo<bool>> CancelarSolicitudAsync(string folio, CancelacionSangre cancelacion, CancellationToken token)
     {
         var respuesta = await real.CancelarSolicitudAsync(folio, cancelacion, token);

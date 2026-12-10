@@ -189,6 +189,15 @@ public static class Mensajes
         "El motivo es obligatorio y debe ser uno del catálogo: PACIENTE_NO_APTO, PACIENTE_NO_SE_PRESENTO, SOLICITUD_DEL_PACIENTE, "
         + "DECISION_MEDICA, FALTA_DE_SANGRE, FALTA_DE_INSUMOS, FALTA_DE_PERSONAL, SALA_NO_DISPONIBLE o EMERGENCIA.";
 
+    /// <summary>{0}: el folio de la cirugía.</summary>
+    public const string SangreSinReserva =
+        "La cirugía {0} no tiene reserva de sangre en Banco de Sangre; el pedido urgente se agrega a esa reserva.";
+
+    public const string UnidadesPedidoInvalidas = "Las unidades son obligatorias y deben ir de 1 a 20.";
+
+    public const string BancoSangreNoRecibioPedido =
+        "Banco de Sangre no recibió el pedido urgente de sangre; no se registró. Intenta más tarde.";
+
     public const string BancoSangreNoLibero =
         "Banco de Sangre no confirmó que liberó la sangre de la cirugía; no se hizo el cambio. Intenta más tarde.";
 

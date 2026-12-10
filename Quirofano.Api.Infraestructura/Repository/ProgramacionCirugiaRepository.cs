@@ -13,13 +13,11 @@ public sealed class ProgramacionCirugiaRepository : Repository<MovimientoCirugia
         $"""
         SELECT c.{Cirugia.ColumnaId.Nombre} AS {nameof(CirugiaProgramada.Id)},
                c.{Cirugia.ColumnaSolicitudId.Nombre} AS {nameof(CirugiaProgramada.SolicitudId)},
-               c.{Cirugia.ColumnaClave.Nombre} AS {nameof(CirugiaProgramada.Clave)},
                c.{Cirugia.ColumnaFolio.Nombre} AS {nameof(CirugiaProgramada.Folio)},
                c.{Cirugia.ColumnaEstado.Nombre} AS {nameof(CirugiaProgramada.Estado)},
                sa.{Sala.ColumnaClaveSala.Nombre} AS {nameof(CirugiaProgramada.ClaveSala)},
                c.{Cirugia.ColumnaInicioProgramado.Nombre} AS {nameof(CirugiaProgramada.InicioProgramado)},
                c.{Cirugia.ColumnaFinProgramado.Nombre} AS {nameof(CirugiaProgramada.FinProgramado)},
-               c.{Cirugia.ColumnaFolioBancoSangre.Nombre} AS {nameof(CirugiaProgramada.FolioBancoSangre)},
                c.{Cirugia.ColumnaMotivoCancelacion.Nombre} AS {nameof(CirugiaProgramada.MotivoCancelacion)},
                m.{MovimientoCirugia.ColumnaTipo.Nombre} AS {nameof(CirugiaProgramada.TipoMovimiento)},
                m.{MovimientoCirugia.ColumnaMotivo.Nombre} AS {nameof(CirugiaProgramada.MotivoMovimiento)},
@@ -34,6 +32,22 @@ public sealed class ProgramacionCirugiaRepository : Repository<MovimientoCirugia
             LIMIT 1
         ) m ON true
         WHERE c.{Cirugia.ColumnaFolio.Nombre} = @{Cirugia.ColumnaFolio.Nombre}
+        """;
+
+    /// <summary>
+    /// La reserva de la cirugía (con la clave de la cirugía) y cada pedido urgente (con su propia
+    /// clave), en el orden en que se pidieron.
+    /// </summary>
+    private static readonly string ConsultaFoliosSangre =
+        $"""
+        SELECT {Cirugia.ColumnaFolioBancoSangre.Nombre} AS {nameof(FolioSangre.Folio)}, {Cirugia.ColumnaClave.Nombre} AS {nameof(FolioSangre.Uid)}, 0 AS orden
+        FROM {Cirugia.Tabla}
+        WHERE {Cirugia.ColumnaId.Nombre} = @{Cirugia.ColumnaId.Nombre} AND {Cirugia.ColumnaFolioBancoSangre.Nombre} IS NOT NULL
+        UNION ALL
+        SELECT {PedidoSangreAdicional.ColumnaFolioBancoSangre.Nombre}, {PedidoSangreAdicional.ColumnaClave.Nombre}, {PedidoSangreAdicional.ColumnaId.Nombre}
+        FROM {PedidoSangreAdicional.Tabla}
+        WHERE {PedidoSangreAdicional.ColumnaCirugiaId.Nombre} = @{Cirugia.ColumnaId.Nombre}
+        ORDER BY orden
         """;
 
     /// <summary>Bloquea solo la fila de la cirugía hasta el final de la transacción.</summary>
@@ -82,6 +96,15 @@ public sealed class ProgramacionCirugiaRepository : Repository<MovimientoCirugia
         AgregarParametro(parametros, Cirugia.ColumnaFolio, folio);
         return await conexion.QuerySingleOrDefaultAsync<CirugiaProgramada>(
             new CommandDefinition(transaccion is null ? Consulta : ConsultaBloqueada, parametros, transaccion, cancellationToken: cancelacion));
+    }
+
+    public async Task<List<FolioSangre>> ConsultarFoliosSangreAsync(DbConnection conexion, long cirugiaId, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, Cirugia.ColumnaId, cirugiaId);
+        var folios = await conexion.QueryAsync<(string Folio, Guid Uid, long Orden)>(
+            new CommandDefinition(ConsultaFoliosSangre, parametros, cancellationToken: cancelacion));
+        return folios.Select(f => new FolioSangre(f.Folio, f.Uid)).ToList();
     }
 
     public async Task<bool> ReprogramarAsync(
