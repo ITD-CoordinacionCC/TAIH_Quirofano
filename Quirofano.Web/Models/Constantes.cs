@@ -19,6 +19,11 @@ public static class Constantes
     public const string TipoEncargadoVerificacion = "encargadoVerificacion";
     public const string TipoVerificacionPreoperatoria = "verificacionPreoperatoria";
     public const string EstadoProgramada = "PROGRAMADA";
+    public const string EstadoTerminada = "TERMINADA";
+    public const string TipoEntregaRecuperacion = "entregaRecuperacion";
+
+    /// <summary>Tipos de anestesia que se informan a Piso (QX-13.1); la API los vuelve a validar.</summary>
+    public static readonly List<string> TiposAnestesia = ["GENERAL", "REGIONAL", "LOCAL", "SEDACION"];
 
     /// <summary>Roles del equipo quirúrgico (QX-05.1); la API los vuelve a validar.</summary>
     public static readonly List<string> RolesEquipo =
