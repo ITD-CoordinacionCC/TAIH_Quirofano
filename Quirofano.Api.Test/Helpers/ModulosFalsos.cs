@@ -68,6 +68,12 @@ public static class ModulosFalsos
     public const string ReservaNoExiste = "PH-RC-NO-EXISTE";
     public const string ReservaRechazada = "PH-RC-RECHAZADA";
 
+    /// <summary>Documentos que recibió Expediente (ENV-002), por folioReferencia.</summary>
+    public static ConcurrentDictionary<string, List<JsonElement>> Documentos { get; } = new();
+
+    /// <summary>Paciente cuyos documentos Expediente no recibe (503).</summary>
+    public const string PacienteDocumentoCaido = "00000000-0000-0000-0000-000000000823";
+
     /// <summary>Paciente cuya entrega Piso no recibe (503).</summary>
     public const string PacienteEntregaCaida = "00000000-0000-0000-0000-000000001313";
 
@@ -257,15 +263,25 @@ public static class ModulosFalsos
         }
     }
 
-    /// <summary>ENV-001: GET api/pacientes/{pacienteUuid}/resumen-clinico, en { data: { type, attributes } }.</summary>
+    /// <summary>
+    /// ENV-001: GET api/pacientes/{pacienteUuid}/resumen-clinico, y ENV-002: POST
+    /// api/documentos-clinicos, en { data: { type, attributes } }.
+    /// </summary>
     private sealed class ExpedienteFalso : HttpMessageHandler
     {
         private const string RutaPacientes = "/api/pacientes/";
         private const string RutaResumen = "/resumen-clinico";
+        private const string RutaDocumentos = "/api/documentos-clinicos";
+        private static readonly List<string> TiposDocumento = ["NOTA_ANESTESICA", "NOTA_POSTOPERATORIA", "INCIDENCIA_QUIRURGICA"];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var ruta = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Post && ruta == RutaDocumentos && await TokenValidoAsync(request))
+            {
+                return Documento(JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data"));
+            }
+
             if (request.Method != HttpMethod.Get || !ruta.StartsWith(RutaPacientes, StringComparison.Ordinal)
                 || !ruta.EndsWith(RutaResumen, StringComparison.Ordinal) || !await TokenValidoAsync(request))
             {
@@ -283,6 +299,35 @@ public static class ModulosFalsos
                 _ => Resumen(paciente, "O", "POSITIVO"),
             };
         }
+
+        /// <summary>Repetidos por moduloOrigen + folioReferencia: responde 200 con el mismo folio (ENV-002).</summary>
+        private static HttpResponseMessage Documento(JsonElement datos)
+        {
+            var atributos = datos.GetProperty("attributes").Clone();
+            var folioReferencia = atributos.GetProperty("folioReferencia").GetString()!;
+            var previos = Documentos.TryGetValue(folioReferencia, out var lista) ? lista.Count : 0;
+            Documentos.AddOrUpdate(folioReferencia, [atributos], (_, anteriores) => [.. anteriores, atributos]);
+            var cuerpo = JsonSerializer.Serialize(new
+            {
+                data = new { type = "documentoClinico", attributes = new { folioDocumento = "EXP-DOC-" + folioReferencia } },
+            });
+            return (atributos.GetProperty("pacienteUuid").GetString(), DocumentoValido(datos, atributos), previos) switch
+            {
+                (PacienteDocumentoCaido, _, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, false, _) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                (_, _, 0) => Json(HttpStatusCode.Created, cuerpo),
+                _ => Json(HttpStatusCode.OK, cuerpo),
+            };
+        }
+
+        private static bool DocumentoValido(JsonElement datos, JsonElement atributos) =>
+            datos.GetProperty("type").GetString() == "documentoClinico"
+            && TiposDocumento.Contains(atributos.GetProperty("tipoDocumento").GetString()!)
+            && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+            && atributos.GetProperty("folioReferencia").GetString()!.Length <= 30
+            && Texto(atributos, "autorPersonalUuid")
+            && !atributos.GetProperty("fechaHora").GetString()!.EndsWith('Z')
+            && atributos.GetProperty("contenido").ValueKind == JsonValueKind.Object;
 
         /// <summary>Sin medicamentosActuales, que está por confirmar (ENV-001).</summary>
         private static HttpResponseMessage Resumen(string paciente, string? grupo, string? rh) => Json(HttpStatusCode.OK, JsonSerializer.Serialize(new

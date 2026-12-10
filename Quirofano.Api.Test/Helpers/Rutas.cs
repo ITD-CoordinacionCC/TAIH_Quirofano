@@ -17,6 +17,8 @@ public static class Rutas
 
     public static string Fase(string folioCirugia, string fase) => $"{CirugiaSegura(folioCirugia)}/{fase}";
 
+    public static string Anestesia(string folioCirugia) => $"{Cirugias}/{folioCirugia}/anestesia";
+
     public static string Entrega(string folioCirugia) => $"{Cirugias}/{folioCirugia}/entrega";
 
     public static string Verificacion(string folioCirugia) => $"{Cirugias}/{folioCirugia}/verificacion";
