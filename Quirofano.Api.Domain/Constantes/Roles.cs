@@ -42,6 +42,9 @@ public static class Roles
     /// <summary>El cirujano pide estudios de imagen durante la cirugía (QX-12, equipo.md "Roles").</summary>
     public static readonly List<string> PidenEstudiosImagen = [Cirujano];
 
+    /// <summary>La circulante (enfermería) registra los consumos de la cirugía (QX-10, equipo.md "Roles").</summary>
+    public static readonly List<string> RegistranConsumos = [Enfermeria];
+
     /// <summary>El jefe de quirófano asigna el equipo quirúrgico (QX-05) y al encargado de la verificación (QX-06.1), equipo.md "Roles".</summary>
     public static readonly List<string> AsignanEquipo = [Jefe];
 

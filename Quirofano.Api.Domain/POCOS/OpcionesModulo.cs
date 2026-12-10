@@ -9,6 +9,7 @@ public sealed class OpcionesModulo
     public const string TrabajoSocial = "TrabajoSocial";
     public const string Expediente = "Expediente";
     public const string Imagenologia = "Imagenologia";
+    public const string Almacen = "Almacen";
 
     public string Url { get; init; } = string.Empty;
 

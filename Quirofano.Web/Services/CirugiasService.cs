@@ -6,8 +6,8 @@ namespace Quirofano.Web.Services;
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
 /// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
 /// postoperatoria (QX-09), entrega a Piso (QX-13), reprogramación, suspensión o cancelación
-/// (QX-04), sangre urgente (QX-11) y estudios de imagen (QX-12) durante la
-/// cirugía.
+/// (QX-04), sangre urgente (QX-11), estudios de imagen (QX-12) y consumos
+/// (QX-10) de la cirugía.
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -145,6 +145,18 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    public Task<ResultadoApi<ConsumosCirugiaModel>> ConsultarConsumosAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<ConsumosCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/consumos"), cancelacion);
+
+    public Task<ResultadoApi<ConsumoModel>> RegistrarConsumoAsync(ConsumoForm consumo, CancellationToken cancelacion) =>
+        EnviarAsync<ConsumoModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(consumo.FolioCirugia)}/consumos")
+            {
+                Content = Cuerpo(Constantes.TipoConsumo, new Consumo(
+                    consumo.Tipo, consumo.ClaveArticulo, consumo.Descripcion, consumo.Cantidad, consumo.FolioEntrega, consumo.UnidadUid, consumo.CirculanteUuid)),
+            },
+            cancelacion);
+
     public Task<ResultadoApi<EstudiosImagenCirugiaModel>> ConsultarEstudiosImagenAsync(string folioCirugia, CancellationToken cancelacion) =>
         EnviarAsync<EstudiosImagenCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, RutaEstudios(folioCirugia)), cancelacion);
 
@@ -181,6 +193,9 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
     private sealed record Encargado(string Usuario);
+
+    private sealed record Consumo(
+        string? Tipo, string? ClaveArticulo, string? Descripcion, int? Cantidad, string? FolioEntrega, Guid? UnidadUid, Guid? CirculanteUuid);
 
     private sealed record EstudioImagen(string? Estudio, string? Indicaciones, Guid? CirujanoUuid);
 

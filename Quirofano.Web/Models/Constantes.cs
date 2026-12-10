@@ -26,6 +26,13 @@ public static class Constantes
     public const string TipoProgramacionCirugia = "programacionCirugia";
     public const string TipoPedidoSangre = "pedidoSangre";
     public const string TipoEstudioImagen = "estudioImagen";
+    public const string TipoConsumo = "consumo";
+
+    /// <summary>Tipos de consumo de la cirugía (QX-10); la API los vuelve a validar.</summary>
+    public static readonly List<string> TiposConsumo = ["MATERIAL", "MEDICAMENTO", "SANGRE"];
+
+    /// <summary>Los consumos se registran con la cirugía en curso o terminada (QX-10); la API lo vuelve a validar.</summary>
+    public static readonly List<string> EstadosConsumo = ["EN_CURSO", "TERMINADA"];
 
     /// <summary>Estudios que se piden a Imagenología durante la cirugía (QX-12); la API los vuelve a validar.</summary>
     public static readonly List<string> EstudiosImagen = ["FLUOROSCOPIA", "RADIOGRAFIA_PORTATIL"];

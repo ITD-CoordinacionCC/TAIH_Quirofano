@@ -1,16 +1,21 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
-/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 a ENV-008).</summary>
+/// <summary>Banco de Sangre, convención v0.3.0: JSON sin "data" (ENV-005 a ENV-009).</summary>
 public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(cliente), IBancoSangreCliente
 {
     public const string RutaSolicitudes = "api/v1/solicitudes";
     public const string RutaDisponibilidad = "api/v1/disponibilidad";
+    public const string RutaEntregas = "api/v1/entregas";
+
+    /// <summary>Respuestas con que Banco de Sangre rechaza la unidad: no es de esa entrega o los datos no son válidos.</summary>
+    private static readonly List<HttpStatusCode> Rechazos = [HttpStatusCode.BadRequest, HttpStatusCode.NotFound, HttpStatusCode.Conflict];
 
     public Task<RespuestaModulo<string>> SolicitarSangreAsync(PedidoSangre pedido, CancellationToken cancelacion) =>
         EnviarAsync(
@@ -92,6 +97,25 @@ public sealed class BancoSangreCliente(HttpClient cliente) : ClienteModulo(clien
                     ? RespuestaModulo<bool>.Exito(true)
                     : RespuestaModulo<bool>.SinRespuesta()),
             token);
+
+    /// <summary>ENV-009: una llamada por unidad; cualquier 2xx es éxito. informadoEn va en UTC con "Z".</summary>
+    public Task<RespuestaModulo<bool>> AvisarTransfusionAsync(TransfusionSangre transfusion, CancellationToken cancelacion) =>
+        EnviarAsync(
+            new HttpRequestMessage(
+                HttpMethod.Post,
+                $"{RutaEntregas}/{Uri.EscapeDataString(transfusion.FolioEntrega)}/unidades/{transfusion.UnidadUid}/destinos")
+            {
+                Content = JsonContent.Create(new DestinoUnidad(transfusion.IdOperacionOrigen, Consumos.DestinoTransfundida, transfusion.InformadoEnUtc)),
+            },
+            (respuesta, _) => Task.FromResult(respuesta switch
+            {
+                { IsSuccessStatusCode: true } => RespuestaModulo<bool>.Exito(true),
+                _ when Rechazos.Contains(respuesta.StatusCode) => RespuestaModulo<bool>.Exito(false),
+                _ => RespuestaModulo<bool>.SinRespuesta(),
+            }),
+            cancelacion);
+
+    private sealed record DestinoUnidad(Guid IdOperacionOrigen, string Destino, DateTime InformadoEn);
 
     private sealed record SolicitudSangreRespuesta(string? Folio, string? Estado);
 
