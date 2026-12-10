@@ -3,23 +3,29 @@ using Npgsql;
 namespace Quirofano.Api.Test.BaseDatos;
 
 /// <summary>
-/// Crea una sola vez por ejecución la base exclusiva de pruebas, con los mismos scripts de
-/// database/scripts, y carga las cuentas de prueba. Nunca usa la base de desarrollo.
+/// Crea una sola vez por ejecución una base exclusiva de pruebas, con los mismos scripts de
+/// database/scripts, y carga sus datos de prueba. Nunca usa la base de desarrollo.
 /// QX_PRUEBAS_CONEXION apunta a un PostgreSQL 18 con un usuario que puede crear bases.
+/// Cada proyecto de pruebas usa su propia base, porque los proyectos corren en paralelo.
+/// Quirofano.Web.Test enlaza este mismo archivo.
 /// </summary>
 public static class BaseDatosPruebas
 {
     public const string VariableConexion = "QX_PRUEBAS_CONEXION";
-    private const string Nombre = "quirofano_pruebas";
     private static readonly SemaphoreSlim Candado = new(1, 1);
-    private static string? conexion;
+    private static readonly Dictionary<string, string> Conexiones = [];
 
-    public static async Task<string> PrepararAsync()
+    public static async Task<string> PrepararAsync(string nombre, string datosSql)
     {
         await Candado.WaitAsync();
         try
         {
-            conexion ??= await CrearAsync();
+            if (!Conexiones.TryGetValue(nombre, out var conexion))
+            {
+                conexion = await CrearAsync(nombre, datosSql);
+                Conexiones[nombre] = conexion;
+            }
+
             return conexion;
         }
         finally
@@ -28,7 +34,7 @@ public static class BaseDatosPruebas
         }
     }
 
-    private static async Task<string> CrearAsync()
+    private static async Task<string> CrearAsync(string nombre, string datosSql)
     {
         var servidor = Environment.GetEnvironmentVariable(VariableConexion)
             ?? throw new InvalidOperationException(
@@ -37,11 +43,11 @@ public static class BaseDatosPruebas
         await using (var administrador = new NpgsqlConnection(servidor))
         {
             await administrador.OpenAsync();
-            await EjecutarAsync(administrador, $"DROP DATABASE IF EXISTS {Nombre} WITH (FORCE)");
-            await EjecutarAsync(administrador, $"CREATE DATABASE {Nombre}");
+            await EjecutarAsync(administrador, $"DROP DATABASE IF EXISTS {nombre} WITH (FORCE)");
+            await EjecutarAsync(administrador, $"CREATE DATABASE {nombre}");
         }
 
-        var cadena = new NpgsqlConnectionStringBuilder(servidor) { Database = Nombre }.ConnectionString;
+        var cadena = new NpgsqlConnectionStringBuilder(servidor) { Database = nombre }.ConnectionString;
         await using var baseDatos = new NpgsqlConnection(cadena);
         await baseDatos.OpenAsync();
         foreach (var script in Directory.GetFiles(DirectorioScripts(), "*.sql").Order(StringComparer.Ordinal))
@@ -49,7 +55,7 @@ public static class BaseDatosPruebas
             await EjecutarAsync(baseDatos, await File.ReadAllTextAsync(script));
         }
 
-        await EjecutarAsync(baseDatos, CuentasPrueba.Sql);
+        await EjecutarAsync(baseDatos, datosSql);
         return cadena;
     }
 

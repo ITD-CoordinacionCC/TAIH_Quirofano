@@ -6,6 +6,7 @@ namespace Quirofano.Api.Test.BaseDatos;
 /// </summary>
 public static class CuentasPrueba
 {
+    public const string BaseDatos = "quirofano_pruebas";
     public const string Cirujano = "prueba-token-cirujano";
     public const string SecretoCirujano = "secreto-de-prueba-cirujano";
     public const string Farmacia = "prueba-token-farmacia";
