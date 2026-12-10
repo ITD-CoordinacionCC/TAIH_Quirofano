@@ -83,6 +83,25 @@ public static class Mensajes
     public const string CuentaIncorrecta =
         "La cirugía {0} no se puede terminar: falta el conteo o la cuenta de gasas e instrumental no coincide.";
 
+    public const string PersonalUuidInvalido = "personalUuid es obligatorio y debe ser un UUID.";
+
+    public const string RolEquipoInvalido =
+        "El rol debe ser CIRUJANO, AYUDANTE, ANESTESIOLOGO, INSTRUMENTISTA, CIRCULANTE, RESIDENTE o PERFUSIONISTA.";
+
+    /// <summary>{0}: la persona; {1}: el rol; {2}: el folio de la cirugía.</summary>
+    public const string IntegranteDuplicado = "La persona {0} ya está como {1} en la cirugía {2}.";
+
+    /// <summary>{0}: la persona; {1}: el folio de la otra cirugía; {2} y {3}: su inicio y su fin.</summary>
+    public const string PersonalNoDisponible = "La persona {0} ya está en la cirugía {1}, de {2} a {3}.";
+
+    /// <summary>{0}: la persona.</summary>
+    public const string PersonalNoEncontrado = "Trabajo Social no tiene registrada a la persona {0}.";
+
+    /// <summary>{0}: la persona.</summary>
+    public const string PersonalInactivo = "La persona {0} no está activa en Trabajo Social.";
+
+    public const string TrabajoSocialNoDisponible = "Trabajo Social no respondió; no se asignó a la persona. Intenta más tarde.";
+
     /// <summary>{0}: el folio de la otra solicitud; {1}: su estado.</summary>
     public const string Empalme = "El paciente ya tiene la solicitud {0} en estado {1}.";
 }

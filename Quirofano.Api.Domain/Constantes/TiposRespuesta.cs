@@ -14,4 +14,6 @@ public static class TiposRespuesta
     public const string FaseCirugiaSegura = "faseCirugiaSegura";
     public const string CirugiaSegura = "cirugiaSegura";
     public const string ConteoQuirurgico = "conteoQuirurgico";
+    public const string IntegranteEquipo = "integranteEquipo";
+    public const string EquipoQuirurgico = "equipoQuirurgico";
 }
