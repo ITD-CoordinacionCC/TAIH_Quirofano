@@ -13,6 +13,12 @@ public static class CuentasPrueba
     public const string SecretoFarmacia = "secreto-de-prueba-farmacia";
     public const string PisoHos = "prueba-token-piso-hos";
     public const string SecretoPisoHos = "secreto-de-prueba-piso-hos";
+    public const string SalasJefe = "prueba-salas-jefe";
+    public const string SecretoSalasJefe = "secreto-de-prueba-salas-jefe";
+    public const string SalasLimpieza = "prueba-salas-limpieza";
+    public const string SecretoSalasLimpieza = "secreto-de-prueba-salas-limpieza";
+    public const string SalasEnfermeria = "prueba-salas-enfermeria";
+    public const string SecretoSalasEnfermeria = "secreto-de-prueba-salas-enfermeria";
     public const string Inactiva = "prueba-token-inactiva";
     public const string SecretoInactiva = "secreto-de-prueba-inactiva";
     public const string NoExiste = "prueba-token-no-existe";
@@ -25,6 +31,9 @@ public static class CuentasPrueba
             ('{Cirujano}', crypt('{SecretoCirujano}', gen_salt('bf', 4)), 'QX_CIRUJANO', NULL, true),
             ('{Farmacia}', crypt('{SecretoFarmacia}', gen_salt('bf', 4)), 'SERVICIO', 'FAR', true),
             ('{PisoHos}', crypt('{SecretoPisoHos}', gen_salt('bf', 4)), 'SERVICIO', 'HOS', true),
+            ('{SalasJefe}', crypt('{SecretoSalasJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
+            ('{SalasLimpieza}', crypt('{SecretoSalasLimpieza}', gen_salt('bf', 4)), 'QX_LIMPIEZA', NULL, true),
+            ('{SalasEnfermeria}', crypt('{SecretoSalasEnfermeria}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
             ('{Inactiva}', crypt('{SecretoInactiva}', gen_salt('bf', 4)), 'QX_JEFE', NULL, false);
         """;
 }

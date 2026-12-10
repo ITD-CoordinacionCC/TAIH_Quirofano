@@ -22,7 +22,7 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
     protected virtual int LimiteTokenPorIp => LimiteAmplio;
 
-    public async Task InitializeAsync() => conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql);
+    public async Task InitializeAsync() => conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql + SalasPrueba.Sql);
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 

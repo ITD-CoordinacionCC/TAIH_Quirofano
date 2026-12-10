@@ -1,11 +1,73 @@
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Quirofano.Api.Domain.Constantes;
+
 namespace Quirofano.Api.Test.Helpers;
 
 public static class ApiCliente
 {
+    private const string TipoJson = "application/json";
+
     public static Task<HttpResponseMessage> PedirTokenAsync(HttpClient cliente, string clientId, string clientSecret) =>
         cliente.PostAsync(Rutas.Token, new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["client_id"] = clientId,
             ["client_secret"] = clientSecret,
         }));
+
+    /// <summary>Cliente con el token de la cuenta en el encabezado Authorization.</summary>
+    public static async Task<HttpClient> CrearConTokenAsync(
+        WebApplicationFactory<Program> factory, string clientId, string clientSecret)
+    {
+        var cliente = factory.CreateClient();
+        using var respuesta = await PedirTokenAsync(cliente, clientId, clientSecret);
+        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+        var token = json.RootElement.GetProperty("data").GetProperty("attributes").GetProperty("accessToken").GetString();
+        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
+        return cliente;
+    }
+
+    /// <summary>Cuerpo JSON tal cual, para probar también cuerpos mal formados.</summary>
+    public static StringContent Json(string cuerpo) => new(cuerpo, Encoding.UTF8, TipoJson);
+
+    /// <summary>"clave|nombre|tipo|estado" en el formato { "data": { "type", "attributes" } }.</summary>
+    public static StringContent CuerpoSala(string sala)
+    {
+        var partes = sala.Split('|');
+        return Json(JsonSerializer.Serialize(new
+        {
+            data = new
+            {
+                type = TiposRespuesta.Sala,
+                attributes = new { claveSala = partes[0], nombre = partes[1], tipo = partes[2], estado = partes[3] },
+            },
+        }));
+    }
+
+    public static StringContent CuerpoEstado(string estado) =>
+        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.Sala, attributes = new { estado } } }));
+
+    public static Task<HttpResponseMessage> CambiarEstadoAsync(HttpClient cliente, string claveSala, string estado) =>
+        cliente.PatchAsync(Rutas.EstadoSala(claveSala), CuerpoEstado(estado));
+
+    /// <summary>Atributos de la respuesta { "data": { "type", "attributes" } }, ya clonados.</summary>
+    public static async Task<JsonElement> AtributosAsync(HttpResponseMessage respuesta, string tipoEsperado)
+    {
+        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+        var datos = json.RootElement.GetProperty("data");
+        Assert.Equal(tipoEsperado, datos.GetProperty("type").GetString());
+        return datos.GetProperty("attributes").Clone();
+    }
+
+    /// <summary>Las salas guardadas, por clave: "nombre|tipo|estado".</summary>
+    public static async Task<Dictionary<string, string>> ConsultarSalasAsync(HttpClient cliente)
+    {
+        using var respuesta = await cliente.GetAsync(Rutas.Salas);
+        var salas = await AtributosAsync(respuesta, TiposRespuesta.Salas);
+        return salas.EnumerateArray().ToDictionary(
+            sala => sala.GetProperty("claveSala").GetString()!,
+            sala => $"{sala.GetProperty("nombre").GetString()}|{sala.GetProperty("tipo").GetString()}|{sala.GetProperty("estado").GetString()}");
+    }
 }
