@@ -16,5 +16,8 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks(Quirofano.Api.DependencyContainer.RutaSalud).AllowAnonymous();
 
 app.Run();
+
+public partial class Program;

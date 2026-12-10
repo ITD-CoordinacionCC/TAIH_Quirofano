@@ -56,3 +56,6 @@ coverage.opencover.xml
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Salida de dotnet publish (Docker y CD)
+publish/
