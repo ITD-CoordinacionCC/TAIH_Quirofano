@@ -11,12 +11,14 @@ namespace Quirofano.Api.Test.config;
 public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string LlavePrueba = "llave-de-prueba-solo-para-las-pruebas-0123456789";
-    private const int LimiteTokenAmplio = 1000;
+    private const int LimiteAmplio = 1000;
     private string conexion = string.Empty;
 
     public FakeTimeProvider RelojFijo { get; } = new(Reloj.Inicio);
 
-    protected virtual int LimiteToken => LimiteTokenAmplio;
+    protected virtual int LimiteToken => LimiteAmplio;
+
+    protected virtual int LimiteGeneral => LimiteAmplio;
 
     public async Task InitializeAsync() => conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql);
 
@@ -28,6 +30,7 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         builder.UseSetting("ConnectionStrings:Lectura", conexion);
         builder.UseSetting("Jwt:Llave", LlavePrueba);
         builder.UseSetting("LimitePeticiones:Token:Limite", LimiteToken.ToString(CultureInfo.InvariantCulture));
+        builder.UseSetting("LimitePeticiones:General:Limite", LimiteGeneral.ToString(CultureInfo.InvariantCulture));
         builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(RelojFijo));
     }
 }
