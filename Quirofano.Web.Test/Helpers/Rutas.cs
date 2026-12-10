@@ -30,6 +30,10 @@ public static class Rutas
 
     public static string AnestesiaDe(string folio) => $"{Anestesia}?folio={folio}";
 
+    public const string Nota = "/Cirugias/NotaPostoperatoria";
+
+    public static string NotaDe(string folio) => $"{Nota}?folio={folio}";
+
     public const string Entrega = "/Cirugias/Entrega";
 
     public static string EntregaDe(string folio) => $"{Entrega}?folio={folio}";

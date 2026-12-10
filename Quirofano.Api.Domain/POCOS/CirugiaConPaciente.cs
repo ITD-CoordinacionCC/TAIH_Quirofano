@@ -18,6 +18,11 @@ public sealed class CirugiaConPaciente
     public string? FolioReservaCama { get; init; }
 
     public string Procedimiento { get; init; } = string.Empty;
+
+    /// <summary>Diagnóstico con el que llegó la solicitud; va en la nota postoperatoria (ENV-002).</summary>
+    public string Diagnostico { get; init; } = string.Empty;
+
+    public string Cie10 { get; init; } = string.Empty;
 }
 
 /// <summary>Lo que se manda a Piso al entregar al paciente (ENV-015).</summary>

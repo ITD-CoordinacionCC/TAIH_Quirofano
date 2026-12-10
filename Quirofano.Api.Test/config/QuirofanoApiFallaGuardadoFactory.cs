@@ -9,8 +9,9 @@ namespace Quirofano.Api.Test.config;
 
 /// <summary>
 /// API cuyos repositorios de solicitudes, de cirugías, de cirugía segura, del equipo, de la
-/// verificación y de la anestesia fallan a mitad del guardado (rollback), y cuya consulta a los
-/// otros módulos de la verificación deja que la cirugía cambie mientras responden.
+/// verificación, de la anestesia y de la nota postoperatoria fallan a mitad del guardado
+/// (rollback), y cuya consulta a los otros módulos de la verificación deja que la cirugía cambie
+/// mientras responden.
 /// </summary>
 public sealed class QuirofanoApiFallaGuardadoFactory : QuirofanoApiFactory
 {
@@ -25,6 +26,7 @@ public sealed class QuirofanoApiFallaGuardadoFactory : QuirofanoApiFactory
             servicios.AddScoped<IEquipoQuirurgicoRepository, EquipoQuirurgicoRepositoryQueFalla>();
             servicios.AddScoped<IVerificacionRepository, VerificacionRepositoryQueFalla>();
             servicios.AddScoped<IAnestesiaRepository, AnestesiaRepositoryQueFalla>();
+            servicios.AddScoped<INotaPostoperatoriaRepository, NotaPostoperatoriaRepositoryQueFalla>();
             servicios.AddScoped<AntecedentesPreoperatoriosService>();
             servicios.AddScoped<IAntecedentesPreoperatorios, AntecedentesQueCambianLaCirugia>();
         });

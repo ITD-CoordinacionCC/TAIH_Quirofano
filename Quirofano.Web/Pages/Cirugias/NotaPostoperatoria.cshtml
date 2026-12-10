@@ -1,0 +1,95 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.NotaPostoperatoriaPageModel
+@{
+    ViewData["Title"] = "Nota postoperatoria";
+}
+
+<h1 class="h3 mb-3">Nota postoperatoria</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label" for="folio">Folio de la cirugía</label>
+        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+    </div>
+    <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+@if (Model.Cirugia is { } cirugia)
+{
+    <h2 class="h5">@cirugia.FolioCirugia <span class="badge text-bg-secondary">@cirugia.EstadoCirugia</span></h2>
+    <p>Cuenta de gasas: @NotaPostoperatoriaPageModel.Cuenta(cirugia.CuentaGasasCorrecta). Cuenta de instrumental: @NotaPostoperatoriaPageModel.Cuenta(cirugia.CuentaInstrumentalCorrecta).</p>
+
+    @if (cirugia.Nota is { } nota)
+    {
+        <dl class="row">
+            <dt class="col-sm-4">Procedimiento realizado</dt><dd class="col-sm-8">@nota.ProcedimientoRealizado</dd>
+            <dt class="col-sm-4">Hallazgos</dt><dd class="col-sm-8">@nota.Hallazgos</dd>
+            <dt class="col-sm-4">Sangrado</dt><dd class="col-sm-8">@nota.SangradoMl ml</dd>
+            <dt class="col-sm-4">Complicaciones</dt><dd class="col-sm-8">@nota.Complicaciones</dd>
+            <dt class="col-sm-4">Nota en Expediente</dt><dd class="col-sm-8">@nota.FolioDocumento</dd>
+        </dl>
+        <ul>
+            @foreach (var pieza in nota.PiezasPatologia)
+            {
+                <li>Pieza a patología: @pieza</li>
+            }
+        </ul>
+    }
+    else if (!Model.PuedeRegistrar)
+    {
+        <p class="text-body-secondary">La nota postoperatoria se registra con la cirugía terminada.</p>
+    }
+
+    @if (Model.PuedeRegistrar)
+    {
+        <form method="post" class="row g-2">
+            <input type="hidden" name="Nota.FolioCirugia" value="@cirugia.FolioCirugia" />
+            <div class="col-12 col-md-6">
+                <label class="form-label" asp-for="Nota.CirujanoUuid"></label>
+                <select class="form-select" asp-for="Nota.CirujanoUuid" asp-items="Model.Cirujanos">
+                    <option value="">Elige al cirujano</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" asp-for="Nota.ProcedimientoRealizado"></label>
+                <input class="form-control" asp-for="Nota.ProcedimientoRealizado" maxlength="150" />
+            </div>
+            <div class="col-12">
+                <label class="form-label" asp-for="Nota.Hallazgos"></label>
+                <textarea class="form-control" asp-for="Nota.Hallazgos" maxlength="1000" rows="3"></textarea>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" asp-for="Nota.SangradoMl"></label>
+                <input class="form-control" asp-for="Nota.SangradoMl" type="number" min="0" max="20000" />
+            </div>
+            <div class="col-12 col-md-8">
+                <label class="form-label" asp-for="Nota.Complicaciones"></label>
+                <input class="form-control" asp-for="Nota.Complicaciones" maxlength="500" />
+            </div>
+
+            <h3 class="h6 mt-3">Piezas enviadas a patología</h3>
+            @for (var i = 0; i < Model.Nota.PiezasPatologia.Count; i++)
+            {
+                <div class="col-12 col-md-4"><input class="form-control" name="Nota.PiezasPatologia[@i]" value="@Model.Nota.PiezasPatologia[i]" maxlength="200" aria-label="Pieza @(i + 1)" /></div>
+            }
+
+            <div class="col-12 col-md-3 mt-3">
+                <button type="submit" class="btn btn-primary w-100">Registrar nota</button>
+            </div>
+        </form>
+    }
+}
