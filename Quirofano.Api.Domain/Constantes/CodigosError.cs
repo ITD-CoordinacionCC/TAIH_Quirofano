@@ -52,6 +52,12 @@ public static class CodigosError
     public const string ConsumoInvalido = "CONSUMO_INVALIDO";
     public const string FechaInvalida = "FECHA_INVALIDA";
     public const string FiltroProgramaInvalido = "FILTRO_PROGRAMA_INVALIDO";
+    public const string AccionBitacoraInvalida = "ACCION_BITACORA_INVALIDA";
+    public const string FiltroBitacoraInvalido = "FILTRO_BITACORA_INVALIDO";
+    public const string ArticuloTipoInvalido = "ARTICULO_TIPO_INVALIDO";
+    public const string SalaEnUso = "SALA_EN_USO";
+    public const string EstadoSalaNoPermiteAccion = "ESTADO_SALA_NO_PERMITE_ACCION";
+    public const string EstadoEquipoNoPermiteAccion = "ESTADO_EQUIPO_NO_PERMITE_ACCION";
     public const string ArticuloNoEncontrado = "ARTICULO_NO_ENCONTRADO";
     public const string UnidadSangreRechazada = "UNIDAD_SANGRE_RECHAZADA";
     public const string UnidadSangreYaRegistrada = "UNIDAD_SANGRE_YA_REGISTRADA";

@@ -6,10 +6,11 @@ using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
-/// <summary>Almacén: aviso del material usado (ENV-012), en { data: { type, attributes } }.</summary>
+/// <summary>Almacén: aviso del material usado (ENV-012) y consulta del catálogo (ENV-013), en { data: { type, attributes } }.</summary>
 public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente), IAlmacenCliente
 {
     public const string RutaConsumos = "api/consumos";
+    public const string RutaArticulos = "api/articulos";
     private const string Tipo = "consumoAlmacen";
     private const string ModuloOrigen = "QX";
 
@@ -26,6 +27,38 @@ public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente),
             },
             InterpretarAsync,
             cancelacion);
+
+    /// <summary>200 con el artículo; 404: no existe (valor null). Cualquier otra falla es "sin respuesta".</summary>
+    public Task<RespuestaModulo<ArticuloAlmacen>> ConsultarArticuloAsync(string claveArticulo, CancellationToken cancelacion) =>
+        EnviarAsync(
+            new HttpRequestMessage(HttpMethod.Get, $"{RutaArticulos}/{Uri.EscapeDataString(claveArticulo)}"),
+            InterpretarArticuloAsync,
+            cancelacion);
+
+    private static async Task<RespuestaModulo<ArticuloAlmacen>> InterpretarArticuloAsync(HttpResponseMessage respuesta, CancellationToken cancelacion)
+    {
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+        {
+            return RespuestaModulo<ArticuloAlmacen>.Exito(null);
+        }
+
+        if (!respuesta.IsSuccessStatusCode)
+        {
+            return RespuestaModulo<ArticuloAlmacen>.SinRespuesta();
+        }
+
+        try
+        {
+            var articulo = (await respuesta.Content.ReadFromJsonAsync<RespuestaArticulo>(cancelacion))?.Data?.Attributes;
+            return articulo is { ClaveArticulo: not null, Tipo: not null }
+                ? RespuestaModulo<ArticuloAlmacen>.Exito(new ArticuloAlmacen(articulo.ClaveArticulo, articulo.Tipo))
+                : RespuestaModulo<ArticuloAlmacen>.SinRespuesta();
+        }
+        catch (JsonException)
+        {
+            return RespuestaModulo<ArticuloAlmacen>.SinRespuesta();
+        }
+    }
 
     private static async Task<RespuestaModulo<string>> InterpretarAsync(HttpResponseMessage respuesta, CancellationToken cancelacion)
     {
@@ -63,4 +96,10 @@ public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente),
     private sealed record DatosRespuesta(FolioRespuesta? Attributes);
 
     private sealed record FolioRespuesta(string? FolioConsumo);
+
+    private sealed record RespuestaArticulo(DatosArticulo? Data);
+
+    private sealed record DatosArticulo(ArticuloCatalogo? Attributes);
+
+    private sealed record ArticuloCatalogo(string? ClaveArticulo, string? Tipo);
 }

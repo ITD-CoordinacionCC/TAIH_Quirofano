@@ -35,6 +35,12 @@ public static class CuentasPrueba
     public const string SecretoImagen = "secreto-de-prueba-imagen-cirujano";
     public const string Consumos = "prueba-consumos-circulante";
     public const string SecretoConsumos = "secreto-de-prueba-consumos-circulante";
+    public const string BitacoraJefe = "prueba-bitacora-jefe";
+    public const string SecretoBitacoraJefe = "secreto-de-prueba-bitacora-jefe";
+    public const string BitacoraLimpieza = "prueba-bitacora-limpieza";
+    public const string SecretoBitacoraLimpieza = "secreto-de-prueba-bitacora-limpieza";
+    public const string BitacoraEnfermeria = "prueba-bitacora-enfermeria";
+    public const string SecretoBitacoraEnfermeria = "secreto-de-prueba-bitacora-enfermeria";
     public const string ServicioAlm = "prueba-servicio-alm";
     public const string SecretoServicioAlm = "secreto-de-prueba-servicio-alm";
     public const string ServicioTs = "prueba-servicio-ts";
@@ -72,6 +78,9 @@ public static class CuentasPrueba
         [Sangre] = SecretoSangre,
         [Imagen] = SecretoImagen,
         [Consumos] = SecretoConsumos,
+        [BitacoraJefe] = SecretoBitacoraJefe,
+        [BitacoraLimpieza] = SecretoBitacoraLimpieza,
+        [BitacoraEnfermeria] = SecretoBitacoraEnfermeria,
         [ServicioAlm] = SecretoServicioAlm,
         [ServicioTs] = SecretoServicioTs,
         [VerificacionEnfermeria] = SecretoVerificacionEnfermeria,
@@ -98,6 +107,9 @@ public static class CuentasPrueba
             ('{Sangre}', crypt('{SecretoSangre}', gen_salt('bf', 4)), 'QX_ANESTESIOLOGO', NULL, true),
             ('{Imagen}', crypt('{SecretoImagen}', gen_salt('bf', 4)), 'QX_CIRUJANO', NULL, true),
             ('{Consumos}', crypt('{SecretoConsumos}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
+            ('{BitacoraJefe}', crypt('{SecretoBitacoraJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
+            ('{BitacoraLimpieza}', crypt('{SecretoBitacoraLimpieza}', gen_salt('bf', 4)), 'QX_LIMPIEZA', NULL, true),
+            ('{BitacoraEnfermeria}', crypt('{SecretoBitacoraEnfermeria}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
             ('{ServicioAlm}', crypt('{SecretoServicioAlm}', gen_salt('bf', 4)), 'SERVICIO', 'ALM', true),
             ('{ServicioTs}', crypt('{SecretoServicioTs}', gen_salt('bf', 4)), 'SERVICIO', 'TS', true),
             ('{EquipoJefe}', crypt('{SecretoEquipoJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),

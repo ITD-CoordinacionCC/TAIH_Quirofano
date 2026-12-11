@@ -1,0 +1,106 @@
+@page
+@model Quirofano.Web.Pages.Salas.BitacoraPageModel
+@{
+    ViewData["Title"] = "Bitácora";
+}
+
+<h1 class="h3 mb-3">Bitácora del quirófano</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<h2 class="h5">Registrar una acción</h2>
+<form method="post" class="row g-2 mb-4">
+    <div class="col-12 col-md-4">
+        <label class="form-label" for="accion-tipo">Tipo</label>
+        <select class="form-select" id="accion-tipo" name="Accion.Tipo" asp-items="Model.TiposAccion">
+            <option value="">Elige la acción</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-4">
+        <label class="form-label" for="accion-sala">Sala (limpiezas)</label>
+        <select class="form-select" id="accion-sala" name="Accion.ClaveSala" asp-items="Model.SalasAccion">
+            <option value="">Sin sala</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-4">
+        <label class="form-label" for="accion-articulo">Clave del artículo (instrumental o equipo)</label>
+        <input class="form-control" id="accion-articulo" name="Accion.ClaveArticulo" maxlength="30" value="@Model.Accion.ClaveArticulo" />
+    </div>
+    <div class="col-12 col-md-4">
+        <label class="form-label" for="accion-inventario">Número de inventario (equipo)</label>
+        <input class="form-control" id="accion-inventario" name="Accion.NumeroInventario" maxlength="14" placeholder="INV-ALM-000001" value="@Model.Accion.NumeroInventario" />
+    </div>
+    <div class="col-12 col-md-8">
+        <label class="form-label" for="accion-observaciones">Observaciones</label>
+        <input class="form-control" id="accion-observaciones" name="Accion.Observaciones" maxlength="200" value="@Model.Accion.Observaciones" />
+    </div>
+    <div class="col-12 col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Registrar</button>
+    </div>
+</form>
+
+<h2 class="h5">Reporte</h2>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-3">
+        <label class="form-label" for="fecha">Fecha</label>
+        <input class="form-control" id="fecha" name="fecha" type="date" value="@Model.Fecha" />
+    </div>
+    <div class="col-12 col-md-2">
+        <label class="form-label" for="claveSala">Sala</label>
+        <select class="form-select" id="claveSala" name="claveSala" asp-items="Model.SalasFiltro">
+            <option value="">Todas</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-3">
+        <label class="form-label" for="equipo">Equipo o artículo</label>
+        <input class="form-control" id="equipo" name="equipo" maxlength="30" value="@Model.Equipo" />
+    </div>
+    <div class="col-12 col-md-2">
+        <label class="form-label" for="tipo">Tipo</label>
+        <select class="form-select" id="tipo" name="tipo" asp-items="Model.TiposFiltro">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Consultar</button>
+    </div>
+</form>
+
+@if (Model.Reporte is { } reporte)
+{
+    @if (reporte.Acciones.Count == 0)
+    {
+        <p class="text-body-secondary">No hay acciones el @reporte.Fecha.ToString("yyyy-MM-dd") con esos filtros.</p>
+    }
+    else
+    {
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr><th>Hora</th><th>Acción</th><th>Sala o equipo</th><th>Estado</th><th>Responsable</th><th>Observaciones</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var accion in reporte.Acciones)
+                {
+                    <tr>
+                        <td>@BitacoraPageModel.Hora(accion.RegistradaEn)</td>
+                        <td>@accion.Tipo</td>
+                        <td>@BitacoraPageModel.Objeto(accion)</td>
+                        <td>@accion.EstadoResultante</td>
+                        <td>@accion.Responsable</td>
+                        <td>@accion.Observaciones</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

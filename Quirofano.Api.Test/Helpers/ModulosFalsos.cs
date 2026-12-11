@@ -63,6 +63,9 @@ public static class ModulosFalsos
     public const string ArticuloNoExiste = "ALM-NO-EXISTE";
     public const string ArticuloAlmacenCaido = "ALM-T-CAIDO";
 
+    /// <summary>ENV-013: el catálogo de Almacén responde 200 sin tipo a este artículo.</summary>
+    public const string ArticuloSinTipo = "ALM-T-SIN-TIPO";
+
     /// <summary>ENV-009: Banco de Sangre responde 404 (la unidad no es de la entrega) y 503.</summary>
     public const string EntregaAjena = "ENT-T-AJENA";
     public const string EntregaBancoCaido = "ENT-T-CAIDA";
@@ -389,7 +392,13 @@ public static class ModulosFalsos
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            if (request.Method != HttpMethod.Post || request.RequestUri!.AbsolutePath != "/api/consumos" || !await TokenValidoAsync(request))
+            var ruta = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Get && ruta.StartsWith(RutaArticulos, StringComparison.Ordinal) && await TokenValidoAsync(request))
+            {
+                return Articulo(Uri.UnescapeDataString(ruta[RutaArticulos.Length..]));
+            }
+
+            if (request.Method != HttpMethod.Post || ruta != "/api/consumos" || !await TokenValidoAsync(request))
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
             }
@@ -417,6 +426,32 @@ public static class ModulosFalsos
             };
         }
     }
+
+    /// <summary>ENV-013: los sets son instrumental; las claves ALM-EQ-, equipo; las demás, insumos.</summary>
+    private const string RutaArticulos = "/api/articulos/";
+
+    private static HttpResponseMessage Articulo(string clave) => clave switch
+    {
+        ArticuloNoExiste => Json(HttpStatusCode.NotFound, """{"errors":["El artículo no existe."]}"""),
+        ArticuloAlmacenCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+        ArticuloSinTipo => Json(HttpStatusCode.OK, """{"data":{"type":"articulo","attributes":{"claveArticulo":"ALM-T-SIN-TIPO"}}}"""),
+        _ => Json(HttpStatusCode.OK, JsonSerializer.Serialize(new
+        {
+            data = new
+            {
+                type = "articulo",
+                attributes = new
+                {
+                    claveArticulo = clave,
+                    nombre = "Artículo de prueba",
+                    tipo = clave.StartsWith("ALM-SET-", StringComparison.Ordinal) ? "INSTRUMENTAL"
+                        : clave.StartsWith("ALM-EQ-", StringComparison.Ordinal) ? "EQUIPO" : "INSUMO",
+                    existencia = 3,
+                    activo = true,
+                },
+            },
+        })),
+    };
 
     /// <summary>ENV-016: POST api/solicitudes, y ENV-017: GET api/solicitudes/{folio}, en { data: { type, attributes } }.</summary>
     private sealed class ImagenologiaFalso : HttpMessageHandler
