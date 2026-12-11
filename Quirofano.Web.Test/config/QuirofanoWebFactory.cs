@@ -44,6 +44,7 @@ public class QuirofanoWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
             servicios.AddHttpClient<AutenticacionService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
             servicios.AddHttpClient<SalasService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
             servicios.AddHttpClient<BitacoraService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
+            servicios.AddHttpClient<RequisicionesService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
             servicios.AddHttpClient<SolicitudesService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
             servicios.AddHttpClient<CirugiasService>().ConfigurePrimaryHttpMessageHandler(CrearHandlerApi);
         });

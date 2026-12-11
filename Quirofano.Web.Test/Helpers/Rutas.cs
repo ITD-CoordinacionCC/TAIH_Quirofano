@@ -34,6 +34,8 @@ public static class Rutas
 
     public const string Bitacora = "/Salas/Bitacora";
 
+    public const string Reposicion = "/Salas/Reposicion";
+
     public const string Consumos = "/Cirugias/Consumos";
 
     public static string ConsumosDe(string folio) => $"{Consumos}?folio={folio}";
