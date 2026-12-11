@@ -29,7 +29,7 @@ public class LoginPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
         Assert.Equal(HttpStatusCode.OK, inicio.StatusCode);
         var html = await inicio.Content.ReadAsStringAsync();
         Assert.Contains(CuentasWebPrueba.Jefe, html);
-        Assert.Contains("QX_JEFE", html);
+        Assert.Contains("Jefe de quir", html);
     }
 
     [Theory]
