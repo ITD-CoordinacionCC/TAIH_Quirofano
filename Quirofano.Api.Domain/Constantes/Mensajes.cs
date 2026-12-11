@@ -266,6 +266,20 @@ public static class Mensajes
 
     public const string FarmaciaNoRecibio = "Farmacia no recibió el pedido; no se registró.";
 
+    public const string TipoIncidenciaInvalido =
+        "El tipo debe ser EVENTO_ADVERSO, EVENTO_CENTINELA, CUASIFALLA, FALLA_EQUIPO, SUSPENSION u OTRA.";
+
+    public const string DescripcionIncidenciaInvalida = "La descripción es obligatoria y no puede pasar de 500 caracteres.";
+
+    public const string FechaIncidenciaInvalida =
+        "fechaHora es obligatoria, en hora local sin zona, y no puede ser posterior a la hora actual.";
+
+    public const string FaltaAutorIncidencia = "Falta quién reporta la incidencia.";
+
+    public const string AutorIncidenciaFueraDelEquipo = "La persona {0} no es parte del equipo de la cirugía {1}.";
+
+    public const string ExpedienteNoRecibioIncidencia = "Expediente Clínico no recibió la incidencia; no se registró.";
+
     public const string FechaInvalida = "La fecha es obligatoria y debe ir como yyyy-MM-dd.";
 
     public const string RangoFechasInvalido =

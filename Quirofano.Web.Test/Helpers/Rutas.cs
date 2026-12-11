@@ -56,6 +56,10 @@ public static class Rutas
 
     public static string CambioProgramacion(string handler) => $"{ProgramacionCirugia}?handler={handler}";
 
+    public const string Incidencias = "/Cirugias/Incidencias";
+
+    public static string IncidenciasDe(string folio) => $"{Incidencias}?folio={folio}";
+
     public const string Medicamentos = "/Cirugias/Medicamentos";
 
     public static string MedicamentosDe(string folio) => $"{Medicamentos}?folio={folio}";
