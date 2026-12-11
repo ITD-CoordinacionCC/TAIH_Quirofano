@@ -24,7 +24,7 @@ public static class ReglasEstudiosImagen
         return reglas.Where(r => r.Falla).Select(r => new ErrorResultado(r.Codigo, r.Mensaje)).ToList();
     }
 
-    /// <summary>Se pide con la cirugía en preparación o en curso, y lo pide un cirujano de su equipo.</summary>
+    /// <summary>Se pide con la cirugía en curso, y lo pide un cirujano de su equipo.</summary>
     public static Resultado<EstudioImagenResponse>? ValidarCirugia(CirugiaParaEstudio cirugia, bool esCirujano, Guid cirujano) =>
         (EstudiosImagen.EstadosQuePermitenPedir.Contains(cirugia.Estado), esCirujano) switch
         {

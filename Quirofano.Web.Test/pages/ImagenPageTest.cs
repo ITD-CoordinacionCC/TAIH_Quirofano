@@ -64,7 +64,7 @@ public class ImagenPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
     [InlineData(Rutas.Imagen, null)]
     [InlineData(Rutas.Imagen + "?folio=QX-W-9999", "La cirugía QX-W-9999 no existe.")]
     [InlineData(Rutas.Imagen + "?folio=QX-W-9999&confirmar=IMG-T-OTRO", "La cirugía QX-W-9999 no existe.")]
-    [InlineData(Rutas.Imagen + "?folio=" + ImagenWebPrueba.Terminada, "Los estudios se piden con la cirugía en preparación o en curso.")]
+    [InlineData(Rutas.Imagen + "?folio=" + ImagenWebPrueba.Terminada, "Los estudios se piden con la cirugía en curso.")]
     public async Task Buscar_SinFolioNoExisteOTerminada(string ruta, string? mensajeEsperado)
     {
         using var cliente = await ClienteConSesionAsync();

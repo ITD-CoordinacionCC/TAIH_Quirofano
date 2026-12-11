@@ -13,8 +13,8 @@ public static class SangrePrueba
     /// <summary>En curso, con reserva.</summary>
     public const string EnCurso = "QX-T-1101";
 
-    /// <summary>En preparación, con reserva: se le piden dos veces.</summary>
-    public const string EnPreparacion = "QX-T-1102";
+    /// <summary>En curso, con reserva: se le piden dos veces.</summary>
+    public const string DosPedidos = "QX-T-1102";
 
     /// <summary>En curso, con reserva: los rechazos no la cambian.</summary>
     public const string SinCambios = "QX-T-1103";
@@ -36,7 +36,7 @@ public static class SangrePrueba
         SELECT 'QX-SOL-' || v.folio, 'URG', 'REF-' || v.folio, gen_random_uuid(), p.id, 'Diagnóstico de prueba', 'K35.8',
                'URGENTE', v.reserva IS NOT NULL, CASE WHEN v.reserva IS NULL THEN NULL ELSE 'ERITROCITOS' END,
                CASE WHEN v.reserva IS NULL THEN NULL ELSE 2 END, 'PROGRAMADA', '2026-12-08T10:00:00'
-        FROM (VALUES ('{EnCurso}', 'SOL-{EnCurso}'), ('{EnPreparacion}', 'SOL-{EnPreparacion}'), ('{SinCambios}', 'SOL-{SinCambios}'),
+        FROM (VALUES ('{EnCurso}', 'SOL-{EnCurso}'), ('{DosPedidos}', 'SOL-{DosPedidos}'), ('{SinCambios}', 'SOL-{SinCambios}'),
                      ('{SinReserva}', NULL), ('{Programada}', 'SOL-{Programada}'), ('{BancoCaido}', '{ModulosFalsos.FolioSangreCaido}'))
             AS v (folio, reserva)
         JOIN procedimientos p ON p.clave_procedimiento = 'PRC-001';
@@ -44,7 +44,7 @@ public static class SangrePrueba
         SELECT v.folio, sa.id, v.estado, so.id,
                '2026-12-11T00:00:00'::timestamp + make_interval(hours => v.hora),
                '2026-12-11T00:00:00'::timestamp + make_interval(hours => v.hora + 1), v.reserva
-        FROM (VALUES ('{EnCurso}', 'EN_CURSO', 0, 'SOL-{EnCurso}'), ('{EnPreparacion}', 'EN_PREPARACION', 1, 'SOL-{EnPreparacion}'),
+        FROM (VALUES ('{EnCurso}', 'EN_CURSO', 0, 'SOL-{EnCurso}'), ('{DosPedidos}', 'EN_CURSO', 1, 'SOL-{DosPedidos}'),
                      ('{SinCambios}', 'EN_CURSO', 2, 'SOL-{SinCambios}'), ('{SinReserva}', 'EN_CURSO', 3, NULL),
                      ('{Programada}', 'PROGRAMADA', 4, 'SOL-{Programada}'), ('{BancoCaido}', 'EN_CURSO', 5, '{ModulosFalsos.FolioSangreCaido}'))
             AS v (folio, estado, hora, reserva)

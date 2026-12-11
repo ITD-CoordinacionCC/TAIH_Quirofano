@@ -16,7 +16,7 @@ public class SangreControllerTest(QuirofanoApiFactory factory) : IClassFixture<Q
     /// </summary>
     [Theory]
     [InlineData(SangrePrueba.EnCurso, "PLAQUETAS", 2, 1)]
-    [InlineData(SangrePrueba.EnPreparacion, "ERITROCITOS", 20, 2)]
+    [InlineData(SangrePrueba.DosPedidos, "ERITROCITOS", 20, 2)]
     public async Task PedirSangre_DuranteLaCirugia_LlegaABancoDeSangre(string folio, string componente, int unidades, int pedidos)
     {
         using var anestesia = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.Sangre);

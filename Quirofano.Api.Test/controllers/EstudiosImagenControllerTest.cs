@@ -16,7 +16,7 @@ public class EstudiosImagenControllerTest(QuirofanoApiFactory factory) : IClassF
     /// </summary>
     [Theory]
     [InlineData(EstudiosImagenPrueba.EnCurso, EstudiosImagen.Fluoroscopia, "Control de reducción de fractura de fémur")]
-    [InlineData(EstudiosImagenPrueba.EnPreparacion, EstudiosImagen.RadiografiaPortatil, "  Verificar posición del clavo  ")]
+    [InlineData(EstudiosImagenPrueba.ParaRadiografia, EstudiosImagen.RadiografiaPortatil, "  Verificar posición del clavo  ")]
     public async Task PedirEstudio_DuranteLaCirugia_LlegaAImagenologia(string folio, string estudio, string indicaciones)
     {
         using var cirujano = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.Imagen);
