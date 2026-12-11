@@ -2,16 +2,22 @@ using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.POCOS;
+using Quirofano.Api.Presenters.Interfaces;
 using Quirofano.Api.Test.BaseDatos;
 using Quirofano.Api.Test.config;
 using Quirofano.Api.Test.Helpers;
 
 namespace Quirofano.Api.Test.controllers;
 
-/// <summary>Acuerdo provisional con Consulta Externa: la API externa acepta sus tokens de la llave común.</summary>
+/// <summary>
+/// Acuerdo provisional de la llave común: la API externa acepta los tokens de Consulta Externa, y
+/// Quirófano firma con ella para los módulos que la aceptan.
+/// </summary>
 public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : IClassFixture<QuirofanoApiLlaveComunFactory>
 {
     private const string Procedimientos = "/api/externa/v1/procedimientos";
@@ -203,6 +209,76 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
         using var respuesta = await cliente.GetAsync(Procedimientos);
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
+    }
+
+    /// <summary>
+    /// A los módulos de ModulosDestinoLlaveComun (por defecto Farmacia, o los que diga la variable) les
+    /// llega el token firmado con la llave común; a los demás, el de siempre con emisor
+    /// hospital-quirofano. Con la llave vacía, todos reciben el de siempre.
+    /// </summary>
+    [Theory]
+    [InlineData(ModulosFalsos.LlaveComun, "", true, false)]
+    [InlineData("", "", false, false)]
+    [InlineData(ModulosFalsos.LlaveComun, "Almacen", false, true)]
+    [InlineData(ModulosFalsos.LlaveComun, " farmacia , Almacen ", true, true)]
+    [InlineData("", "Farmacia,Almacen", false, false)]
+    public async Task TokenDeServicio_SegunElModuloDestino_SeFirmaConSuLlave(
+        string llave, string destinos, bool farmaciaConLlaveComun, bool almacenConLlaveComun)
+    {
+        var enviados = new TokensEnviados();
+        using var api = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting(OpcionesLlaveComun.VariableLlave, llave);
+            builder.UseSetting(OpcionesLlaveComun.VariableModulosDestino, destinos);
+            builder.ConfigureTestServices(enviados.Registrar);
+        });
+        using var anestesiologo = await ApiCliente.CrearConTokenAsync(api, CuentasPrueba.Medicamentos);
+        using var jefe = await ApiCliente.CrearConTokenAsync(api, CuentasPrueba.RequisicionJefe);
+
+        // La cirugía de las fallas de Farmacia: MedicamentosControllerTest no revisa lo que Farmacia recibe de ella.
+        using var pedido = await anestesiologo.PostAsync(Rutas.Medicamentos(MedicamentosPrueba.FarmaciaNoRecibe),
+            MedicamentosControllerTest.Cuerpo(MedicamentosPrueba.AnestesiologoUuid, "010.000.0242.00|200 mg|INTRAVENOSA|1"));
+        using var requisicion = await jefe.PostAsync(Rutas.Requisiciones,
+            RequisicionesControllerTest.Cuerpo(Guid.CreateVersion7().ToString(), "ALM-GASA-10X10:1:PIEZA"));
+
+        Assert.Equal(HttpStatusCode.Created, pedido.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, requisicion.StatusCode);
+        await AfirmarFirmaAsync(enviados.De(nameof(IFarmaciaCliente)), farmaciaConLlaveComun);
+        await AfirmarFirmaAsync(enviados.De(nameof(IAlmacenCliente)), almacenConLlaveComun);
+    }
+
+    /// <summary>QX_MODULOS_LLAVE_COMUN cambia a qué módulos se les acepta la llave común; vacía, solo CE.</summary>
+    [Theory]
+    [InlineData("", "CE", HttpStatusCode.OK)]
+    [InlineData("", "URG", HttpStatusCode.Forbidden)]
+    [InlineData("URG", "URG", HttpStatusCode.OK)]
+    [InlineData("URG", "CE", HttpStatusCode.Forbidden)]
+    [InlineData(" CE , URG ", "CE", HttpStatusCode.OK)]
+    [InlineData(" CE , URG ", "URG", HttpStatusCode.OK)]
+    public async Task ModulosDeLaVariable_DecidenQuienEntra(string modulos, string modulo, HttpStatusCode esperado)
+    {
+        using var api = factory.WithWebHostBuilder(builder => builder.UseSetting(OpcionesLlaveComun.VariableModulos, modulos));
+        using var cliente = Cliente(api, new TokenComun { Modulo = modulo });
+
+        using var respuesta = await cliente.GetAsync(Procedimientos);
+
+        Assert.Equal(esperado, respuesta.StatusCode);
+    }
+
+    private static async Task AfirmarFirmaAsync(string token, bool conLlaveComun)
+    {
+        var (emisor, llave) = conLlaveComun
+            ? ("hospital-seguridad", ModulosFalsos.LlaveComun)
+            : ("hospital-quirofano", ModulosFalsos.LlaveServicio);
+        Assert.True(await ModulosFalsos.TokenDeQuirofanoAsync(token, emisor, llave));
+        var leido = new JsonWebToken(token);
+        Assert.Equal("HS256", leido.Alg);
+        Assert.Equal(emisor, leido.Issuer);
+        Assert.Equal(["hospital-api"], leido.Audiences);
+        Assert.Equal("quirofano", leido.Subject);
+        Assert.Equal("QX", leido.GetClaim(Claims.Modulo).Value);
+        Assert.Equal(Roles.Servicio, leido.GetClaim(Claims.Rol).Value);
+        Assert.Equal(TimeSpan.FromHours(1), leido.ValidTo - leido.IssuedAt);
     }
 
     private static HttpClient Cliente(WebApplicationFactory<Program> api, TokenComun token)

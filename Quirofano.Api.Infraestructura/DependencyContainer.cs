@@ -63,7 +63,9 @@ public static class DependencyContainer
             .Configure<IConfiguration>((opciones, valores) =>
             {
                 opciones.Llave = valores[OpcionesLlaveComun.VariableLlave] ?? string.Empty;
-                opciones.Modulos = valores.GetSection(OpcionesLlaveComun.SeccionModulos).Get<List<string>>() ?? [];
+                opciones.Modulos = Lista(valores, OpcionesLlaveComun.VariableModulos, OpcionesLlaveComun.SeccionModulos);
+                opciones.ModulosDestino =
+                    Lista(valores, OpcionesLlaveComun.VariableModulosDestino, OpcionesLlaveComun.SeccionModulosDestino);
             })
             .Validate(o => !o.Activa || o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,
                 $"{OpcionesLlaveComun.VariableLlave} debe estar vacía o tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
@@ -74,7 +76,6 @@ public static class DependencyContainer
                 $"TokenServicio:Llave (QX_LLAVE_SERVICIO) debe tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
             .ValidateOnStart();
         services.AddSingleton<GeneradorTokenServicio>();
-        services.AddTransient<TokenServicioHandler>();
         services.AddClienteModulo<IBancoSangreCliente, BancoSangreCliente>(configuracion, OpcionesModulo.BancoSangre);
         services.AddClienteModulo<IPisoCliente, PisoCliente>(configuracion, OpcionesModulo.Piso);
         services.AddClienteModulo<ITrabajoSocialCliente, TrabajoSocialCliente>(configuracion, OpcionesModulo.TrabajoSocial);
@@ -100,6 +101,16 @@ public static class DependencyContainer
                 cliente.BaseAddress = new Uri(opciones.Url.EndsWith('/') ? opciones.Url : opciones.Url + "/");
                 cliente.Timeout = TimeSpan.FromSeconds(opciones.TimeoutSegundos);
             })
-            .AddHttpMessageHandler<TokenServicioHandler>();
+            .AddHttpMessageHandler(proveedor =>
+                new TokenServicioHandler(proveedor.GetRequiredService<GeneradorTokenServicio>(), modulo));
+    }
+
+    /// <summary>La lista de la variable de entorno, separada por comas; si está vacía, la de appsettings.</summary>
+    private static List<string> Lista(IConfiguration valores, string variable, string seccion)
+    {
+        var texto = valores[variable];
+        return string.IsNullOrWhiteSpace(texto)
+            ? valores.GetSection(seccion).Get<List<string>>() ?? []
+            : [.. texto.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
 }
