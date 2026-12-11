@@ -6,8 +6,8 @@ namespace Quirofano.Web.Services;
 /// Cliente HTTP tipado de /api/interna/cirugias: equipo (QX-05), verificación preoperatoria
 /// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
 /// postoperatoria (QX-09), entrega a Piso (QX-13), reprogramación, suspensión o cancelación
-/// (QX-04), sangre urgente (QX-11), estudios de imagen (QX-12) y consumos
-/// (QX-10) de la cirugía.
+/// (QX-04), sangre urgente (QX-11), estudios de imagen (QX-12), consumos
+/// (QX-10) y medicamentos a Farmacia (QX-22) de la cirugía.
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -196,6 +196,19 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    /// <summary>QX-22.1: manda solo los renglones con algún dato.</summary>
+    public Task<ResultadoApi<DespachoFarmaciaModel>> PedirMedicamentosAsync(PedidoMedicamentosForm pedido, CancellationToken cancelacion) =>
+        EnviarAsync<DespachoFarmaciaModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(pedido.FolioCirugia!)}/medicamentos")
+            {
+                Content = Cuerpo(Constantes.TipoDespachoFarmacia, new PedidoMedicamentos(
+                    pedido.AnestesiologoUuid,
+                    pedido.Medicamentos.Where(m => !m.Vacio)
+                        .Select(m => new MedicamentoPedidoModel(m.ClaveMedicamento, m.Dosis, m.ViaAdministracion, m.Cantidad))
+                        .ToList())),
+            },
+            cancelacion);
+
     private static string RutaEstudios(string folioCirugia) => $"{Ruta(folioCirugia)}/estudios-imagen";
 
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
@@ -212,6 +225,8 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record EstudioImagen(string? Estudio, string? Indicaciones, Guid? CirujanoUuid);
 
     private sealed record PedidoSangre(string? Componente, int? Unidades);
+
+    private sealed record PedidoMedicamentos(Guid? AnestesiologoUuid, List<MedicamentoPedidoModel> Medicamentos);
 
     private sealed record Reprogramacion(string? ClaveSala, DateTime? InicioProgramado, string? Motivo);
 

@@ -33,6 +33,7 @@ public static class TiposRespuesta
     public const string AccionBitacora = "accionBitacora";
     public const string Bitacora = "bitacora";
     public const string Requisicion = "requisicion";
+    public const string DespachoFarmacia = "despachoFarmacia";
 
     /// <summary>REC-003: la bitácora de accesos para Seguridad Informática.</summary>
     public const string Accesos = "accesos";

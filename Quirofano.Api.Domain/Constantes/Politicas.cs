@@ -23,5 +23,6 @@ public static class Politicas
     public const string ConsultarPrograma = "ConsultarPrograma";
     public const string RegistrarBitacora = "RegistrarBitacora";
     public const string PedirReposicion = "PedirReposicion";
+    public const string PedirMedicamentos = "PedirMedicamentos";
     public const string ConsultarAccesos = "ConsultarAccesos";
 }

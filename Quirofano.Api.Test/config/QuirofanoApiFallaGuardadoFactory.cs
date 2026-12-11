@@ -33,6 +33,7 @@ public sealed class QuirofanoApiFallaGuardadoFactory : QuirofanoApiFactory
             servicios.AddScoped<IBancoSangreCliente, BancoSangreQueCambiaLaCirugia>();
             servicios.AddScoped<IBitacoraRepository, BitacoraRepositoryQueFalla>();
             servicios.AddScoped<IRequisicionesRepository, RequisicionesRepositoryQueFalla>();
+            servicios.AddScoped<IDespachosRepository, DespachosRepositoryQueFalla>();
         });
     }
 }

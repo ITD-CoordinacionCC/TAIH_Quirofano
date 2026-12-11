@@ -36,6 +36,7 @@ public static class DependencyContainer
         services.AddScoped<IBitacoraRepository, BitacoraRepository>();
         services.AddScoped<IRequisicionesRepository, RequisicionesRepository>();
         services.AddScoped<IAccesosRepository, AccesosRepository>();
+        services.AddScoped<IDespachosRepository, DespachosRepository>();
         services.AddScoped<IAntecedentesPreoperatorios, AntecedentesPreoperatoriosService>();
         services.AddClientesModulos(configuracion);
         services.AddSingleton<IHoraLocal, HoraLocal>();
@@ -69,6 +70,7 @@ public static class DependencyContainer
         services.AddClienteModulo<IExpedienteCliente, ExpedienteCliente>(configuracion, OpcionesModulo.Expediente);
         services.AddClienteModulo<IImagenologiaCliente, ImagenologiaCliente>(configuracion, OpcionesModulo.Imagenologia);
         services.AddClienteModulo<IAlmacenCliente, AlmacenCliente>(configuracion, OpcionesModulo.Almacen);
+        services.AddClienteModulo<IFarmaciaCliente, FarmaciaCliente>(configuracion, OpcionesModulo.Farmacia);
     }
 
     private static void AddClienteModulo<TInterfaz, TCliente>(
