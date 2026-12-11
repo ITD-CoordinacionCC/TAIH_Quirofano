@@ -70,6 +70,9 @@ public static class ModulosFalsos
     public const string EntregaAjena = "ENT-T-AJENA";
     public const string EntregaBancoCaido = "ENT-T-CAIDA";
 
+    /// <summary>Las requisiciones que recibió Almacén, por solicitanteUuid (ENV-011).</summary>
+    public static ConcurrentDictionary<string, JsonElement> RequisicionesAlmacen { get; } = new();
+
     /// <summary>Los consumos que recibió Almacén, por claveOrigen (ENV-012).</summary>
     public static ConcurrentDictionary<string, JsonElement> ConsumosAlmacen { get; } = new();
 
@@ -398,6 +401,11 @@ public static class ModulosFalsos
                 return Articulo(Uri.UnescapeDataString(ruta[RutaArticulos.Length..]));
             }
 
+            if (request.Method == HttpMethod.Post && ruta == RutaRequisiciones && await TokenValidoAsync(request))
+            {
+                return await RequisicionAsync(request, cancellationToken);
+            }
+
             if (request.Method != HttpMethod.Post || ruta != "/api/consumos" || !await TokenValidoAsync(request))
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
@@ -425,6 +433,38 @@ public static class ModulosFalsos
                 })),
             };
         }
+    }
+
+    private const string RutaRequisiciones = "/api/requisiciones";
+
+    /// <summary>
+    /// ENV-011: guarda lo recibido; 404 si un artículo no existe, 503 si está caído, 400 si no
+    /// cumple el contrato, o 201 con el folio ALM-REQ-{claveOrigen}, como el simulador.
+    /// </summary>
+    private static async Task<HttpResponseMessage> RequisicionAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
+        var atributos = datos.GetProperty("attributes").Clone();
+        RequisicionesAlmacen[atributos.GetProperty("solicitanteUuid").GetString()!] = atributos;
+        var claves = atributos.GetProperty("articulos").EnumerateArray().Select(a => a.GetProperty("claveArticulo").GetString()).ToList();
+        var valida = datos.GetProperty("type").GetString() == "requisicion"
+            && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+            && atributos.GetProperty("folioReferencia").ValueKind == JsonValueKind.Null
+            && atributos.GetProperty("articulos").EnumerateArray().All(a => a.GetProperty("cantidad").GetInt32() > 0 && Texto(a, "unidad"));
+        return (claves.Contains(ArticuloNoExiste), claves.Contains(ArticuloAlmacenCaido), valida) switch
+        {
+            (true, _, _) => Json(HttpStatusCode.NotFound, """{"errors":["Un artículo no existe."]}"""),
+            (_, true, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+            (_, _, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+            _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
+            {
+                data = new
+                {
+                    type = "requisicion",
+                    attributes = new { folioRequisicion = "ALM-REQ-" + atributos.GetProperty("claveOrigen").GetString(), estado = "RECIBIDA" },
+                },
+            })),
+        };
     }
 
     /// <summary>ENV-013: los sets son instrumental; las claves ALM-EQ-, equipo; las demás, insumos.</summary>

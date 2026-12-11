@@ -41,6 +41,8 @@ public static class CuentasPrueba
     public const string SecretoBitacoraLimpieza = "secreto-de-prueba-bitacora-limpieza";
     public const string BitacoraEnfermeria = "prueba-bitacora-enfermeria";
     public const string SecretoBitacoraEnfermeria = "secreto-de-prueba-bitacora-enfermeria";
+    public const string RequisicionJefe = "prueba-requisicion-jefe";
+    public const string SecretoRequisicionJefe = "secreto-de-prueba-requisicion-jefe";
     public const string ServicioAlm = "prueba-servicio-alm";
     public const string SecretoServicioAlm = "secreto-de-prueba-servicio-alm";
     public const string ServicioTs = "prueba-servicio-ts";
@@ -81,6 +83,7 @@ public static class CuentasPrueba
         [BitacoraJefe] = SecretoBitacoraJefe,
         [BitacoraLimpieza] = SecretoBitacoraLimpieza,
         [BitacoraEnfermeria] = SecretoBitacoraEnfermeria,
+        [RequisicionJefe] = SecretoRequisicionJefe,
         [ServicioAlm] = SecretoServicioAlm,
         [ServicioTs] = SecretoServicioTs,
         [VerificacionEnfermeria] = SecretoVerificacionEnfermeria,
@@ -110,6 +113,7 @@ public static class CuentasPrueba
             ('{BitacoraJefe}', crypt('{SecretoBitacoraJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
             ('{BitacoraLimpieza}', crypt('{SecretoBitacoraLimpieza}', gen_salt('bf', 4)), 'QX_LIMPIEZA', NULL, true),
             ('{BitacoraEnfermeria}', crypt('{SecretoBitacoraEnfermeria}', gen_salt('bf', 4)), 'QX_ENFERMERIA', NULL, true),
+            ('{RequisicionJefe}', crypt('{SecretoRequisicionJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),
             ('{ServicioAlm}', crypt('{SecretoServicioAlm}', gen_salt('bf', 4)), 'SERVICIO', 'ALM', true),
             ('{ServicioTs}', crypt('{SecretoServicioTs}', gen_salt('bf', 4)), 'SERVICIO', 'TS', true),
             ('{EquipoJefe}', crypt('{SecretoEquipoJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL, true),

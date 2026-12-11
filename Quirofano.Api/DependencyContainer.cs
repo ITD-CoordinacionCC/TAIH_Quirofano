@@ -98,6 +98,7 @@ public static class DependencyContainer
             .AddPolicy(Politicas.PedirEstudiosImagen, politica => politica.RequireRole(Roles.PidenEstudiosImagen))
             .AddPolicy(Politicas.RegistrarConsumos, politica => politica.RequireRole(Roles.RegistranConsumos))
             .AddPolicy(Politicas.RegistrarBitacora, politica => politica.RequireRole(Roles.RegistranBitacora))
+            .AddPolicy(Politicas.PedirReposicion, politica => politica.RequireRole(Roles.PidenReposicion))
             .AddPolicy(Politicas.ConsultarPrograma, politica =>
                 politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, ProgramaQuirurgico.ModulosQueConsultan))
             .AddPolicy(Politicas.EnviarSolicitudes, politica =>

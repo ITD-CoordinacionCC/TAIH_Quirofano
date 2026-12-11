@@ -55,4 +55,7 @@ public static class Roles
 
     /// <summary>La bitácora la llevan el jefe, enfermería (esterilización) y limpieza (QX-15, equipo.md "Roles").</summary>
     public static readonly List<string> RegistranBitacora = [Jefe, Enfermeria, Limpieza];
+
+    /// <summary>El jefe de quirófano pide la reposición a Almacén (QX-18, equipo.md "Roles").</summary>
+    public static readonly List<string> PidenReposicion = [Jefe];
 }
