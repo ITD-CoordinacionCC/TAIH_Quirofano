@@ -13,6 +13,58 @@ public sealed class CirugiasRepository : Repository<Cirugia>, ICirugiasRepositor
 {
     private const string ParametroPrefijo = "prefijo";
     private const string ParametroSolicitudId = "solicitud_programada_id";
+    private const string ParametroDesde = "desde";
+    private const string ParametroCirugias = "cirugias";
+
+    private static readonly string EstadosActivos =
+        $"('{EstadosCirugia.Programada}', '{EstadosCirugia.EnPreparacion}', '{EstadosCirugia.EnCurso}')";
+
+    /// <summary>FOR UPDATE OF c: nadie mueve ni programa en la sala mientras se hace lugar a la emergencia.</summary>
+    private static readonly string ConsultaAgenda =
+        $"""
+        SELECT c.{Cirugia.ColumnaId.Nombre} AS {nameof(CirugiaEnAgenda.Id)},
+               c.{Cirugia.ColumnaFolio.Nombre} AS {nameof(CirugiaEnAgenda.Folio)},
+               c.{Cirugia.ColumnaEstado.Nombre} AS {nameof(CirugiaEnAgenda.Estado)},
+               c.{Cirugia.ColumnaInicioProgramado.Nombre} AS {nameof(CirugiaEnAgenda.InicioProgramado)},
+               c.{Cirugia.ColumnaFinProgramado.Nombre} AS {nameof(CirugiaEnAgenda.FinProgramado)},
+               s.{SolicitudCirugia.ColumnaTipoCirugia.Nombre} AS {nameof(CirugiaEnAgenda.TipoCirugia)},
+               s.{SolicitudCirugia.ColumnaEdadPaciente.Nombre} AS {nameof(CirugiaEnAgenda.EdadPaciente)},
+               s.{SolicitudCirugia.ColumnaPacienteEmbarazada.Nombre} AS {nameof(CirugiaEnAgenda.PacienteEmbarazada)}
+        FROM {Cirugia.Tabla} c
+        JOIN {SolicitudCirugia.Tabla} s ON s.{SolicitudCirugia.ColumnaId.Nombre} = c.{Cirugia.ColumnaSolicitudId.Nombre}
+        WHERE c.{Cirugia.ColumnaSalaId.Nombre} = @{Cirugia.ColumnaSalaId.Nombre}
+          AND c.{Cirugia.ColumnaFinProgramado.Nombre} > @{ParametroDesde}
+          AND c.{Cirugia.ColumnaEstado.Nombre} IN {EstadosActivos}
+        ORDER BY c.{Cirugia.ColumnaInicioProgramado.Nombre}, c.{Cirugia.ColumnaId.Nombre}
+        FOR UPDATE OF c
+        """;
+
+    private static readonly string ConsultaCompromisos =
+        $"""
+        SELECT DISTINCT propio.{EquipoQuirurgico.ColumnaCirugiaId.Nombre} AS {nameof(CompromisoEquipo.CirugiaId)},
+               otra.{Cirugia.ColumnaInicioProgramado.Nombre} AS {nameof(CompromisoEquipo.InicioProgramado)},
+               otra.{Cirugia.ColumnaFinProgramado.Nombre} AS {nameof(CompromisoEquipo.FinProgramado)}
+        FROM {EquipoQuirurgico.Tabla} propio
+        JOIN {EquipoQuirurgico.Tabla} ajeno
+          ON ajeno.{EquipoQuirurgico.ColumnaPersonalUuid.Nombre} = propio.{EquipoQuirurgico.ColumnaPersonalUuid.Nombre}
+        JOIN {Cirugia.Tabla} otra ON otra.{Cirugia.ColumnaId.Nombre} = ajeno.{EquipoQuirurgico.ColumnaCirugiaId.Nombre}
+        WHERE propio.{EquipoQuirurgico.ColumnaCirugiaId.Nombre} = ANY(@{ParametroCirugias})
+          AND otra.{Cirugia.ColumnaSalaId.Nombre} <> @{Cirugia.ColumnaSalaId.Nombre}
+          AND otra.{Cirugia.ColumnaFinProgramado.Nombre} > @{ParametroDesde}
+          AND otra.{Cirugia.ColumnaEstado.Nombre} IN {EstadosActivos}
+        """;
+
+    private static readonly string Retrasar =
+        $"""
+        UPDATE {Cirugia.Tabla}
+        SET {Cirugia.ColumnaInicioProgramado.Nombre} = @{Cirugia.ColumnaInicioProgramado.Nombre},
+            {Cirugia.ColumnaFinProgramado.Nombre} = @{Cirugia.ColumnaFinProgramado.Nombre}
+        WHERE {Cirugia.ColumnaId.Nombre} = @{Cirugia.ColumnaId.Nombre};
+        INSERT INTO {MovimientoCirugia.Tabla} ({MovimientoCirugia.ColumnaCirugiaId.Nombre}, {MovimientoCirugia.ColumnaTipo.Nombre},
+            {MovimientoCirugia.ColumnaMotivo.Nombre}, {MovimientoCirugia.ColumnaFecha.Nombre})
+        VALUES (@{Cirugia.ColumnaId.Nombre}, @{MovimientoCirugia.ColumnaTipo.Nombre},
+            @{MovimientoCirugia.ColumnaMotivo.Nombre}, @{MovimientoCirugia.ColumnaFecha.Nombre})
+        """;
 
     /// <summary>FOR UPDATE OF s: dos programaciones de la misma solicitud no avanzan a la vez (QX-03.4).</summary>
     private static readonly string ConsultaSolicitud =
@@ -26,6 +78,8 @@ public sealed class CirugiasRepository : Repository<Cirugia>, ICirugiasRepositor
                s.{SolicitudCirugia.ColumnaRequiereSangre.Nombre} AS {nameof(SolicitudPorProgramar.RequiereSangre)},
                s.{SolicitudCirugia.ColumnaComponenteSangre.Nombre} AS {nameof(SolicitudPorProgramar.ComponenteSangre)},
                s.{SolicitudCirugia.ColumnaUnidadesSangre.Nombre} AS {nameof(SolicitudPorProgramar.UnidadesSangre)},
+               s.{SolicitudCirugia.ColumnaEdadPaciente.Nombre} AS {nameof(SolicitudPorProgramar.EdadPaciente)},
+               s.{SolicitudCirugia.ColumnaPacienteEmbarazada.Nombre} AS {nameof(SolicitudPorProgramar.PacienteEmbarazada)},
                p.{Procedimiento.ColumnaDuracionMinutos.Nombre} AS {nameof(SolicitudPorProgramar.DuracionMinutos)}
         FROM {SolicitudCirugia.Tabla} s
         JOIN {Procedimiento.Tabla} p ON p.{Procedimiento.ColumnaId.Nombre} = s.{SolicitudCirugia.ColumnaProcedimientoId.Nombre}
@@ -109,6 +163,39 @@ public sealed class CirugiasRepository : Repository<Cirugia>, ICirugiasRepositor
         {
             return null;
         }
+    }
+
+    public async Task<List<CirugiaEnAgenda>> ConsultarAgendaSalaAsync(
+        DbTransaction transaccion, long salaId, DateTime desde, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, Cirugia.ColumnaSalaId, salaId);
+        AgregarParametro(parametros, Cirugia.ColumnaFinProgramado with { Nombre = ParametroDesde }, desde);
+        return (await transaccion.Connection!.QueryAsync<CirugiaEnAgenda>(
+            new CommandDefinition(ConsultaAgenda, parametros, transaccion, cancellationToken: cancelacion))).ToList();
+    }
+
+    public async Task<List<CompromisoEquipo>> ConsultarCompromisosEquipoAsync(
+        DbTransaction transaccion, long salaId, List<long> cirugiaIds, DateTime desde, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, Cirugia.ColumnaSalaId, salaId);
+        AgregarParametro(parametros, Cirugia.ColumnaFinProgramado with { Nombre = ParametroDesde }, desde);
+        parametros.Add(ParametroCirugias, cirugiaIds);
+        return (await transaccion.Connection!.QueryAsync<CompromisoEquipo>(
+            new CommandDefinition(ConsultaCompromisos, parametros, transaccion, cancellationToken: cancelacion))).ToList();
+    }
+
+    public async Task RetrasarAsync(DbTransaction transaccion, RetrasoCirugia retraso, DateTime fecha, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, Cirugia.ColumnaId, retraso.CirugiaId);
+        AgregarParametro(parametros, Cirugia.ColumnaInicioProgramado, retraso.InicioProgramado);
+        AgregarParametro(parametros, Cirugia.ColumnaFinProgramado, retraso.FinProgramado);
+        AgregarParametro(parametros, MovimientoCirugia.ColumnaTipo, MovimientosCirugia.Retraso);
+        AgregarParametro(parametros, MovimientoCirugia.ColumnaMotivo, MovimientosCirugia.MotivoRetraso);
+        AgregarParametro(parametros, MovimientoCirugia.ColumnaFecha, fecha);
+        await transaccion.Connection!.ExecuteAsync(new CommandDefinition(Retrasar, parametros, transaccion, cancellationToken: cancelacion));
     }
 
     public async Task ConfirmarAsync(DbTransaction transaccion, Cirugia cirugia, CancellationToken cancelacion)

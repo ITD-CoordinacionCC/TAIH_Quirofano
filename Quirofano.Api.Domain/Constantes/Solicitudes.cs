@@ -11,7 +11,11 @@ public static class Solicitudes
     /// <summary>Solicitudes que siguen vivas: con ellas se empalma una nueva (QX-02.2).</summary>
     public static readonly List<string> EstadosActivos = [Solicitada, Programada];
 
-    public static readonly List<string> TiposCirugia = ["ELECTIVA", "URGENTE", "EMERGENCIA"];
+    public const string Electiva = "ELECTIVA";
+    public const string Urgente = "URGENTE";
+    public const string Emergencia = "EMERGENCIA";
+
+    public static readonly List<string> TiposCirugia = [Electiva, Urgente, Emergencia];
 
     /// <summary>Módulos que mandan solicitudes. Piso usa PH o HOS (CONTRATO-HOSPITAL v0.2).</summary>
     public static readonly List<string> ModulosOrigen = ["CE", "URG", "PH", "HOS"];

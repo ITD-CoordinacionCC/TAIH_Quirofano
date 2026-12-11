@@ -13,6 +13,7 @@ namespace Quirofano.Api.Presenters.Commands.ProgramarCirugia;
 /// Programa la solicitud en una sola transacción: guarda la cirugía, pide la sangre a Banco de
 /// Sangre y la cama a Piso, y solo entonces confirma. Si un módulo no responde, no queda nada
 /// guardado; al reintentar se mandan las mismas claves de origen, así que no se duplican pedidos.
+/// Una emergencia en una sala ocupada recorre primero las cirugías de menor prioridad (QX-21.2).
 /// </summary>
 public sealed class ProgramarCirugiaHandler(
     IConexiones conexiones,
@@ -48,25 +49,50 @@ public sealed class ProgramarCirugiaHandler(
             return ReglasProgramacion.Falla(TipoFalla.NoEncontrado, CodigosError.SalaNoEncontrada, Mensajes.SalaNoEncontrada, claveSala);
         }
 
-        var inicio = command.Datos.InicioProgramado!.Value;
-        var fin = inicio.AddMinutes(solicitud.DuracionMinutos);
-        var cirugia = await cirugias.InsertarAsync(transaccion, new Cirugia
+        var horario = new Intervalo(command.Datos.InicioProgramado!.Value, command.Datos.InicioProgramado.Value.AddMinutes(solicitud.DuracionMinutos));
+        var retrasos = solicitud.TipoCirugia == Solicitudes.Emergencia
+            ? await HacerLugarAsync(transaccion, salaId.Value, solicitud, horario, cancelacion)
+            : [];
+        var cirugia = retrasos is null ? null : await cirugias.InsertarAsync(transaccion, new Cirugia
         {
             SalaId = salaId.Value,
             SolicitudId = solicitud.Id,
             Estado = EstadosCirugia.Programada,
-            InicioProgramado = inicio,
-            FinProgramado = fin,
+            InicioProgramado = horario.Inicio,
+            FinProgramado = horario.Fin,
         }, cancelacion);
         return cirugia is null
-            ? ReglasProgramacion.SalaOcupada(claveSala, inicio, fin)
-            : await PedirAOtrosModulosAsync(transaccion, cirugia, solicitud, claveSala, cancelacion);
+            ? ReglasProgramacion.SalaOcupada(claveSala, horario.Inicio, horario.Fin)
+            : await PedirAOtrosModulosAsync(transaccion, new CirugiaPorConfirmar(cirugia, solicitud, claveSala, retrasos!), cancelacion);
+    }
+
+    /// <summary>
+    /// QX-21.2 y QX-21.3: recorre las cirugías de menor prioridad que estorban a la emergencia, de la
+    /// última a la primera para que ninguna choque en la sala mientras se mueven. null si la sala
+    /// está ocupada por una cirugía que no se puede retrasar (QX-21.5).
+    /// </summary>
+    private async Task<List<RetrasoCirugia>?> HacerLugarAsync(
+        DbTransaction transaccion, long salaId, SolicitudPorProgramar solicitud, Intervalo horario, CancellationToken cancelacion)
+    {
+        var agenda = await cirugias.ConsultarAgendaSalaAsync(transaccion, salaId, horario.Inicio, cancelacion);
+        var compromisos = await cirugias.ConsultarCompromisosEquipoAsync(
+            transaccion, salaId, agenda.ConvertAll(c => c.Id), horario.Inicio, cancelacion);
+        var prioridad = ArbolPrioridad.Calcular(new DatosPrioridad(solicitud.TipoCirugia, solicitud.EdadPaciente, solicitud.PacienteEmbarazada));
+        var retrasos = ReglasRetraso.Planear(horario, prioridad, agenda, compromisos);
+        var ahora = hora.Ahora();
+        foreach (var retraso in (retrasos ?? []).OrderByDescending(r => r.InicioProgramado))
+        {
+            await cirugias.RetrasarAsync(transaccion, retraso, ahora, cancelacion);
+        }
+
+        return retrasos;
     }
 
     /// <summary>QX-03.5 y QX-03.6: sangre si la cirugía la requiere, y siempre la cama de recuperación.</summary>
     private async Task<Resultado<CirugiaProgramadaResponse>> PedirAOtrosModulosAsync(
-        DbTransaction transaccion, Cirugia cirugia, SolicitudPorProgramar solicitud, string claveSala, CancellationToken cancelacion)
+        DbTransaction transaccion, CirugiaPorConfirmar programada, CancellationToken cancelacion)
     {
+        var (cirugia, solicitud, _, _) = programada;
         var sangre = solicitud.RequiereSangre
             ? await bancoSangre.SolicitarSangreAsync(ReglasProgramacion.PedidoSangre(solicitud), cancelacion)
             : RespuestaModulo<string>.Exito(null);
@@ -86,6 +112,6 @@ public sealed class ProgramarCirugiaHandler(
         cirugia.FolioReservaCama = cama.Valor;
         await cirugias.ConfirmarAsync(transaccion, cirugia, cancelacion);
         await transaccion.CommitAsync(cancelacion);
-        return Resultado<CirugiaProgramadaResponse>.Exito(ReglasProgramacion.ARespuesta(cirugia, solicitud, claveSala));
+        return Resultado<CirugiaProgramadaResponse>.Exito(ReglasProgramacion.ARespuesta(programada));
     }
 }

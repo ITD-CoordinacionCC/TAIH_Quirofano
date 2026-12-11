@@ -96,6 +96,8 @@ public sealed class SolicitudesRepository : Repository<SolicitudCirugia>, ISolic
                p.{Procedimiento.ColumnaNombre.Nombre} AS {nameof(SolicitudCirugia.Procedimiento)},
                s.{SolicitudCirugia.ColumnaDiagnostico.Nombre} AS {nameof(SolicitudCirugia.Diagnostico)},
                s.{SolicitudCirugia.ColumnaTipoCirugia.Nombre} AS {nameof(SolicitudCirugia.TipoCirugia)},
+               s.{SolicitudCirugia.ColumnaEdadPaciente.Nombre} AS {nameof(SolicitudCirugia.EdadPaciente)},
+               s.{SolicitudCirugia.ColumnaPacienteEmbarazada.Nombre} AS {nameof(SolicitudCirugia.PacienteEmbarazada)},
                s.{SolicitudCirugia.ColumnaRequiereSangre.Nombre} AS {nameof(SolicitudCirugia.RequiereSangre)},
                s.{SolicitudCirugia.ColumnaComponenteSangre.Nombre} AS {nameof(SolicitudCirugia.ComponenteSangre)},
                s.{SolicitudCirugia.ColumnaUnidadesSangre.Nombre} AS {nameof(SolicitudCirugia.UnidadesSangre)},

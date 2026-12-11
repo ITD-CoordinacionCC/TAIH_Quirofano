@@ -14,7 +14,6 @@ public static class ReglasProgramacion
     private const string FormatoHora = "yyyy-MM-dd HH:mm";
     private const string PrioridadNormal = "NORMAL";
     private const string PrioridadUrgente = "URGENTE";
-    private const string Electiva = "ELECTIVA";
 
     public static List<ErrorResultado> Validar(ProgramarCirugiaRequest datos, DateTime ahora)
     {
@@ -48,7 +47,7 @@ public static class ReglasProgramacion
         solicitud.PacienteUuid,
         solicitud.ComponenteSangre!,
         solicitud.UnidadesSangre!.Value,
-        solicitud.TipoCirugia == Electiva ? PrioridadNormal : PrioridadUrgente);
+        solicitud.TipoCirugia == Solicitudes.Electiva ? PrioridadNormal : PrioridadUrgente);
 
     public static Resultado<CirugiaProgramadaResponse> Falla(TipoFalla tipo, string codigo, string formato, params object[] datos) =>
         Resultado<CirugiaProgramadaResponse>.Fallo(
@@ -58,14 +57,15 @@ public static class ReglasProgramacion
         Falla(TipoFalla.Duplicado, CodigosError.SalaOcupada, Mensajes.SalaOcupada,
             claveSala, inicio.ToString(FormatoHora, CultureInfo.InvariantCulture), fin.ToString(FormatoHora, CultureInfo.InvariantCulture));
 
-    public static CirugiaProgramadaResponse ARespuesta(Cirugia cirugia, SolicitudPorProgramar solicitud, string claveSala) => new(
-        cirugia.Folio,
-        solicitud.Folio,
-        cirugia.Estado,
-        claveSala,
-        cirugia.InicioProgramado,
-        cirugia.FinProgramado,
-        solicitud.DuracionMinutos,
-        cirugia.FolioBancoSangre,
-        cirugia.FolioReservaCama);
+    public static CirugiaProgramadaResponse ARespuesta(CirugiaPorConfirmar programada) => new(
+        programada.Cirugia.Folio,
+        programada.Solicitud.Folio,
+        programada.Cirugia.Estado,
+        programada.ClaveSala,
+        programada.Cirugia.InicioProgramado,
+        programada.Cirugia.FinProgramado,
+        programada.Solicitud.DuracionMinutos,
+        programada.Cirugia.FolioBancoSangre,
+        programada.Cirugia.FolioReservaCama,
+        programada.Retrasos.ConvertAll(r => new CirugiaRetrasadaResponse(r.Folio, r.InicioProgramado, r.FinProgramado)));
 }
