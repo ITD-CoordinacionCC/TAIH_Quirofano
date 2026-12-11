@@ -11,12 +11,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// la nota, que se envía a Expediente. Si le faltan datos, la página los señala y conserva lo
 /// capturado para completarlos (QX-09.2).
 /// </summary>
-public class NotaPostoperatoriaPageModel(CirugiasService cirugias) : PageModel
+public class NotaPostoperatoriaPageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     public NotaCirugiaModel? Cirugia { get; private set; }
 
     /// <summary>Se registra una vez, con la cirugía terminada (QX-09.3).</summary>
@@ -28,9 +24,6 @@ public class NotaPostoperatoriaPageModel(CirugiasService cirugias) : PageModel
     public NotaPostoperatoriaForm Nota { get; private set; } = new();
 
     public List<string> Errores { get; private set; } = [];
-
-    [TempData]
-    public string? Mensaje { get; set; }
 
     public async Task OnGetAsync(CancellationToken cancelacion)
     {
@@ -50,7 +43,7 @@ public class NotaPostoperatoriaPageModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.RegistrarNotaAsync(nota, cancelacion);
+        var resultado = await Cirugias.RegistrarNotaAsync(nota, cancelacion);
         if (resultado.Valor is { } registrada)
         {
             Mensaje = $"Se registró la nota postoperatoria de la cirugía {registrada.FolioCirugia}; quedó en Expediente con el folio {registrada.FolioDocumento}.";
@@ -85,7 +78,7 @@ public class NotaPostoperatoriaPageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarNotaAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarNotaAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
     }

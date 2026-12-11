@@ -24,6 +24,7 @@ public class SolicitudesPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var html = await WebCliente.LeerPaginaAsync(cliente, respuesta.Headers.Location!.OriginalString);
         Assert.Contains($"Se rechazó la solicitud {folio}.", html);
+        Assert.Contains("href=\"/Cirugias/Programa\">Siguiente paso: Programa del día</a>", html);
         Assert.DoesNotContain($"{folio} ·", html);
         Assert.Contains(SolicitudesWebPrueba.SinCambios, html);
     }
@@ -76,6 +77,8 @@ public class SolicitudesPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         var html = await WebCliente.LeerPaginaAsync(cliente, respuesta.Headers.Location!.OriginalString);
         Assert.Contains("Se programó la cirugía QX-2026-", html);
         Assert.Contains(mensajeEsperado, html);
+        Assert.Contains("En el recorrido sigue Equipo quirúrgico, que hace: Jefe de quirófano.", html);
+        Assert.Matches("href=\"/Cirugias/Imagen\\?folio=QX-2026-[0-9]{6}\">Siguiente paso: Estudios de imagen</a>", html);
         Assert.DoesNotContain($"{folio} ·", html);
     }
 

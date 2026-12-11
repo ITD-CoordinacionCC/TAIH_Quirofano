@@ -1,0 +1,10 @@
+@model Quirofano.Web.Models.AvisoExito
+
+<div class="alert alert-success" role="status">
+    <div>@Model.Mensaje</div>
+    @if (Model.DeOtro is { } paso)
+    {
+        <div class="small mt-1">En el recorrido sigue @paso.Titulo, que hace: @paso.Quien.</div>
+    }
+    <a class="btn btn-success btn-sm mt-2" asp-page="@Model.Siguiente.Pagina" asp-route-folio="@Model.Folio">Siguiente paso: @Model.Siguiente.Titulo</a>
+</div>

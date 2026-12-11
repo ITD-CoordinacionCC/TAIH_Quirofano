@@ -20,7 +20,7 @@ public sealed class QuirofanoApiPruebasFactory(string nombreBase = CuentasWebPru
     private string conexion = string.Empty;
 
     public async Task PrepararAsync() =>
-        conexion = await BaseDatosPruebas.PrepararAsync(nombreBase, CuentasWebPrueba.Sql + SalasWebPrueba.Sql + SolicitudesWebPrueba.Sql + CirugiaSeguraWebPrueba.Sql + EquipoWebPrueba.Sql + VerificacionWebPrueba.Sql + EntregaWebPrueba.Sql + AnestesiaWebPrueba.Sql + NotaWebPrueba.Sql + ProgramacionWebPrueba.Sql + SangreWebPrueba.Sql + ImagenWebPrueba.Sql + ConsumosWebPrueba.Sql + ProgramaDiaWebPrueba.Sql + BitacoraWebPrueba.Sql + PrioridadWebPrueba.Sql + MedicamentosWebPrueba.Sql + IncidenciasWebPrueba.Sql + sqlExtra);
+        conexion = await BaseDatosPruebas.PrepararAsync(nombreBase, CuentasWebPrueba.Sql + SalasWebPrueba.Sql + SolicitudesWebPrueba.Sql + CirugiaSeguraWebPrueba.Sql + EquipoWebPrueba.Sql + VerificacionWebPrueba.Sql + EntregaWebPrueba.Sql + AnestesiaWebPrueba.Sql + NotaWebPrueba.Sql + ProgramacionWebPrueba.Sql + SangreWebPrueba.Sql + ImagenWebPrueba.Sql + ConsumosWebPrueba.Sql + ProgramaDiaWebPrueba.Sql + BitacoraWebPrueba.Sql + PrioridadWebPrueba.Sql + MedicamentosWebPrueba.Sql + IncidenciasWebPrueba.Sql + RecorridoWebPrueba.Sql + sqlExtra);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

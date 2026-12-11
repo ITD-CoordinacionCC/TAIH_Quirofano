@@ -10,13 +10,9 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel para reprogramar, suspender o cancelar una cirugía (QX-04): el jefe de quirófano
 /// busca la cirugía y elige el cambio con un motivo del catálogo.
 /// </summary>
-public class ProgramacionPageModel(CirugiasService cirugias, SalasService salas) : PageModel
+public class ProgramacionPageModel(CirugiasService servicio, SalasService salas) : PaginaCirugia(servicio)
 {
     private const string FormatoHora = "yyyy-MM-dd HH:mm";
-
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
 
     public ProgramacionCirugiaModel? Cirugia { get; private set; }
 
@@ -32,9 +28,6 @@ public class ProgramacionPageModel(CirugiasService cirugias, SalasService salas)
 
     public List<string> Errores { get; private set; } = [];
 
-    [TempData]
-    public string? Mensaje { get; set; }
-
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
     public async Task<IActionResult> OnPostReprogramarAsync(
@@ -42,7 +35,7 @@ public class ProgramacionPageModel(CirugiasService cirugias, SalasService salas)
     {
         Folio = reprogramacion.FolioCirugia;
         return ModelState.IsValid
-            ? await ResponderAsync(await cirugias.ReprogramarAsync(reprogramacion, cancelacion), "se reprogramó", cancelacion)
+            ? await ResponderAsync(await Cirugias.ReprogramarAsync(reprogramacion, cancelacion), "se reprogramó", cancelacion)
             : await RecargarAsync(cancelacion);
     }
 
@@ -50,7 +43,7 @@ public class ProgramacionPageModel(CirugiasService cirugias, SalasService salas)
     {
         Folio = motivo.FolioCirugia;
         return ModelState.IsValid
-            ? await ResponderAsync(await cirugias.DetenerAsync(motivo, "suspension", cancelacion), "se suspendió", cancelacion)
+            ? await ResponderAsync(await Cirugias.DetenerAsync(motivo, "suspension", cancelacion), "se suspendió", cancelacion)
             : await RecargarAsync(cancelacion);
     }
 
@@ -58,7 +51,7 @@ public class ProgramacionPageModel(CirugiasService cirugias, SalasService salas)
     {
         Folio = motivo.FolioCirugia;
         return ModelState.IsValid
-            ? await ResponderAsync(await cirugias.DetenerAsync(motivo, "cancelacion", cancelacion), "se canceló", cancelacion)
+            ? await ResponderAsync(await Cirugias.DetenerAsync(motivo, "cancelacion", cancelacion), "se canceló", cancelacion)
             : await RecargarAsync(cancelacion);
     }
 
@@ -92,7 +85,7 @@ public class ProgramacionPageModel(CirugiasService cirugias, SalasService salas)
             return;
         }
 
-        var resultado = await cirugias.ConsultarProgramacionAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarProgramacionAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
         if (PuedeReprogramar)

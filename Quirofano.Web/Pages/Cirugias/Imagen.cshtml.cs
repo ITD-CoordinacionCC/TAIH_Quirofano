@@ -11,12 +11,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel de los estudios de imagen (QX-12): el cirujano busca la cirugía, pide una fluoroscopía
 /// o una radiografía portátil a Imagenología y confirma con ella que la recibió (QX-12.2).
 /// </summary>
-public class ImagenPageModel(CirugiasService cirugias) : PageModel
+public class ImagenPageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     /// <summary>Folio de Imagenología que se confirma; llega en el query string.</summary>
     [BindProperty(SupportsGet = true)]
     public string? Confirmar { get; set; }
@@ -37,9 +33,6 @@ public class ImagenPageModel(CirugiasService cirugias) : PageModel
 
     public List<string> Errores { get; private set; } = [];
 
-    [TempData]
-    public string? Mensaje { get; set; }
-
     public async Task OnGetAsync(CancellationToken cancelacion)
     {
         Estudio = new EstudioImagenForm { FolioCirugia = Folio ?? string.Empty };
@@ -49,7 +42,7 @@ public class ImagenPageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var confirmacion = await cirugias.ConfirmarEstudioImagenAsync(Cirugia.FolioCirugia, Confirmar, cancelacion);
+        var confirmacion = await Cirugias.ConfirmarEstudioImagenAsync(Cirugia.FolioCirugia, Confirmar, cancelacion);
         Confirmacion = confirmacion.Valor;
         Errores.AddRange(confirmacion.Errores);
     }
@@ -64,7 +57,7 @@ public class ImagenPageModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.PedirEstudioImagenAsync(estudio, cancelacion);
+        var resultado = await Cirugias.PedirEstudioImagenAsync(estudio, cancelacion);
         if (resultado.Valor is { } pedido)
         {
             Mensaje = $"Se pidió {pedido.Estudio} para la cirugía {pedido.FolioCirugia}; Imagenología dio el folio {pedido.FolioImagenologia}.";
@@ -85,7 +78,7 @@ public class ImagenPageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarEstudiosImagenAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarEstudiosImagenAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
     }

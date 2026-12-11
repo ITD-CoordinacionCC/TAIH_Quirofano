@@ -6,9 +6,9 @@
 
 <h1 class="h3 mb-3">Solicitudes de cirugía pendientes</h1>
 
-@if (Model.Mensaje is not null)
+@if (Model.Aviso is { } aviso)
 {
-    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+    <partial name="_Exito" model="aviso" />
 }
 
 @foreach (var error in Model.Errores)

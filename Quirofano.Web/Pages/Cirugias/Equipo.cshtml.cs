@@ -6,12 +6,8 @@ using Quirofano.Web.Services;
 namespace Quirofano.Web.Pages.Cirugias;
 
 /// <summary>ViewModel del equipo quirúrgico (QX-05): el jefe busca la cirugía por folio y asigna a cada persona con su rol.</summary>
-public class EquipoModel(CirugiasService cirugias) : PageModel
+public class EquipoModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     /// <summary>El equipo asignado; null si no hay cirugía que mostrar.</summary>
     public List<IntegranteEquipoModel>? Integrantes { get; private set; }
 
@@ -20,9 +16,6 @@ public class EquipoModel(CirugiasService cirugias) : PageModel
     public List<string> Roles => Constantes.RolesEquipo;
 
     public List<string> Errores { get; private set; } = [];
-
-    [TempData]
-    public string? Mensaje { get; set; }
 
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
@@ -37,7 +30,7 @@ public class EquipoModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.AsignarAsync(integrante, cancelacion);
+        var resultado = await Cirugias.AsignarAsync(integrante, cancelacion);
         if (resultado.Valor is { } asignado)
         {
             Mensaje = $"Se asignó a {asignado.NombreCompleto} como {asignado.Rol} en la cirugía {asignado.FolioCirugia}.";
@@ -56,7 +49,7 @@ public class EquipoModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarEquipoAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarEquipoAsync(Folio, cancelacion);
         Integrantes = resultado.Valor;
         Errores = resultado.Errores;
     }

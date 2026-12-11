@@ -22,6 +22,7 @@ public static class Constantes
     public const string TipoEncargadoVerificacion = "encargadoVerificacion";
     public const string TipoVerificacionPreoperatoria = "verificacionPreoperatoria";
     public const string EstadoProgramada = "PROGRAMADA";
+    public const string ResultadoNoApta = "NO_APTA";
     public const string EstadoTerminada = "TERMINADA";
     public const string TipoEntregaRecuperacion = "entregaRecuperacion";
     public const string TipoRegistroAnestesico = "registroAnestesico";

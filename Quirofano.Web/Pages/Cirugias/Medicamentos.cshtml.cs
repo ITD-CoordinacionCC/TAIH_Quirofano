@@ -6,27 +6,27 @@ using Quirofano.Web.Services;
 namespace Quirofano.Web.Pages.Cirugias;
 
 /// <summary>ViewModel del pedido de medicamentos (QX-22): el anestesiólogo los pide a Farmacia para una cirugía.</summary>
-public class MedicamentosPageModel(CirugiasService cirugias) : PageModel
+public class MedicamentosPageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
     public PedidoMedicamentosForm Pedido { get; private set; } = Completa(new PedidoMedicamentosForm());
 
     public List<string> Errores { get; private set; } = [];
 
-    [TempData]
-    public string? Mensaje { get; set; }
+    /// <summary>El formulario aparece cuando ya se eligió la cirugía, o al mostrar los errores de un envío.</summary>
+    public bool MostrarFormulario => !string.IsNullOrWhiteSpace(Folio) || HttpMethods.IsPost(Request.Method);
 
-    /// <param name="folio">Folio de la cirugía con que se abre el formulario, si llega en el query string.</param>
-    public void OnGet(string? folio) => Pedido.FolioCirugia = folio;
+    public void OnGet() => Pedido.FolioCirugia = Folio;
 
     public async Task<IActionResult> OnPostAsync([Bind(Prefix = nameof(Pedido))] PedidoMedicamentosForm pedido, CancellationToken cancelacion)
     {
         Pedido = Completa(pedido);
+        Folio = pedido.FolioCirugia;
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        var resultado = await cirugias.PedirMedicamentosAsync(pedido, cancelacion);
+        var resultado = await Cirugias.PedirMedicamentosAsync(pedido, cancelacion);
         if (resultado.Valor is { } despacho)
         {
             Mensaje = Recibido(despacho);

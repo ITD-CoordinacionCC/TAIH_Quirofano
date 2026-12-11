@@ -25,6 +25,8 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         var documento = Assert.Single(ModulosFalsos.Documentos[$"{folio}-INC-001"]);
         Assert.Equal(tipo, documento.GetProperty("contenido").GetProperty("tipoIncidencia").GetString());
         Assert.Contains($"Se registró la incidencia de la cirugía {folio}; folio en Expediente EXP-DOC-{folio}-INC-001.", html);
+        Assert.Contains("En el recorrido sigue Nota postoperatoria, que hace: Cirujano.", html);
+        Assert.Contains($"href=\"/Cirugias/Entrega?folio={folio}\">Siguiente paso: Entrega a recuperación</a>", html);
     }
 
     /// <summary>QX-14.2: sin descripción, con un tipo que no existe o sin folio, la página muestra el error y Expediente no recibe nada.</summary>

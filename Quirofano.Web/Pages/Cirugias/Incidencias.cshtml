@@ -6,9 +6,11 @@
 
 <h1 class="h3 mb-3">Incidencias y eventos adversos</h1>
 
-@if (Model.Mensaje is not null)
+<partial name="_ElegirCirugia" model="Model" />
+
+@if (Model.Aviso is { } aviso)
 {
-    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+    <partial name="_Exito" model="aviso" />
 }
 
 @foreach (var error in Model.Errores)
@@ -18,11 +20,16 @@
 
 <div asp-validation-summary="All" class="text-danger"></div>
 
+@if (!Model.MostrarFormulario)
+{
+    <p class="text-body-secondary">Elige la cirugía para registrar una incidencia.</p>
+    return;
+}
+
+<h2 class="h5">@Model.Incidencia.FolioCirugia</h2>
+
 <form method="post" class="row g-3">
-    <div class="col-12 col-md-4">
-        <label class="form-label" asp-for="Incidencia.FolioCirugia"></label>
-        <input class="form-control" asp-for="Incidencia.FolioCirugia" maxlength="20" />
-    </div>
+    <input type="hidden" asp-for="Incidencia.FolioCirugia" />
     <div class="col-12 col-md-6">
         <label class="form-label" asp-for="Incidencia.AutorUuid"></label>
         <input class="form-control" asp-for="Incidencia.AutorUuid" maxlength="36" />

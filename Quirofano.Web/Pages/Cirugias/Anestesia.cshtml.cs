@@ -11,12 +11,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel del registro anestésico (QX-08): el anestesiólogo busca la cirugía y registra la
 /// anestesia, que se envía a Expediente como nota anestésica.
 /// </summary>
-public class AnestesiaPageModel(CirugiasService cirugias) : PageModel
+public class AnestesiaPageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     public AnestesiaCirugiaModel? Cirugia { get; private set; }
 
     /// <summary>Se registra una vez, desde la preparación hasta que termina (QX-08.3).</summary>
@@ -33,9 +29,6 @@ public class AnestesiaPageModel(CirugiasService cirugias) : PageModel
 
     public List<string> Errores { get; private set; } = [];
 
-    [TempData]
-    public string? Mensaje { get; set; }
-
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
     public async Task<IActionResult> OnPostAsync([Bind(Prefix = nameof(Anestesia))] AnestesiaForm anestesia, CancellationToken cancelacion)
@@ -48,7 +41,7 @@ public class AnestesiaPageModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.RegistrarAnestesiaAsync(anestesia, cancelacion);
+        var resultado = await Cirugias.RegistrarAnestesiaAsync(anestesia, cancelacion);
         if (resultado.Valor is { } registro)
         {
             Mensaje = $"Se registró la anestesia de la cirugía {registro.FolioCirugia}; la nota anestésica quedó en Expediente con el folio {registro.FolioDocumento}.";
@@ -75,7 +68,7 @@ public class AnestesiaPageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarAnestesiaAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarAnestesiaAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
     }

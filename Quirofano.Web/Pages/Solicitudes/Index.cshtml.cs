@@ -28,6 +28,14 @@ public class IndexModel(SolicitudesService solicitudes, SalasService salas) : Pa
     [TempData]
     public string? Mensaje { get; set; }
 
+    /// <summary>Folio de la cirugía recién programada, para abrir el siguiente paso con él.</summary>
+    [TempData]
+    public string? FolioProgramado { get; set; }
+
+    public AvisoExito? Aviso => Mensaje is null
+        ? null
+        : Navegacion.Aviso(Mensaje, PageContext.ActionDescriptor.ViewEnginePath, FolioProgramado, User);
+
     /// <summary>Solo el cirujano ve el formulario de programación; la API lo vuelve a revisar.</summary>
     public bool PuedeProgramar => User.IsInRole(Constantes.RolCirujano);
 
@@ -58,6 +66,7 @@ public class IndexModel(SolicitudesService solicitudes, SalasService salas) : Pa
         }
 
         var resultado = await solicitudes.ProgramarAsync(programacion, cancelacion);
+        FolioProgramado = resultado.Valor?.FolioCirugia;
         var mensaje = resultado.Valor is { } cirugia ? Programada(cirugia, programacion.ClaveSala) : string.Empty;
         return await ResponderAsync(resultado.Errores, mensaje, cancelacion);
     }

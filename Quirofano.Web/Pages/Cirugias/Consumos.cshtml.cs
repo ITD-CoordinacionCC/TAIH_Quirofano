@@ -11,12 +11,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel de los consumos (QX-10): la circulante busca la cirugía y registra material,
 /// medicamentos o unidades de sangre. La API avisa a Almacén o a Banco de Sangre.
 /// </summary>
-public class ConsumosPageModel(CirugiasService cirugias) : PageModel
+public class ConsumosPageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     public ConsumosCirugiaModel? Cirugia { get; private set; }
 
     /// <summary>Se registra con la cirugía en curso o terminada (la API lo vuelve a validar).</summary>
@@ -30,9 +26,6 @@ public class ConsumosPageModel(CirugiasService cirugias) : PageModel
     public ConsumoForm Consumo { get; private set; } = new();
 
     public List<string> Errores { get; private set; } = [];
-
-    [TempData]
-    public string? Mensaje { get; set; }
 
     public async Task OnGetAsync(CancellationToken cancelacion)
     {
@@ -50,7 +43,7 @@ public class ConsumosPageModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.RegistrarConsumoAsync(consumo, cancelacion);
+        var resultado = await Cirugias.RegistrarConsumoAsync(consumo, cancelacion);
         if (resultado.Valor is { } registrado)
         {
             Mensaje = $"Se registró el consumo de {Detalle(registrado)} en la cirugía {registrado.FolioCirugia}.";
@@ -79,7 +72,7 @@ public class ConsumosPageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarConsumosAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarConsumosAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
     }

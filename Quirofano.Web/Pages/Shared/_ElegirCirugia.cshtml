@@ -1,0 +1,31 @@
+@model Quirofano.Web.Pages.Cirugias.PaginaCirugia
+
+<div class="card card-body bg-light mb-3">
+    @if (Model.CirugiasDelDia.Count > 0)
+    {
+        <form method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-12 col-md-9">
+                <label class="form-label" for="folio-del-dia">Cirugías del programa de hoy</label>
+                <select class="form-select" id="folio-del-dia" name="folio">
+                    @foreach (var cirugia in Model.CirugiasDelDia)
+                    {
+                        <option value="@cirugia.FolioCirugia" selected="@(cirugia.FolioCirugia == Model.Folio)">@cirugia.Etiqueta</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Elegir</button>
+            </div>
+        </form>
+    }
+    <form method="get" class="row g-2">
+        <div class="col-12 col-md-9">
+            <label class="form-label" for="folio">Folio de la cirugía</label>
+            <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
+            <div class="form-text">Escribe el folio si la cirugía no está en la lista de hoy, como QX-2026-000031.</div>
+        </div>
+        <div class="col-12 col-md-3 pt-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100 mt-md-4">Buscar</button>
+        </div>
+    </form>
+</div>

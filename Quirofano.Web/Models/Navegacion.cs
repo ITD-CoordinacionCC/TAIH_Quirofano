@@ -13,6 +13,12 @@ public sealed record PaginaMenu(string Pagina, string Titulo, string Descripcion
         : string.Join(", ", Roles.Select(Navegacion.NombreRol));
 }
 
+/// <summary>
+/// Lo que se muestra después de una acción: el mensaje, la página del siguiente paso con su folio y,
+/// si antes hay un paso que hace otro rol, cuál es.
+/// </summary>
+public sealed record AvisoExito(string Mensaje, PaginaMenu Siguiente, string? Folio, PaginaMenu? DeOtro);
+
 /// <summary>Un grupo del menú.</summary>
 public sealed record EtapaMenu(string Titulo, List<PaginaMenu> Paginas);
 
@@ -107,6 +113,19 @@ public static class Navegacion
         [Solicitudes, Equipo, Verificacion, CirugiaSegura, Anestesia, Sangre, Medicamentos, Imagen, Consumos, Incidencias, Nota, Entrega];
 
     public static string NombreRol(string rol) => NombresRol.GetValueOrDefault(rol, rol);
+
+    /// <summary>
+    /// El siguiente paso es la página que sigue en el recorrido y que el rol puede usar. Sin folio, o
+    /// cuando ya no le queda ninguna, es el programa del día.
+    /// </summary>
+    public static AvisoExito Aviso(string mensaje, string paginaActual, string? folio, ClaimsPrincipal usuario)
+    {
+        var posicion = Recorrido.FindIndex(p => p.Pagina == paginaActual);
+        var pendientes = folio is null || posicion < 0 ? [] : Recorrido.Skip(posicion + 1).ToList();
+        var siguiente = pendientes.Find(p => p.Permite(usuario));
+        var inmediato = pendientes.FirstOrDefault();
+        return new AvisoExito(mensaje, siguiente ?? Programa, siguiente is null ? null : folio, inmediato == siguiente ? null : inmediato);
+    }
 
     /// <summary>El menú de la sesión: solo las páginas que su rol puede usar y las etapas que no quedan vacías.</summary>
     public static List<EtapaMenu> Para(ClaimsPrincipal usuario) =>
