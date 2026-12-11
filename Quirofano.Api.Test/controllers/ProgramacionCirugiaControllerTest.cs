@@ -186,7 +186,7 @@ public class ProgramacionCirugiaControllerTest(QuirofanoApiFactory factory) : IC
         }
     }
 
-    /// <summary>Banco de Sangre recibe una sola cancelación, con la clave de la cirugía como uidCancelacionOrigen.</summary>
+    /// <summary>Banco de Sangre recibe una sola cancelación, con la clave de la cirugía como idOperacionOrigen.</summary>
     private static void AfirmarCancelacionSangre(string folio, string? folioSangre, string motivo)
     {
         if (folioSangre is null)
@@ -197,13 +197,13 @@ public class ProgramacionCirugiaControllerTest(QuirofanoApiFactory factory) : IC
 
         var cancelacion = Assert.Single(ModulosFalsos.CancelacionesSangre[folioSangre]);
         Assert.Equal(motivo, cancelacion.GetProperty("motivo").GetString());
-        Assert.True(Guid.TryParse(cancelacion.GetProperty("uidCancelacionOrigen").GetString(), out _));
+        Assert.True(Guid.TryParse(cancelacion.GetProperty("idOperacionOrigen").GetString(), out _));
         if (folio is MovimientosPrueba.Suspender or MovimientosPrueba.Cancelar)
         {
-            // El pedido urgente (QX-11) se libera por su folio, con su propio uidCancelacionOrigen.
+            // El pedido urgente (QX-11) se libera por su folio, con su propio idOperacionOrigen.
             var adicional = Assert.Single(ModulosFalsos.CancelacionesSangre[MovimientosPrueba.FolioAdicional(folio)]);
             Assert.Equal(motivo, adicional.GetProperty("motivo").GetString());
-            Assert.NotEqual(cancelacion.GetProperty("uidCancelacionOrigen").GetString(), adicional.GetProperty("uidCancelacionOrigen").GetString());
+            Assert.NotEqual(cancelacion.GetProperty("idOperacionOrigen").GetString(), adicional.GetProperty("idOperacionOrigen").GetString());
         }
     }
 

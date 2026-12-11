@@ -6,7 +6,7 @@
     "urlPathTemplate": "/api/v1/solicitudes/{folio}/cancelacion",
     "bodyPatterns": [
       {
-        "matchesJsonPath": "$.uidCancelacionOrigen"
+        "matchesJsonPath": "$.idOperacionOrigen"
       },
       {
         "matchesJsonPath": "$.motivo"

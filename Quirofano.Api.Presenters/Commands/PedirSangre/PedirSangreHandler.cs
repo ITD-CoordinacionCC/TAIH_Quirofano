@@ -11,7 +11,7 @@ namespace Quirofano.Api.Presenters.Commands.PedirSangre;
 /// <summary>
 /// Pide a Banco de Sangre un adicional sobre la reserva de la cirugía (ENV-008) y, si lo recibe,
 /// guarda el pedido con su folio. La clave del pedido es su uidSolicitudOrigen, y después su
-/// uidCancelacionOrigen si la cirugía se suspende o se cancela (QX-04).
+/// idOperacionOrigen si la cirugía se suspende o se cancela (QX-04).
 /// </summary>
 public sealed class PedirSangreHandler(
     IConexiones conexiones, ISangreTransoperatoriaRepository sangre, IBancoSangreCliente bancoSangre, IHoraLocal hora)

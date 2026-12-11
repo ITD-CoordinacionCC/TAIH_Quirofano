@@ -16,5 +16,5 @@ public sealed class CirugiaConReserva
 /// <summary>ENV-008: POST api/v1/solicitudes/{folio}/adicionales, JSON sin "data".</summary>
 public sealed record PedidoAdicionalSangre(Guid UidSolicitudOrigen, string Componente, int Cantidad, string Prioridad);
 
-/// <summary>Un folio de Banco de Sangre de la cirugía y el uidCancelacionOrigen con que se libera (ENV-007).</summary>
+/// <summary>Un folio de Banco de Sangre de la cirugía y el idOperacionOrigen con que se libera (ENV-007).</summary>
 public sealed record FolioSangre(string Folio, Guid Uid);
