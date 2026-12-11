@@ -9,23 +9,31 @@ namespace Quirofano.Api.Infraestructura.services;
 
 /// <summary>
 /// Firma el token de servicio que Quirófano presenta a otros módulos (equipo.md, "Token de
-/// servicio"): HS256 con QX_LLAVE_SERVICIO, sub quirofano, modulo QX y rol SERVICIO.
+/// servicio"): HS256, sub quirofano, modulo QX y rol SERVICIO. Va con QX_LLAVE_SERVICIO y el emisor
+/// de Quirófano, salvo para los módulos de ModulosDestinoLlaveComun, que lo reciben con la llave
+/// común del hospital mientras QX_LLAVE_COMUN tenga valor.
 /// </summary>
-public sealed class GeneradorTokenServicio(IOptions<OpcionesTokenServicio> opciones, TimeProvider reloj)
+public sealed class GeneradorTokenServicio(
+    IOptions<OpcionesTokenServicio> opciones, IOptions<OpcionesLlaveComun> llaveComun, TimeProvider reloj)
 {
     public const string Sujeto = "quirofano";
     public const string Modulo = "QX";
 
     private readonly JsonWebTokenHandler manejador = new();
 
-    public string Generar()
+    /// <param name="moduloDestino">El módulo al que se llama, como en Modulos:&lt;Modulo&gt;.</param>
+    public string Generar(string moduloDestino)
     {
         var servicio = opciones.Value;
+        var comun = llaveComun.Value;
+        var (emisor, audiencia, llave) = comun.FirmaHacia(moduloDestino)
+            ? (comun.Emisor, comun.Audiencia, comun.Llave)
+            : (servicio.Emisor, servicio.Audiencia, servicio.Llave);
         var ahora = reloj.GetUtcNow().UtcDateTime;
         return manejador.CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = servicio.Emisor,
-            Audience = servicio.Audiencia,
+            Issuer = emisor,
+            Audience = audiencia,
             Claims = new Dictionary<string, object>
             {
                 [JwtRegisteredClaimNames.Sub] = Sujeto,
@@ -36,7 +44,7 @@ public sealed class GeneradorTokenServicio(IOptions<OpcionesTokenServicio> opcio
             NotBefore = ahora,
             Expires = ahora.AddMinutes(servicio.VigenciaMinutos),
             SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(servicio.Llave)), SecurityAlgorithms.HmacSha256),
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(llave)), SecurityAlgorithms.HmacSha256),
         });
     }
 }

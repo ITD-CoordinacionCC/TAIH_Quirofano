@@ -21,6 +21,9 @@ namespace Quirofano.Api.Test.Helpers;
 public static class ModulosFalsos
 {
     public const string LlaveServicio = "llave-de-servicio-solo-para-las-pruebas-0123456789";
+
+    /// <summary>Llave común falsa, solo de las pruebas.</summary>
+    public const string LlaveComun = "llave-comun-de-prueba-solo-para-las-pruebas-012345";
     public const string PacienteHospitalizado = "00000000-0000-0000-0000-000000000409";
     public const string PacienteBancoCaido = "00000000-0000-0000-0000-000000000503";
     public const string PacienteBancoSinConexion = "00000000-0000-0000-0000-000000000504";
@@ -174,20 +177,23 @@ public static class ModulosFalsos
         });
     }
 
-    /// <summary>El token de servicio de Quirófano: firmado con su llave, emisor hospital-quirofano y modulo QX.</summary>
-    private static async Task<bool> TokenValidoAsync(HttpRequestMessage peticion)
-    {
-        var token = peticion.Headers.Authorization;
-        if (token?.Scheme != "Bearer")
-        {
-            return false;
-        }
+    /// <summary>
+    /// El token de servicio de Quirófano: con su llave y emisor hospital-quirofano o, para los módulos
+    /// que la aceptan, con la llave común y emisor hospital-seguridad.
+    /// </summary>
+    private static async Task<bool> TokenValidoAsync(HttpRequestMessage peticion) =>
+        peticion.Headers.Authorization is { Scheme: "Bearer", Parameter: { } token }
+        && (await TokenDeQuirofanoAsync(token, "hospital-quirofano", LlaveServicio)
+            || await TokenDeQuirofanoAsync(token, "hospital-seguridad", LlaveComun));
 
-        var validacion = await new JsonWebTokenHandler().ValidateTokenAsync(token.Parameter, new TokenValidationParameters
+    /// <summary>Firmado con esa llave y ese emisor, audiencia hospital-api, modulo QX y rol SERVICIO.</summary>
+    public static async Task<bool> TokenDeQuirofanoAsync(string token, string emisor, string llave)
+    {
+        var validacion = await new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
         {
-            ValidIssuer = "hospital-quirofano",
+            ValidIssuer = emisor,
             ValidAudience = "hospital-api",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(LlaveServicio)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(llave)),
             ValidateLifetime = false,
         });
         return validacion.IsValid
