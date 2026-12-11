@@ -43,7 +43,7 @@ public static class ReglasMovimientos
 
     /// <summary>
     /// QX-04.2 y QX-04.3: Banco de Sangre libera la reserva y cada pedido urgente (QX-11), uno por
-    /// folio (ENV-007). Cada folio va con su propio uidCancelacionOrigen fijo, así que un reintento
+    /// folio (ENV-007). Cada folio va con su propio idOperacionOrigen fijo, así que un reintento
     /// no se duplica. Se detiene en el primero que no confirma. Sin folios no hay nada que liberar.
     /// </summary>
     public static async Task<bool> LiberarSangreAsync(

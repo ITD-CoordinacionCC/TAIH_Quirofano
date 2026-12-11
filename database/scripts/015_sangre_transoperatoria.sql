@@ -1,6 +1,6 @@
 -- QX-11: pedidos urgentes de sangre durante la cirugía, además de la reserva (ENV-008). Cada
 -- pedido tiene su propio folio de Banco de Sangre; su clave es el uidSolicitudOrigen que se manda
--- y el uidCancelacionOrigen con que se libera al suspender o cancelar la cirugía (QX-04, ENV-007).
+-- y el idOperacionOrigen con que se libera al suspender o cancelar la cirugía (QX-04, ENV-007).
 
 CREATE TABLE pedidos_sangre_adicionales (
     id                 bigint       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

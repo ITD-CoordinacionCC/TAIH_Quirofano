@@ -311,7 +311,7 @@ public static class ModulosFalsos
             {
                 FolioSangreCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
                 FolioSangreEntregada => Json(HttpStatusCode.Conflict, """{"errors":[]}"""),
-                _ when !Texto(cuerpo, "uidCancelacionOrigen") || !Texto(cuerpo, "motivo") => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                _ when !Texto(cuerpo, "idOperacionOrigen") || !Texto(cuerpo, "motivo") => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
                 _ => Json(HttpStatusCode.OK, $$"""{"folio":"{{folio}}","estado":"cancelada"}"""),
             };
         }
