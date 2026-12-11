@@ -7,6 +7,9 @@ namespace Quirofano.Api.Domain.Entidades;
 public sealed class Cirugia
 {
     public const string Tabla = "cirugias";
+
+    /// <summary>Consecutivo de las incidencias de la cirugía (QX-14).</summary>
+    public static readonly Columna ColumnaUltimoNumeroIncidencia = new("ultimo_numero_incidencia", DbType.Int32, 4);
     public const string SecuenciaFolio = "cirugias_folio_seq";
 
     public static readonly Columna ColumnaId = new("id", DbType.Int64, 8);

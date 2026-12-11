@@ -15,6 +15,9 @@ public sealed record MedicamentoNota(string Nombre, string Dosis, string Via);
 
 public sealed record EventoNota(DateTime Hora, string Descripcion);
 
+/// <summary>contenido de una incidencia (ENV-002, QX-14.1).</summary>
+public sealed record IncidenciaContenido(string TipoIncidencia, string Descripcion, DateTime FechaHora);
+
 /// <summary>contenido de la nota postoperatoria (ENV-002, QX-09.1).</summary>
 public sealed record NotaPostoperatoriaContenido(
     string ProcedimientoRealizado,

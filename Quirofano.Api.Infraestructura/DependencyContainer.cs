@@ -37,6 +37,7 @@ public static class DependencyContainer
         services.AddScoped<IRequisicionesRepository, RequisicionesRepository>();
         services.AddScoped<IAccesosRepository, AccesosRepository>();
         services.AddScoped<IDespachosRepository, DespachosRepository>();
+        services.AddScoped<IIncidenciasRepository, IncidenciasRepository>();
         services.AddScoped<IAntecedentesPreoperatorios, AntecedentesPreoperatoriosService>();
         services.AddClientesModulos(configuracion);
         services.AddSingleton<IHoraLocal, HoraLocal>();
