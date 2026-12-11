@@ -31,9 +31,6 @@ public static class DependencyContainer
     private const string PrefijoBearer = "Bearer ";
     private const string RutaExterna = "/api/externa";
 
-    /// <summary>Tipo de claim que ningún token trae: con él, la identidad no tiene ningún rol.</summary>
-    private const string SinRol = "sin-rol";
-
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuracion)
     {
         services.AddControllers().ConfigureApiBehaviorOptions(opciones =>
@@ -72,7 +69,7 @@ public static class DependencyContainer
                 opciones.Events = Respuestas();
                 opciones.Events.OnTokenValidated = contexto =>
                 {
-                    LimitarAModulosPermitidos(contexto, comun.Value.Modulos);
+                    contexto.Principal = IdentidadDeLlaveComun(contexto, comun.Value.Modulos);
                     return Task.CompletedTask;
                 };
             });
@@ -118,21 +115,26 @@ public static class DependencyContainer
     }
 
     /// <summary>
-    /// Un token de la llave común solo tiene rol si es de servicio y trae exactamente un claim
-    /// modulo, de ModulosLlaveComun; si no, está autenticado pero ninguna política lo deja pasar
-    /// (403). Con varios módulos, las políticas aceptarían cualquiera de ellos.
+    /// La identidad de un token de la llave común se arma de nuevo, y del token solo toma el sub.
+    /// Recibe el rol SERVICIO y su módulo si trae ese rol y un solo claim de módulo, escrito como
+    /// sea, con un módulo de ModulosLlaveComun; si no, queda sin rol y ninguna política la deja
+    /// pasar (403). Ningún otro claim llega a los permisos ni a la bitácora: las políticas comparan
+    /// los nombres sin distinguir mayúsculas y el lector del token sí las distingue.
     /// </summary>
-    private static void LimitarAModulosPermitidos(TokenValidatedContext contexto, List<string> modulos)
+    private static ClaimsPrincipal IdentidadDeLlaveComun(TokenValidatedContext contexto, List<string> modulos)
     {
-        var identidad = (ClaimsIdentity)contexto.Principal!.Identity!;
-        var permitido = identidad.HasClaim(Claims.Rol, Roles.Servicio)
-            && identidad.FindAll(Claims.Modulo).ToList() is [var unico]
-            && modulos.Contains(unico.Value);
-        if (!permitido)
+        var delToken = contexto.Principal!.Claims.ToList();
+        var claims = delToken.Where(c => c.Type == JwtRegisteredClaimNames.Sub).Take(1).ToList();
+        var suModulo = delToken.Where(c => string.Equals(c.Type, Claims.Modulo, StringComparison.OrdinalIgnoreCase)).ToList();
+        var esServicio = delToken.Exists(c => c.Type == Claims.Rol && c.Value == Roles.Servicio);
+        if (esServicio && suModulo is [var unico] && modulos.Contains(unico.Value))
         {
-            contexto.Principal = new ClaimsPrincipal(
-                new ClaimsIdentity(identidad.Claims, identidad.AuthenticationType, identidad.NameClaimType, SinRol));
+            claims.Add(new Claim(Claims.Rol, Roles.Servicio));
+            claims.Add(new Claim(Claims.Modulo, unico.Value));
         }
+
+        return new ClaimsPrincipal(
+            new ClaimsIdentity(claims, contexto.Scheme.Name, JwtRegisteredClaimNames.Sub, Claims.Rol));
     }
 
     private static void ConfigurarToken(JwtBearerOptions opciones, FirmaEsperada firma, TimeProvider reloj)

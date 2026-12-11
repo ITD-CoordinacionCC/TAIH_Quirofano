@@ -16,6 +16,8 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
 {
     private const string Procedimientos = "/api/externa/v1/procedimientos";
     private const string Solicitud = "/api/externa/v1/solicitudes-cirugia";
+    private const string Programa = "/api/externa/v1/cirugias?fecha=2026-12-10";
+    private const string Bitacora = "/api/externa/v1/bitacora-accesos?desde=2026-12-10T00:00:00&hasta=2026-12-10T23:59:59";
 
     /// <summary>Un token válido de Consulta Externa entra a sus endpoints, aunque su sub sea largo.</summary>
     [Theory]
@@ -43,8 +45,9 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
     [InlineData("", Roles.Servicio, "GET", Procedimientos)]
     [InlineData("CE", Roles.Jefe, "GET", Procedimientos)]
     [InlineData("CE", Roles.Servicio, "GET", "/api/externa/v1/bitacora-accesos")]
-    [InlineData("CE,TS", Roles.Servicio, "GET", "/api/externa/v1/cirugias?fecha=2026-12-10")]
-    [InlineData("CE,SEG", Roles.Servicio, "GET", "/api/externa/v1/bitacora-accesos?desde=2026-12-01&hasta=2026-12-10")]
+    [InlineData("CE,TS", Roles.Servicio, "GET", Programa)]
+    [InlineData("CE,SEG", Roles.Servicio, "GET", Bitacora)]
+    [InlineData("CE", "QX_JEFE,QX_CIRUJANO", "GET", Procedimientos)]
     [InlineData("URG,CE", Roles.Servicio, "GET", Procedimientos)]
     [InlineData("CE,CE", Roles.Servicio, "GET", Procedimientos)]
     public async Task TokenComun_SinPermiso_403(string modulo, string rol, string metodo, string ruta)
@@ -58,6 +61,75 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
         Assert.Equal(HttpStatusCode.Forbidden, respuesta.StatusCode);
         Assert.Contains(CodigosError.SinPermiso, await respuesta.Content.ReadAsStringAsync());
         Assert.Equal(antes, await FotoBaseDatos.TomarAsync(factory.Conexion));
+    }
+
+    /// <summary>
+    /// Un segundo claim de módulo, se escriba como se escriba, deja al token sin rol: ni lee la
+    /// bitácora de accesos ni el programa del día, y queda registrado sin rol.
+    /// </summary>
+    [Theory]
+    [InlineData("ce-con-Modulo-seg", "Modulo", "SEG", Bitacora)]
+    [InlineData("ce-con-MODULO-seg", "MODULO", "SEG", Bitacora)]
+    [InlineData("ce-con-Modulo-ts", "Modulo", "TS", Programa)]
+    [InlineData("ce-con-MODULO-ts", "MODULO", "TS", Programa)]
+    [InlineData("ce-repetido", "mOdUlO", "CE", Procedimientos)]
+    public async Task TokenComun_ConOtroClaimDeModulo_403(string sujeto, string nombre, string valor, string ruta)
+    {
+        using var cliente = Cliente(factory, new TokenComun { Sujeto = sujeto, OtroNombre = nombre, OtroValor = valor });
+
+        using var respuesta = await cliente.GetAsync(ruta);
+
+        Assert.Equal(HttpStatusCode.Forbidden, respuesta.StatusCode);
+        Assert.Contains(CodigosError.SinPermiso, await respuesta.Content.ReadAsStringAsync());
+        Assert.Equal(["null"], await AccesosRegistrados.RolesDeAsync(factory, sujeto));
+    }
+
+    /// <summary>
+    /// Del token solo pasan el sub, el rol SERVICIO y el módulo validado: los roles de más no llegan
+    /// a la bitácora, y un único módulo vale aunque su nombre venga con mayúsculas.
+    /// </summary>
+    [Theory]
+    [InlineData("ce-con-roles-extra", "modulo", "QX_JEFE,SERVICIO", null, null)]
+    [InlineData("ce-con-Rol-extra", "modulo", Roles.Servicio, "Rol", Roles.Jefe)]
+    [InlineData("ce-con-ROL-extra", "modulo", Roles.Servicio, "ROL", Roles.Jefe)]
+    [InlineData("ce-escrito-MODULO", "MODULO", Roles.Servicio, null, null)]
+    public async Task TokenComun_ConClaimsDeMas_SoloEntraComoServicio(
+        string sujeto, string nombreModulo, string roles, string? otroNombre, string? otroValor)
+    {
+        using var cliente = Cliente(factory, new TokenComun
+        {
+            Sujeto = sujeto,
+            NombreModulo = nombreModulo,
+            Rol = roles,
+            OtroNombre = otroNombre,
+            OtroValor = otroValor,
+        });
+
+        using var respuesta = await cliente.GetAsync(Procedimientos);
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.Equal([Roles.Servicio], await AccesosRegistrados.RolesDeAsync(factory, sujeto));
+    }
+
+    /// <summary>Con la clave modulo repetida en el contenido del token, tampoco se llega a lo de otro módulo.</summary>
+    [Theory]
+    [InlineData("CE", "SEG", Bitacora)]
+    [InlineData("SEG", "CE", Bitacora)]
+    [InlineData("CE", "TS", Programa)]
+    [InlineData("TS", "CE", Programa)]
+    public async Task TokenComun_ConLaClaveRepetida_NoEntra(string primero, string segundo, string ruta)
+    {
+        var desde = Reloj.Inicio.ToUnixTimeSeconds();
+        using var cliente = factory.CreateClient();
+        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, TokenComun.FirmarContenido(
+            $$"""
+            {"iss":"hospital-seguridad","aud":"hospital-api","sub":"ce-clave-repetida","rol":"SERVICIO",
+             "modulo":"{{primero}}","modulo":"{{segundo}}","nbf":{{desde}},"exp":{{desde + 3600}}}
+            """));
+
+        using var respuesta = await cliente.GetAsync(ruta);
+
+        Assert.Contains(respuesta.StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
     }
 
     /// <summary>401 con otra firma, otro emisor, otra audiencia o un token vencido.</summary>

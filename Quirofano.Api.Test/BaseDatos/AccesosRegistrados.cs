@@ -19,6 +19,25 @@ public static class AccesosRegistrados
         ORDER BY {AccesoApi.ColumnaId.Nombre}
         """;
 
+    /// <summary>El rol con que quedó cada petición de un usuario, con "null" si se registró sin rol.</summary>
+    public static async Task<List<string>> RolesDeAsync(QuirofanoApiFactory factory, string usuario)
+    {
+        await using var conexion = new NpgsqlConnection(factory.Conexion);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            $"SELECT coalesce({AccesoApi.ColumnaRol.Nombre}, '{Nulo}') FROM {AccesoApi.Tabla} WHERE {AccesoApi.ColumnaUsuario.Nombre} = @usuario",
+            conexion);
+        comando.Parameters.AddWithValue("usuario", usuario);
+        await using var lector = await comando.ExecuteReaderAsync();
+        var roles = new List<string>();
+        while (await lector.ReadAsync())
+        {
+            roles.Add(lector.GetString(0));
+        }
+
+        return roles;
+    }
+
     /// <summary>Cada fila como "fecha|usuario|rol|método|ruta|código", con "null" donde no hay dato.</summary>
     public static async Task<List<string>> ConsultarAsync(QuirofanoApiFactory factory, string ip)
     {

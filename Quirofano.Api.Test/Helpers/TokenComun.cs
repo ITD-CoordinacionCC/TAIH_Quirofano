@@ -12,7 +12,16 @@ public sealed record TokenComun
     /// <summary>El claim modulo; varios separados por comas van como varios claims.</summary>
     public string Modulo { get; init; } = "CE";
 
+    /// <summary>El nombre con que va el claim del módulo.</summary>
+    public string NombreModulo { get; init; } = Claims.Modulo;
+
+    /// <summary>El claim rol; varios separados por comas van como varios claims.</summary>
     public string Rol { get; init; } = Roles.Servicio;
+
+    /// <summary>Nombre y valor de un claim de más; sin nombre, el token no lo lleva.</summary>
+    public string? OtroNombre { get; init; }
+
+    public string? OtroValor { get; init; }
 
     public string Emisor { get; init; } = "hospital-seguridad";
 
@@ -28,22 +37,35 @@ public sealed record TokenComun
     public string Firmar()
     {
         var desde = Reloj.Inicio.AddMinutes(-EmitidoHaceMinutos).UtcDateTime;
-        var modulos = Modulo.Split(',');
+        var claims = new Dictionary<string, object>
+        {
+            [JwtRegisteredClaimNames.Sub] = Sujeto,
+            [NombreModulo] = UnoOVarios(Modulo),
+            [Claims.Rol] = UnoOVarios(Rol),
+        };
+        if (OtroNombre is not null)
+        {
+            claims[OtroNombre] = OtroValor!;
+        }
+
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = Emisor,
             Audience = Audiencia,
-            Claims = new Dictionary<string, object>
-            {
-                [JwtRegisteredClaimNames.Sub] = Sujeto,
-                [Claims.Modulo] = modulos is [var unico] ? unico : modulos,
-                [Claims.Rol] = Rol,
-            },
+            Claims = claims,
             IssuedAt = desde,
             NotBefore = desde,
             Expires = desde.AddHours(1),
-            SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Llave)), SecurityAlgorithms.HmacSha256),
+            SigningCredentials = Credenciales(Llave),
         });
     }
+
+    /// <summary>Firma con la llave común un contenido escrito a mano, por ejemplo con claves repetidas.</summary>
+    public static string FirmarContenido(string json) =>
+        new JsonWebTokenHandler().CreateToken(json, Credenciales(QuirofanoApiLlaveComunFactory.LlaveComun));
+
+    private static SigningCredentials Credenciales(string llave) =>
+        new(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(llave)), SecurityAlgorithms.HmacSha256);
+
+    private static object UnoOVarios(string valores) => valores.Split(',') is [var unico] ? unico : valores.Split(',');
 }
