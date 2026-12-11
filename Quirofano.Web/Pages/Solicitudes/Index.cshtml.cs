@@ -8,7 +8,8 @@ namespace Quirofano.Web.Pages.Solicitudes;
 
 /// <summary>
 /// ViewModel de las solicitudes pendientes: el jefe o el cirujano rechazan una con su motivo
-/// (QX-02.5) y el cirujano la programa en una sala (QX-03).
+/// (QX-02.5) y el cirujano la programa en una sala (QX-03). La lista llega ordenada por prioridad
+/// (QX-21.1); al programar una emergencia, el mensaje dice qué cirugías se recorrieron (QX-21.2).
 /// </summary>
 public class IndexModel(SolicitudesService solicitudes, SalasService salas) : PageModel
 {
@@ -57,13 +58,19 @@ public class IndexModel(SolicitudesService solicitudes, SalasService salas) : Pa
         }
 
         var resultado = await solicitudes.ProgramarAsync(programacion, cancelacion);
-        var cirugia = resultado.Valor;
-        var mensaje = cirugia is null
-            ? string.Empty
-            : string.Create(CultureInfo.InvariantCulture,
-                $"Se programó la cirugía {cirugia.FolioCirugia} en {cirugia.ClaveSala}, de {cirugia.InicioProgramado.ToString(FormatoHora, CultureInfo.InvariantCulture)} a {cirugia.FinProgramado.ToString(FormatoHora, CultureInfo.InvariantCulture)}.");
+        var mensaje = resultado.Valor is { } cirugia ? Programada(cirugia) : string.Empty;
         return await ResponderAsync(resultado.Errores, mensaje, cancelacion);
     }
+
+    /// <summary>"Se programó la cirugía ... Se recorrieron por la emergencia: QX-... a 2027-03-10 10:00."</summary>
+    private static string Programada(CirugiaModel cirugia)
+    {
+        var mensaje = $"Se programó la cirugía {cirugia.FolioCirugia} en {cirugia.ClaveSala}, de {Hora(cirugia.InicioProgramado)} a {Hora(cirugia.FinProgramado)}.";
+        var retrasadas = string.Join(", ", cirugia.Retrasadas.Select(r => $"{r.FolioCirugia} a {Hora(r.InicioProgramado)}"));
+        return cirugia.Retrasadas.Count == 0 ? mensaje : $"{mensaje} Se recorrieron por la emergencia: {retrasadas}.";
+    }
+
+    private static string Hora(DateTime hora) => hora.ToString(FormatoHora, CultureInfo.InvariantCulture);
 
     /// <summary>Con éxito vuelve a la lista con un mensaje; con error, muestra los mensajes de la API.</summary>
     private async Task<IActionResult> ResponderAsync(List<string> errores, string mensaje, CancellationToken cancelacion)

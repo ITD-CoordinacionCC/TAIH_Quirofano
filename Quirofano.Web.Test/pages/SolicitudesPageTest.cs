@@ -79,6 +79,29 @@ public class SolicitudesPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         Assert.DoesNotContain($"{folio} ·", html);
     }
 
+    /// <summary>
+    /// QX-21.1 y QX-21.2: la solicitud muestra su prioridad del árbol; al programar una emergencia
+    /// en una sala ocupada, el mensaje dice qué cirugía se recorrió y a qué hora.
+    /// </summary>
+    [Theory]
+    [InlineData(PrioridadWebPrueba.Emergencia, PrioridadWebPrueba.Sala, "2027-03-10T09:00",
+        "Prioridad</dt>", "2 · Emergencia", "Se recorrieron por la emergencia: " + PrioridadWebPrueba.Electiva + " a 2027-03-10 10:00.")]
+    public async Task Programar_Emergencia_MuestraLaPrioridadYLosRetrasos(
+        string folio, string claveSala, string inicio, string etiqueta, string prioridad, string mensajeEsperado)
+    {
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano);
+        var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.Solicitudes);
+        Assert.Contains(etiqueta, antes);
+        Assert.Contains(prioridad, antes);
+
+        using var respuesta = await ProgramarAsync(cliente, folio, claveSala, inicio);
+
+        Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
+        var html = await WebCliente.LeerPaginaAsync(cliente, respuesta.Headers.Location!.OriginalString);
+        Assert.Contains(mensajeEsperado, html);
+        Assert.DoesNotContain($"{folio} ·", html);
+    }
+
     /// <summary>QX-03: sin inicio, con un inicio en el pasado o con una sala que no existe, la página muestra el error.</summary>
     [Theory]
     [InlineData("SALA-01", "", "La fecha y hora de inicio son obligatorias.")]
