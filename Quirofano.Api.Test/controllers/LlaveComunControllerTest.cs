@@ -78,6 +78,23 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
     }
 
+    /// <summary>401, nunca 500, para algo con forma de token que no se puede leer.</summary>
+    [Theory]
+    [InlineData("a.b.c")]
+    [InlineData("eyJhbGciOiJIUzI1NiJ9.no-es-json.firma")]
+    [InlineData("eyJhbGciOiJIUzI1NiJ9.bm8gZXMganNvbg.firma")]
+    [InlineData("eyJhbGciOiJIUzI1NiJ9.W10.firma")]
+    [InlineData("..")]
+    public async Task TokenMalFormado_EnLaApiExterna_401(string token)
+    {
+        using var cliente = factory.CreateClient();
+        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
+
+        using var respuesta = await cliente.GetAsync(Procedimientos);
+
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
+    }
+
     /// <summary>La API interna nunca acepta la llave común, sea cual sea el rol que diga el token.</summary>
     [Theory]
     [InlineData(Roles.Servicio, "GET", "/api/interna/salas")]

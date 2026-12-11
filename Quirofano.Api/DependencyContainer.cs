@@ -98,7 +98,23 @@ public static class DependencyContainer
             ? encabezado[PrefijoBearer.Length..].Trim()
             : string.Empty;
         var manejador = new JsonWebTokenHandler();
-        return manejador.CanReadToken(token) ? manejador.ReadJsonWebToken(token).Issuer : null;
+        return manejador.CanReadToken(token) ? LeerEmisor(manejador, token) : null;
+    }
+
+    /// <summary>
+    /// CanReadToken solo revisa la forma: leer el contenido todavía puede fallar. Entonces regresa
+    /// null, y el esquema propio rechaza el token con 401.
+    /// </summary>
+    private static string? LeerEmisor(JsonWebTokenHandler manejador, string token)
+    {
+        try
+        {
+            return manejador.ReadJsonWebToken(token).Issuer;
+        }
+        catch (Exception error) when (error is ArgumentException or SecurityTokenException)
+        {
+            return null;
+        }
     }
 
     /// <summary>
