@@ -111,6 +111,7 @@ jobs:
           QX_DB_API_PASSWORD: ${{ secrets.QX_DB_API_PASSWORD }}
           QX_JWT_LLAVE: ${{ secrets.QX_JWT_LLAVE }}
           QX_LLAVE_SERVICIO: ${{ secrets.QX_LLAVE_SERVICIO }}
+          QX_LLAVE_COMUN: ${{ secrets.QX_LLAVE_COMUN }}
         run: |
           umask 077
           : > paquete/.env
@@ -118,7 +119,7 @@ jobs:
               QX_DB_PRINCIPAL_PUERTO QX_DB_REPLICA_PUERTO QX_DB_NOMBRE QX_URL_EXPEDIENTE QX_URL_TRABAJO_SOCIAL \
               QX_URL_BANCO_SANGRE QX_URL_FARMACIA QX_URL_ALMACEN QX_URL_PISO QX_URL_IMAGENOLOGIA \
               QX_DB_USUARIO QX_DB_PASSWORD REPLICACION_USUARIO REPLICACION_PASSWORD \
-              QX_DB_API_USUARIO QX_DB_API_PASSWORD QX_JWT_LLAVE QX_LLAVE_SERVICIO; do
+              QX_DB_API_USUARIO QX_DB_API_PASSWORD QX_JWT_LLAVE QX_LLAVE_SERVICIO QX_LLAVE_COMUN; do
             valor="${!nombre}"
             if [[ "$valor" == *"'"* || "$valor" == *$'\n'* ]]; then
               echo "::error::$nombre no puede tener comillas simples ni saltos de línea."

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using MediatR;
@@ -25,6 +26,10 @@ public static class DependencyContainer
     private const string PrefijoIp = "ip:";
     private const string PrefijoUsuario = "usuario:";
     private const string PrefijoCuenta = "|cuenta:";
+    private const string EsquemaPorEmisor = "PorEmisor";
+    private const string EsquemaLlaveComun = "LlaveComun";
+    private const string PrefijoBearer = "Bearer ";
+    private const string RutaExterna = "/api/externa";
 
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuracion)
     {
@@ -41,41 +46,131 @@ public static class DependencyContainer
         return services;
     }
 
+    /// <summary>
+    /// Los tokens propios (POST api/auth/token) valen en toda la API. Los de la llave común, solo en
+    /// la API externa (ver <see cref="OpcionesLlaveComun"/>).
+    /// </summary>
     private static void AddAutenticacion(this IServiceCollection services)
     {
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddAuthentication(EsquemaPorEmisor)
+            .AddPolicyScheme(EsquemaPorEmisor, null, opciones => opciones.ForwardDefaultSelector = ElegirEsquema)
+            .AddJwtBearer()
+            .AddJwtBearer(EsquemaLlaveComun, _ => { });
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<OpcionesJwt>, TimeProvider>((opciones, jwt, reloj) =>
             {
-                opciones.MapInboundClaims = false;
-                opciones.TokenValidationParameters = new TokenValidationParameters
+                ConfigurarToken(opciones, new FirmaEsperada(jwt.Value.Emisor, jwt.Value.Audiencia, jwt.Value.Llave), reloj);
+                opciones.Events = Respuestas();
+            });
+        services.AddOptions<JwtBearerOptions>(EsquemaLlaveComun)
+            .Configure<IOptions<OpcionesLlaveComun>, TimeProvider>((opciones, comun, reloj) =>
+            {
+                ConfigurarToken(opciones, new FirmaEsperada(comun.Value.Emisor, comun.Value.Audiencia, comun.Value.Llave), reloj);
+                opciones.Events = Respuestas();
+                opciones.Events.OnTokenValidated = contexto =>
                 {
-                    ValidIssuer = jwt.Value.Emisor,
-                    ValidAudience = jwt.Value.Audiencia,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.Llave)),
-                    ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-                    NameClaimType = JwtRegisteredClaimNames.Sub,
-                    RoleClaimType = Claims.Rol,
-                    LifetimeValidator = (desde, hasta, _, _) => EstaVigente(desde, hasta, reloj.GetUtcNow().UtcDateTime),
-                };
-                opciones.Events = new JwtBearerEvents
-                {
-                    OnChallenge = async contexto =>
-                    {
-                        contexto.HandleResponse();
-                        contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                        await contexto.Response.WriteAsJsonAsync(RespuestasError.Crear(
-                            StatusCodes.Status401Unauthorized, CodigosError.TokenRequerido, Mensajes.SinToken));
-                    },
-                    OnForbidden = async contexto =>
-                    {
-                        contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
-                        await contexto.Response.WriteAsJsonAsync(RespuestasError.Crear(
-                            contexto.HttpContext, StatusCodes.Status403Forbidden, CodigosError.SinPermiso, Mensajes.SinPermiso));
-                    },
+                    contexto.Principal = IdentidadDeLlaveComun(contexto, comun.Value.Modulos);
+                    return Task.CompletedTask;
                 };
             });
     }
+
+    /// <summary>
+    /// El esquema de la llave común solo se usa si está encendido, la ruta es de la API externa y
+    /// el token dice venir de su emisor; ahí se comprueba la firma. Todo lo demás va con el propio.
+    /// </summary>
+    private static string ElegirEsquema(HttpContext contexto)
+    {
+        var comun = contexto.RequestServices.GetRequiredService<IOptions<OpcionesLlaveComun>>().Value;
+        return comun.Activa && contexto.Request.Path.StartsWithSegments(RutaExterna) && Emisor(contexto) == comun.Emisor
+            ? EsquemaLlaveComun
+            : JwtBearerDefaults.AuthenticationScheme;
+    }
+
+    /// <summary>El emisor que declara el token, sin validar todavía; null si no hay un token legible.</summary>
+    private static string? Emisor(HttpContext contexto)
+    {
+        var encabezado = $"{contexto.Request.Headers.Authorization}";
+        var token = encabezado.StartsWith(PrefijoBearer, StringComparison.OrdinalIgnoreCase)
+            ? encabezado[PrefijoBearer.Length..].Trim()
+            : string.Empty;
+        var manejador = new JsonWebTokenHandler();
+        return manejador.CanReadToken(token) ? LeerEmisor(manejador, token) : null;
+    }
+
+    /// <summary>
+    /// CanReadToken solo revisa la forma: leer el contenido todavía puede fallar. Entonces regresa
+    /// null, y el esquema propio rechaza el token con 401.
+    /// </summary>
+    private static string? LeerEmisor(JsonWebTokenHandler manejador, string token)
+    {
+        try
+        {
+            return manejador.ReadJsonWebToken(token).Issuer;
+        }
+        catch (Exception error) when (error is ArgumentException or SecurityTokenException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// La identidad de un token de la llave común se arma de nuevo, y del token solo toma el sub.
+    /// Recibe el rol SERVICIO y su módulo si trae ese rol y un solo claim de módulo, escrito como
+    /// sea, con un módulo de ModulosLlaveComun; si no, queda sin rol y ninguna política la deja
+    /// pasar (403). Ningún otro claim llega a los permisos ni a la bitácora: las políticas comparan
+    /// los nombres sin distinguir mayúsculas y el lector del token sí las distingue.
+    /// </summary>
+    private static ClaimsPrincipal IdentidadDeLlaveComun(TokenValidatedContext contexto, List<string> modulos)
+    {
+        var delToken = contexto.Principal!.Claims.ToList();
+        var claims = delToken.Where(c => c.Type == JwtRegisteredClaimNames.Sub).Take(1).ToList();
+        var suModulo = delToken.Where(c => string.Equals(c.Type, Claims.Modulo, StringComparison.OrdinalIgnoreCase)).ToList();
+        var esServicio = delToken.Exists(c => c.Type == Claims.Rol && c.Value == Roles.Servicio);
+        if (esServicio && suModulo is [var unico] && modulos.Contains(unico.Value))
+        {
+            claims.Add(new Claim(Claims.Rol, Roles.Servicio));
+            claims.Add(new Claim(Claims.Modulo, unico.Value));
+        }
+
+        return new ClaimsPrincipal(
+            new ClaimsIdentity(claims, contexto.Scheme.Name, JwtRegisteredClaimNames.Sub, Claims.Rol));
+    }
+
+    private static void ConfigurarToken(JwtBearerOptions opciones, FirmaEsperada firma, TimeProvider reloj)
+    {
+        opciones.MapInboundClaims = false;
+        opciones.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = firma.Emisor,
+            ValidAudience = firma.Audiencia,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(firma.Llave)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            NameClaimType = JwtRegisteredClaimNames.Sub,
+            RoleClaimType = Claims.Rol,
+            LifetimeValidator = (desde, hasta, _, _) => EstaVigente(desde, hasta, reloj.GetUtcNow().UtcDateTime),
+        };
+    }
+
+    /// <summary>401 y 403 con el formato de errores, iguales para los dos esquemas.</summary>
+    private static JwtBearerEvents Respuestas() => new()
+    {
+        OnChallenge = async contexto =>
+        {
+            contexto.HandleResponse();
+            contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await contexto.Response.WriteAsJsonAsync(RespuestasError.Crear(
+                StatusCodes.Status401Unauthorized, CodigosError.TokenRequerido, Mensajes.SinToken));
+        },
+        OnForbidden = async contexto =>
+        {
+            contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await contexto.Response.WriteAsJsonAsync(RespuestasError.Crear(
+                contexto.HttpContext, StatusCodes.Status403Forbidden, CodigosError.SinPermiso, Mensajes.SinPermiso));
+        },
+    };
+
+    private sealed record FirmaEsperada(string Emisor, string Audiencia, string Llave);
 
     private static bool EstaVigente(DateTime? desde, DateTime? hasta, DateTime ahora) =>
         desde.GetValueOrDefault(DateTime.MaxValue) <= ahora && ahora < hasta.GetValueOrDefault(DateTime.MinValue);
