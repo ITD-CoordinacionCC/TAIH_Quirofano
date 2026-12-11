@@ -58,6 +58,16 @@ public static class DependencyContainer
     /// <summary>Un HttpClient tipado por módulo consumido, con su URL, su tiempo de espera y el token de servicio.</summary>
     private static void AddClientesModulos(this IServiceCollection services, IConfiguration configuracion)
     {
+        services.AddOptions<OpcionesLlaveComun>()
+            .Bind(configuracion.GetSection(OpcionesLlaveComun.Seccion))
+            .Configure<IConfiguration>((opciones, valores) =>
+            {
+                opciones.Llave = valores[OpcionesLlaveComun.VariableLlave] ?? string.Empty;
+                opciones.Modulos = valores.GetSection(OpcionesLlaveComun.SeccionModulos).Get<List<string>>() ?? [];
+            })
+            .Validate(o => !o.Activa || o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,
+                $"{OpcionesLlaveComun.VariableLlave} debe estar vacía o tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
+            .ValidateOnStart();
         services.AddOptions<OpcionesTokenServicio>()
             .Bind(configuracion.GetSection(OpcionesTokenServicio.Seccion))
             .Validate(o => o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,
