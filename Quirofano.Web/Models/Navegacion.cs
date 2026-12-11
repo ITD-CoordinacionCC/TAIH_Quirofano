@@ -30,8 +30,8 @@ public static class Navegacion
 {
     private const string Jefe = "QX_JEFE";
     private const string Cirujano = Constantes.RolCirujano;
-    private const string Anestesiologo = "QX_ANESTESIOLOGO";
-    private const string Enfermeria = "QX_ENFERMERIA";
+    private const string Anestesiologo = Constantes.RolAnestesiologo;
+    private const string Enfermeria = Constantes.RolEnfermeria;
     private const string Apoyo = "QX_APOYO";
     private const string Limpieza = "QX_LIMPIEZA";
 

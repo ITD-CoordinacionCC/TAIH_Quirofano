@@ -12,6 +12,7 @@ public static class IncidenciasWebPrueba
     public const string SinCambios = "QX-W-1402";
 
     public const string AutorUuid = "0193a5b0-0000-7000-8000-00000000a140";
+    public const string CirujanoUuid = "0193a5b0-0000-7000-8000-00000000a141";
 
     public const string Sql = $"""
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES ('{Sala}', 'Sala web de las incidencias', 'GENERAL', 'DISPONIBLE');
@@ -28,6 +29,9 @@ public static class IncidenciasWebPrueba
         JOIN solicitudes_cirugia so ON so.folio = 'QX-SOL-' || v.folio;
         INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
         SELECT id, '{AutorUuid}', 'CIRCULANTE', 'Circulante web'
+        FROM cirugias WHERE folio IN ('{ParaRegistrar}', '{SinCambios}');
+        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
+        SELECT id, '{CirujanoUuid}', 'CIRUJANO', 'Cirujano web de incidencias'
         FROM cirugias WHERE folio IN ('{ParaRegistrar}', '{SinCambios}');
         """;
 }

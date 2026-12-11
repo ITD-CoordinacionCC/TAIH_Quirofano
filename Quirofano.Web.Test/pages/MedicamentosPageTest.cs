@@ -20,7 +20,9 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         string folio, string paciente, string clave, string dosis, string via, string cantidad)
     {
         using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
-        Assert.Contains($"value=\"{folio}\"", await WebCliente.LeerPaginaAsync(cliente, Rutas.MedicamentosDe(folio)));
+        var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.MedicamentosDe(folio));
+        Assert.Contains($"value=\"{folio}\"", antes);
+        Assert.Contains($"<option value=\"{MedicamentosWebPrueba.AnestesiologoUuid}\">Anestesiólogo web</option>", antes);
 
         using var respuesta = await EnviarAsync(cliente, folio, clave, dosis, via, cantidad);
 
@@ -50,7 +52,7 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         var html = await WebCliente.LeerAsync(respuesta);
         Assert.Contains(error, html);
-        Assert.Equal(clave.Length > 0, html.Contains($"value=\"{clave}\"", StringComparison.Ordinal));
+        Assert.Equal(clave.Length > 0, html.Contains($"aria-label=\"Clave del medicamento 1\" value=\"{clave}\"", StringComparison.Ordinal));
         Assert.False(ModulosFalsos.DespachosFarmacia.ContainsKey(MedicamentosWebPrueba.PacienteSinCambios));
     }
 

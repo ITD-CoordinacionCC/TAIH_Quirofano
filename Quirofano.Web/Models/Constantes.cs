@@ -12,6 +12,8 @@ public static class Constantes
     public const string TipoSolicitud = "solicitudCirugia";
     public const string TipoCirugia = "cirugia";
     public const string RolCirujano = "QX_CIRUJANO";
+    public const string RolAnestesiologo = "QX_ANESTESIOLOGO";
+    public const string RolEnfermeria = "QX_ENFERMERIA";
     public const string RutaCirugias = "api/interna/cirugias";
     public const string RutaPrograma = "api/interna/programa";
     public const string RutaBitacora = "api/interna/bitacora";

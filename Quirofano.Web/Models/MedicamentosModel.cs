@@ -14,8 +14,8 @@ public sealed class PedidoMedicamentosForm
     [Display(Name = "Folio de la cirugía")]
     public string? FolioCirugia { get; set; }
 
-    [Required(ErrorMessage = "Falta el UUID del anestesiólogo.")]
-    [Display(Name = "UUID del anestesiólogo")]
+    [Required(ErrorMessage = "Falta el anestesiólogo.")]
+    [Display(Name = "Anestesiólogo")]
     public Guid? AnestesiologoUuid { get; set; }
 
     public List<MedicamentoPedidoForm> Medicamentos { get; set; } = [];

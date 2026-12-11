@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Quirofano.Web.Models;
 using Quirofano.Web.Services;
 
@@ -12,10 +13,20 @@ public class MedicamentosPageModel(CirugiasService servicio) : PaginaCirugia(ser
 
     public List<string> Errores { get; private set; } = [];
 
+    /// <summary>Los anestesiólogos del equipo, para elegir por nombre; vacío si no hay o no se pudieron consultar.</summary>
+    public List<IntegranteEquipoModel> Anestesiologos { get; private set; } = [];
+
+    public SelectList OpcionesAnestesiologo => new(
+        Anestesiologos, nameof(IntegranteEquipoModel.PersonalUuid), nameof(IntegranteEquipoModel.NombreCompleto), Pedido.AnestesiologoUuid);
+
     /// <summary>El formulario aparece cuando ya se eligió la cirugía, o al mostrar los errores de un envío.</summary>
     public bool MostrarFormulario => !string.IsNullOrWhiteSpace(Folio) || HttpMethods.IsPost(Request.Method);
 
-    public void OnGet() => Pedido.FolioCirugia = Folio;
+    public async Task OnGetAsync(CancellationToken cancelacion)
+    {
+        Pedido.FolioCirugia = Folio;
+        Errores = await CargarEquipoAsync(cancelacion);
+    }
 
     public async Task<IActionResult> OnPostAsync([Bind(Prefix = nameof(Pedido))] PedidoMedicamentosForm pedido, CancellationToken cancelacion)
     {
@@ -23,6 +34,7 @@ public class MedicamentosPageModel(CirugiasService servicio) : PaginaCirugia(ser
         Folio = pedido.FolioCirugia;
         if (!ModelState.IsValid)
         {
+            await CargarEquipoAsync(cancelacion);
             return Page();
         }
 
@@ -34,7 +46,21 @@ public class MedicamentosPageModel(CirugiasService servicio) : PaginaCirugia(ser
         }
 
         Errores = resultado.Errores;
+        await CargarEquipoAsync(cancelacion);
         return Page();
+    }
+
+    /// <summary>Regresa los errores de la consulta, que solo se muestran al abrir la página.</summary>
+    private async Task<List<string>> CargarEquipoAsync(CancellationToken cancelacion)
+    {
+        if (string.IsNullOrWhiteSpace(Folio))
+        {
+            return [];
+        }
+
+        var resultado = await Cirugias.ConsultarAnestesiaAsync(Folio, cancelacion);
+        Anestesiologos = resultado.Valor?.Anestesiologos ?? [];
+        return resultado.Errores;
     }
 
     /// <summary>Avisa también cuando el pedido salió sin las alergias validadas, para que Farmacia no sea la primera en notarlo.</summary>

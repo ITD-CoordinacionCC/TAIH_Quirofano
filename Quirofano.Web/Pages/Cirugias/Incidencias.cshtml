@@ -32,7 +32,21 @@
     <input type="hidden" asp-for="Incidencia.FolioCirugia" />
     <div class="col-12 col-md-6">
         <label class="form-label" asp-for="Incidencia.AutorUuid"></label>
-        <input class="form-control" asp-for="Incidencia.AutorUuid" maxlength="36" />
+        @if (Model.ElegirDeLaLista)
+        {
+            <select class="form-select" asp-for="Incidencia.AutorUuid" asp-items="Model.OpcionesAutor">
+                <option value="">Elige quién reporta</option>
+            </select>
+            <div class="form-text">
+                Aparecen las personas del equipo con tu rol.
+                <a asp-page="/Cirugias/Incidencias" asp-route-folio="@Model.Folio" asp-route-escribir="true">No está en la lista</a>
+            </div>
+        }
+        else
+        {
+            <input class="form-control" asp-for="Incidencia.AutorUuid" maxlength="36" />
+            <div class="form-text">Escribe el UUID de quien reporta, como 3f6c1a52-8d0e-4b7a-9c1d-2e5f7a8b9c01.</div>
+        }
     </div>
     <div class="col-12 col-md-4">
         <label class="form-label" asp-for="Incidencia.Tipo"></label>

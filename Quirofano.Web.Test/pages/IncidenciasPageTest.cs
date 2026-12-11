@@ -45,6 +45,26 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         AfirmarSinDocumento();
     }
 
+    /// <summary>
+    /// Quien reporta se elige por nombre entre las personas del equipo con el rol de la sesión; si no
+    /// hay ninguna, o no está en la lista, se escribe su UUID.
+    /// </summary>
+    [Theory]
+    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "", IncidenciasWebPrueba.AutorUuid, "Circulante web")]
+    [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, "", IncidenciasWebPrueba.CirujanoUuid, "Cirujano web de incidencias")]
+    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "&escribir=true", null, null)]
+    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, "", null, null)]
+    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "", null, null)]
+    public async Task Formulario_QuienReporta_SeEligePorNombre(string usuario, string secreto, string extra, string? uuid, string? nombre)
+    {
+        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+
+        var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.IncidenciasDe(IncidenciasWebPrueba.SinCambios) + extra);
+
+        Assert.Equal(uuid is not null, html.Contains($"<option value=\"{uuid}\">{nombre}</option>", StringComparison.Ordinal));
+        Assert.Equal(uuid is null, html.Contains("Escribe el UUID de quien reporta", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe)]
     public async Task Registrar_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)

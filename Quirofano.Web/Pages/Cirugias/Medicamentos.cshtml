@@ -32,8 +32,18 @@
     <input type="hidden" name="Pedido.FolioCirugia" value="@Model.Pedido.FolioCirugia" />
     <div class="row g-2 mb-3">
         <div class="col-12 col-md-6">
-            <label class="form-label" for="anestesiologo">UUID del anestesiólogo</label>
-            <input class="form-control" id="anestesiologo" name="Pedido.AnestesiologoUuid" maxlength="36" value="@Model.Pedido.AnestesiologoUuid" />
+            <label class="form-label" for="anestesiologo">Anestesiólogo que pide</label>
+            @if (Model.Anestesiologos.Count > 0)
+            {
+                <select class="form-select" id="anestesiologo" name="Pedido.AnestesiologoUuid" asp-items="Model.OpcionesAnestesiologo">
+                    <option value="">Elige al anestesiólogo</option>
+                </select>
+            }
+            else
+            {
+                <input class="form-control" id="anestesiologo" name="Pedido.AnestesiologoUuid" maxlength="36" value="@Model.Pedido.AnestesiologoUuid" />
+                <div class="form-text">No hay anestesiólogos del equipo para elegir. Escribe su UUID, como 3f6c1a52-8d0e-4b7a-9c1d-2e5f7a8b9c01.</div>
+            }
         </div>
     </div>
     <table class="table table-sm align-middle">
