@@ -1,0 +1,45 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.IncidenciasPageModel
+@{
+    ViewData["Title"] = "Incidencias";
+}
+
+<h1 class="h3 mb-3">Incidencias y eventos adversos</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form method="post" class="row g-3">
+    <div class="col-12 col-md-4">
+        <label class="form-label" asp-for="Incidencia.FolioCirugia"></label>
+        <input class="form-control" asp-for="Incidencia.FolioCirugia" maxlength="20" />
+    </div>
+    <div class="col-12 col-md-6">
+        <label class="form-label" asp-for="Incidencia.AutorUuid"></label>
+        <input class="form-control" asp-for="Incidencia.AutorUuid" maxlength="36" />
+    </div>
+    <div class="col-12 col-md-4">
+        <label class="form-label" asp-for="Incidencia.Tipo"></label>
+        <select class="form-select" asp-for="Incidencia.Tipo" asp-items="@(new SelectList(Model.Tipos))"></select>
+    </div>
+    <div class="col-12 col-md-4">
+        <label class="form-label" asp-for="Incidencia.FechaHora"></label>
+        <input class="form-control" asp-for="Incidencia.FechaHora" type="datetime-local" />
+    </div>
+    <div class="col-12">
+        <label class="form-label" asp-for="Incidencia.Descripcion"></label>
+        <textarea class="form-control" asp-for="Incidencia.Descripcion" maxlength="500" rows="3"></textarea>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Registrar incidencia</button>
+    </div>
+</form>

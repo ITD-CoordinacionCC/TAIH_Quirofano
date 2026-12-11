@@ -7,7 +7,7 @@ namespace Quirofano.Web.Services;
 /// (QX-06), lista de cirugía segura, conteo y terminación (QX-07), registro anestésico (QX-08), nota
 /// postoperatoria (QX-09), entrega a Piso (QX-13), reprogramación, suspensión o cancelación
 /// (QX-04), sangre urgente (QX-11), estudios de imagen (QX-12), consumos
-/// (QX-10) y medicamentos a Farmacia (QX-22) de la cirugía.
+/// (QX-10), medicamentos a Farmacia (QX-22) e incidencias (QX-14) de la cirugía.
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
@@ -209,6 +209,16 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
             },
             cancelacion);
 
+    /// <summary>QX-14.1: registra una incidencia de la cirugía.</summary>
+    public Task<ResultadoApi<IncidenciaModel>> RegistrarIncidenciaAsync(IncidenciaForm incidencia, CancellationToken cancelacion) =>
+        EnviarAsync<IncidenciaModel>(
+            new HttpRequestMessage(HttpMethod.Post, $"{Ruta(incidencia.FolioCirugia!)}/incidencias")
+            {
+                Content = Cuerpo(Constantes.TipoIncidencia, new Incidencia(
+                    incidencia.Tipo, incidencia.Descripcion, incidencia.FechaHora, incidencia.AutorUuid)),
+            },
+            cancelacion);
+
     private static string RutaEstudios(string folioCirugia) => $"{Ruta(folioCirugia)}/estudios-imagen";
 
     private static string Ruta(string folioCirugia) => $"{Constantes.RutaCirugias}/{Uri.EscapeDataString(folioCirugia)}";
@@ -225,6 +235,8 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
     private sealed record EstudioImagen(string? Estudio, string? Indicaciones, Guid? CirujanoUuid);
 
     private sealed record PedidoSangre(string? Componente, int? Unidades);
+
+    private sealed record Incidencia(string? Tipo, string? Descripcion, DateTime? FechaHora, Guid? AutorUuid);
 
     private sealed record PedidoMedicamentos(Guid? AnestesiologoUuid, List<MedicamentoPedidoModel> Medicamentos);
 

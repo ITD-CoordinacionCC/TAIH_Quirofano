@@ -32,6 +32,11 @@ public static class Constantes
     public const string TipoConsumo = "consumo";
     public const string TipoAccionBitacora = "accionBitacora";
     public const string TipoRequisicion = "requisicion";
+    public const string TipoIncidencia = "incidencia";
+
+    /// <summary>Tipos de incidencia (QX-14); la API los vuelve a validar.</summary>
+    public static readonly List<string> TiposIncidencia =
+        ["EVENTO_ADVERSO", "EVENTO_CENTINELA", "CUASIFALLA", "FALLA_EQUIPO", "SUSPENSION", "OTRA"];
     public const string TipoDespachoFarmacia = "despachoFarmacia";
 
     /// <summary>Renglones del formulario de medicamentos (QX-22); los vacíos no se mandan.</summary>
