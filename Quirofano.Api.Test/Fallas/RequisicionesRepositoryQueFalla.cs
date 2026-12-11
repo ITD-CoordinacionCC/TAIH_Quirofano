@@ -15,7 +15,4 @@ public sealed class RequisicionesRepositoryQueFalla : IRequisicionesRepository
 
     public Task InsertarArticulosAsync(DbTransaction transaccion, long requisicionId, List<ArticuloRequisicion> articulos, CancellationToken cancelacion) =>
         throw new InvalidOperationException("Falla simulada a mitad del guardado.");
-
-    public Task<List<RequisicionAlmacen>> ConsultarRecientesAsync(DbConnection conexion, CancellationToken cancelacion) =>
-        real.ConsultarRecientesAsync(conexion, cancelacion);
 }

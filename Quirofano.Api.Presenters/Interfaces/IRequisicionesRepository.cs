@@ -9,7 +9,4 @@ public interface IRequisicionesRepository : IRepository<RequisicionAlmacen>
     Task<long> InsertarAsync(DbTransaction transaccion, RequisicionAlmacen requisicion, CancellationToken cancelacion);
 
     Task InsertarArticulosAsync(DbTransaction transaccion, long requisicionId, List<ArticuloRequisicion> articulos, CancellationToken cancelacion);
-
-    /// <summary>Los pedidos más recientes, con sus artículos.</summary>
-    Task<List<RequisicionAlmacen>> ConsultarRecientesAsync(DbConnection conexion, CancellationToken cancelacion);
 }

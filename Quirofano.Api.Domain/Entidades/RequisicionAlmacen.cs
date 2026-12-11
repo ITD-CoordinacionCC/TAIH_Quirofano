@@ -16,9 +16,6 @@ public sealed class RequisicionAlmacen
     public static readonly Columna ColumnaResponsable = new("responsable", DbType.String, 60);
     public static readonly Columna ColumnaRegistradaEn = new("registrada_en", DbType.DateTime2, 8);
 
-    /// <summary>Interno: nunca sale de la API.</summary>
-    public long Id { get; init; }
-
     /// <summary>claveOrigen en Almacén (ENV-011).</summary>
     public Guid Clave { get; init; }
 
@@ -40,14 +37,10 @@ public sealed class ArticuloRequisicion
 {
     public const string Tabla = "requisicion_articulos";
 
-    public static readonly Columna ColumnaId = new("id", DbType.Int64, 8);
     public static readonly Columna ColumnaRequisicionId = new("requisicion_id", DbType.Int64, 8);
     public static readonly Columna ColumnaClaveArticulo = new("clave_articulo", DbType.String, 30);
     public static readonly Columna ColumnaCantidad = new("cantidad", DbType.Int32, 4);
     public static readonly Columna ColumnaUnidad = new("unidad", DbType.String, 15);
-
-    /// <summary>Interno: nunca sale de la API.</summary>
-    public long RequisicionId { get; init; }
 
     public string ClaveArticulo { get; init; } = string.Empty;
 

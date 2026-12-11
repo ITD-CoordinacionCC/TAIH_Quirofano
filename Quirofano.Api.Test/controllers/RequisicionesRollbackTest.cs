@@ -17,6 +17,6 @@ public class RequisicionesRollbackTest(QuirofanoApiFallaGuardadoFactory factory)
         using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, RequisicionesControllerTest.Cuerpo(solicitante, "ALM-GASA-10X10:5:PIEZA"));
 
         Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
-        Assert.Empty(await RequisicionesControllerTest.GuardadosAsync(factory, solicitante));
+        Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 }

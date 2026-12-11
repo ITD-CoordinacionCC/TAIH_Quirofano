@@ -33,7 +33,6 @@ public static class TiposRespuesta
     public const string AccionBitacora = "accionBitacora";
     public const string Bitacora = "bitacora";
     public const string Requisicion = "requisicion";
-    public const string Requisiciones = "requisiciones";
 
     /// <summary>REC-002: el programa del día para otros módulos.</summary>
     public const string Cirugias = "cirugias";

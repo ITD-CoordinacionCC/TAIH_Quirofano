@@ -40,21 +40,3 @@
     </table>
     <button type="submit" class="btn btn-primary">Pedir a Almacén</button>
 </form>
-
-<h2 class="h5">Pedidos recientes</h2>
-@if (Model.Recientes.Count == 0)
-{
-    <p class="text-body-secondary">Todavía no hay pedidos.</p>
-}
-else
-{
-    <ul>
-        @foreach (var pedido in Model.Recientes)
-        {
-            <li>
-                @ReposicionPageModel.Hora(pedido.RegistradaEn) · @pedido.FolioRequisicion (@pedido.EstadoAlmacen) · @pedido.Responsable:
-                @ReposicionPageModel.Articulos(pedido)
-            </li>
-        }
-    </ul>
-}

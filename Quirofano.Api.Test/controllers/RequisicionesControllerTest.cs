@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Test.BaseDatos;
 using Quirofano.Api.Test.config;
@@ -35,9 +34,9 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
         Assert.Equal(JsonValueKind.Null, enviada.GetProperty("folioReferencia").ValueKind);
         var esperados = articulos.Select(a => string.Join(':', a.Split(':').Select(p => p.Trim()))).ToList();
         Assert.Equal(esperados, Articulos(enviada.GetProperty("articulos")));
-        var guardado = Assert.Single(await GuardadosAsync(factory, solicitante));
-        Assert.Equal(clave, guardado.GetProperty("clave").GetString());
-        Assert.Equal(esperados, Articulos(guardado.GetProperty("articulos")));
+        var guardado = Assert.Single(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
+        Assert.Equal(clave, guardado.Clave.ToString());
+        Assert.Equal(esperados, guardado.Articulos);
     }
 
     /// <summary>
@@ -61,7 +60,7 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.BadRequest, CodigosError.RequisicionInvalida);
         Assert.Contains(mensaje, await respuesta.Content.ReadAsStringAsync());
         Assert.False(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
-        Assert.Empty(await GuardadosAsync(factory, solicitante));
+        Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
     /// <summary>QX-18.1: si Almacén no tiene un artículo (404) o no recibe el pedido (503), no se guarda.</summary>
@@ -76,7 +75,7 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
 
         await ErroresEsperados.AfirmarAsync(respuesta, status, codigoError);
         Assert.True(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
-        Assert.Empty(await GuardadosAsync(factory, solicitante));
+        Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
     [Theory]
@@ -85,29 +84,26 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
     [InlineData(CuentasPrueba.ServicioCe)]
     public async Task Requisiciones_RolSinPermiso_403(string cuenta)
     {
+        const string solicitante = "0193a5b0-0000-7000-8000-000000001831";
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, cuenta);
 
-        using var consulta = await cliente.GetAsync(Rutas.Requisiciones);
-        using var pedido = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo("0193a5b0-0000-7000-8000-000000001831", "ALM-GASA-10X10:1:PIEZA"));
+        using var pedido = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:1:PIEZA"));
 
-        await ErroresEsperados.AfirmarAsync(consulta, HttpStatusCode.Forbidden, CodigosError.SinPermiso);
         await ErroresEsperados.AfirmarAsync(pedido, HttpStatusCode.Forbidden, CodigosError.SinPermiso);
-        Assert.False(ModulosFalsos.RequisicionesAlmacen.ContainsKey("0193a5b0-0000-7000-8000-000000001831"));
+        Assert.False(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
+        Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
     [Theory]
-    [InlineData("GET")]
-    [InlineData("POST")]
-    public async Task Requisiciones_SinToken_401(string metodo)
+    [InlineData("0193a5b0-0000-7000-8000-000000001841")]
+    public async Task Requisiciones_SinToken_401(string solicitante)
     {
         using var cliente = factory.CreateClient();
 
-        using var respuesta = await cliente.SendAsync(new HttpRequestMessage(new HttpMethod(metodo), Rutas.Requisiciones)
-        {
-            Content = Cuerpo("0193a5b0-0000-7000-8000-000000001841", "ALM-GASA-10X10:1:PIEZA"),
-        });
+        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:1:PIEZA"));
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
+        Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
     /// <summary>Cada artículo como "clave:cantidad:unidad".</summary>
@@ -129,15 +125,6 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
                 },
             },
         }));
-
-    /// <summary>Los pedidos guardados de ese solicitante, como los ve el jefe.</summary>
-    public static async Task<List<JsonElement>> GuardadosAsync(WebApplicationFactory<Program> factory, string solicitante)
-    {
-        using var jefe = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
-        using var respuesta = await jefe.GetAsync(Rutas.Requisiciones);
-        var pedidos = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.Requisiciones);
-        return pedidos.EnumerateArray().Where(p => p.GetProperty("solicitanteUuid").GetString() == solicitante).ToList();
-    }
 
     private static List<string> Articulos(JsonElement articulos) =>
         articulos.EnumerateArray()

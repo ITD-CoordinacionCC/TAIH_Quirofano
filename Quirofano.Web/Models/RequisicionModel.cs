@@ -2,15 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Quirofano.Web.Models;
 
-/// <summary>Un pedido de reposición con el folio que dio Almacén (QX-18).</summary>
-public sealed record RequisicionModel(
-    Guid Clave,
-    string FolioRequisicion,
-    string EstadoAlmacen,
-    Guid SolicitanteUuid,
-    string Responsable,
-    DateTime RegistradaEn,
-    List<ArticuloRequisicionModel> Articulos);
+/// <summary>Lo que la página muestra del pedido que recibió Almacén: su folio y su estado (QX-18.1).</summary>
+public sealed record RequisicionModel(string FolioRequisicion, string EstadoAlmacen);
 
 public sealed record ArticuloRequisicionModel(string? ClaveArticulo, int? Cantidad, string? Unidad);
 

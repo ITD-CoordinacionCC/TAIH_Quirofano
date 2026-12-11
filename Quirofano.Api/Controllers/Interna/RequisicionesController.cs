@@ -5,7 +5,6 @@ using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.dtos.requests;
 using Quirofano.Api.Domain.dtos.responses;
 using Quirofano.Api.Presenters.Commands.PedirReposicion;
-using Quirofano.Api.Presenters.Queries.ConsultarRequisiciones;
 
 namespace Quirofano.Api.Controllers.Interna;
 
@@ -18,12 +17,6 @@ namespace Quirofano.Api.Controllers.Interna;
 [ProducesResponseType<ErroresResponse>(StatusCodes.Status403Forbidden)]
 public sealed class RequisicionesController(ISender sender) : ControladorBase(sender)
 {
-    /// <summary>Los 50 pedidos más recientes, con el folio y el estado que dio Almacén.</summary>
-    [HttpGet]
-    [ProducesResponseType<DataResponse<List<RequisicionResponse>>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Consultar(CancellationToken cancelacion) =>
-        Responder(await Sender.Send(new ConsultarRequisicionesQuery(), cancelacion), TiposRespuesta.Requisiciones);
-
     /// <summary>
     /// QX-18.1: pide la reposición a Almacén (ENV-011) y, si la recibe, guarda el pedido con su
     /// folio. 400 sin artículos, con cantidades no mayores a 0 o datos que faltan (QX-18.2); 404 si

@@ -26,5 +26,3 @@ CREATE TABLE requisicion_articulos (
     CONSTRAINT ck_requisicion_articulos_cantidad CHECK (cantidad BETWEEN 1 AND 9999),
     CONSTRAINT ck_requisicion_articulos_unidad CHECK (unidad <> '')
 );
-
-CREATE INDEX ix_requisiciones_registrada_en ON requisiciones_almacen (registrada_en DESC, id DESC);

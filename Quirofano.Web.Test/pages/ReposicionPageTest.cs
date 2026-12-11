@@ -10,10 +10,10 @@ namespace Quirofano.Web.Test.pages;
 /// <summary>QX-18 desde la página de reposición.</summary>
 public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<QuirofanoWebFactory>
 {
-    /// <summary>QX-18.1: el jefe pide la reposición; la página confirma el folio de Almacén y la muestra en los pedidos recientes.</summary>
+    /// <summary>QX-18.1: el jefe pide la reposición; Almacén recibe el artículo y la página muestra el folio que regresó.</summary>
     [Theory]
-    [InlineData("0193a5b0-0000-7000-8000-000000002801", "ALM-GASA-10X10", "200", "PIEZA", "200 PIEZA de ALM-GASA-10X10")]
-    public async Task Pedir_AlmacenLoRecibe_MuestraElFolio(string solicitante, string clave, string cantidad, string unidad, string detalle)
+    [InlineData("0193a5b0-0000-7000-8000-000000002801", "ALM-GASA-10X10", "200", "PIEZA")]
+    public async Task Pedir_AlmacenLoRecibe_MuestraElFolio(string solicitante, string clave, string cantidad, string unidad)
     {
         using var cliente = await ClienteConSesionAsync();
 
@@ -21,9 +21,11 @@ public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<Qui
 
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.Reposicion);
-        Assert.Contains("Almacén recibió el pedido con el folio ALM-REQ-", html);
-        Assert.Contains(detalle, html);
-        Assert.True(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
+        var articulo = Assert.Single(ModulosFalsos.RequisicionesAlmacen[solicitante].GetProperty("articulos").EnumerateArray());
+        Assert.Equal(clave, articulo.GetProperty("claveArticulo").GetString());
+        Assert.Equal(int.Parse(cantidad, System.Globalization.CultureInfo.InvariantCulture), articulo.GetProperty("cantidad").GetInt32());
+        var folio = $"ALM-REQ-{ModulosFalsos.RequisicionesAlmacen[solicitante].GetProperty("claveOrigen").GetString()}";
+        Assert.Contains($"Almacén recibió el pedido con el folio {folio} (RECIBIDA).", html);
     }
 
     /// <summary>QX-18.2: sin artículos, con cantidad no mayor a 0 o sin quien pide, la página muestra el error y Almacén no recibe nada.</summary>

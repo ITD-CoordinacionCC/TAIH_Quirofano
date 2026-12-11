@@ -7,7 +7,4 @@ public static class Requisiciones
     public const int UnidadMaxima = 15;
     public const int CantidadMaxima = 9999;
     public const int ArticulosMaximos = 50;
-
-    /// <summary>Cuántos pedidos muestra la consulta, de los más recientes.</summary>
-    public const int Recientes = 50;
 }
