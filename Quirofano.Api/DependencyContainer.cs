@@ -39,6 +39,9 @@ public static class DependencyContainer
         services.AddHealthChecks();
         services.AddAutenticacion();
         services.AddAutorizacion();
+        services.AddOptions<OpcionesProgramaSinToken>()
+            .Configure<IConfiguration>((opciones, valores) => opciones.Activo =
+                string.Equals(valores[OpcionesProgramaSinToken.Variable], bool.TrueString, StringComparison.OrdinalIgnoreCase));
         services.AddLimitePeticiones(configuracion);
         services.Configure<OpcionesFormatoErrores>(opciones =>
             opciones.Modulos = configuracion.GetSection(OpcionesFormatoErrores.Seccion).Get<List<string>>() ?? []);
@@ -198,12 +201,23 @@ public static class DependencyContainer
             .AddPolicy(Politicas.PedirReposicion, politica => politica.RequireRole(Roles.PidenReposicion))
             .AddPolicy(Politicas.PedirMedicamentos, politica => politica.RequireRole(Roles.PidenMedicamentos))
             .AddPolicy(Politicas.RegistrarIncidencias, politica => politica.RequireRole(Roles.RegistranIncidencias))
-            .AddPolicy(Politicas.ConsultarPrograma, politica =>
-                politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, ProgramaQuirurgico.ModulosQueConsultan))
+            .AddPolicy(Politicas.ConsultarPrograma, politica => politica.RequireAssertion(PuedeConsultarPrograma))
             .AddPolicy(Politicas.EnviarSolicitudes, politica =>
                 politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, Solicitudes.ModulosOrigen))
             .AddPolicy(Politicas.ConsultarAccesos, politica =>
                 politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, BitacoraAccesos.ModuloSeguridad));
+
+    /// <summary>
+    /// Las cuentas de servicio de los módulos que consultan el programa y, mientras esté encendido
+    /// <see cref="ProgramaSinToken"/>, las peticiones sin token.
+    /// </summary>
+    private static bool PuedeConsultarPrograma(AuthorizationHandlerContext contexto) =>
+        EsModuloQueConsultaElPrograma(contexto.User)
+        || (contexto.Resource is HttpContext peticion && ProgramaSinToken.Aplica(peticion));
+
+    private static bool EsModuloQueConsultaElPrograma(ClaimsPrincipal usuario) =>
+        usuario.IsInRole(Roles.Servicio)
+        && ProgramaQuirurgico.ModulosQueConsultan.Exists(modulo => usuario.HasClaim(Claims.Modulo, modulo));
 
     private static void AddLimitePeticiones(this IServiceCollection services, IConfiguration configuracion)
     {

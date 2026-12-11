@@ -10,7 +10,7 @@ namespace Quirofano.Api.Test.config;
 /// IP, con el encabezado X-Prueba-Ip, para leer solo sus filas aunque las demás pruebas escriban
 /// en la misma base a la misma hora. Hereda el límite bajo de POST api/auth/token, para el 429.
 /// </summary>
-public sealed class QuirofanoApiAccesosFactory : QuirofanoApiLimiteFactory
+public class QuirofanoApiAccesosFactory : QuirofanoApiLimiteFactory
 {
     public const string EncabezadoIp = "X-Prueba-Ip";
 

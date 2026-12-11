@@ -10,11 +10,12 @@ namespace Quirofano.Api;
 /// <summary>
 /// Arma el cuerpo de error. Por defecto usa el formato de CONTRATO-HOSPITAL v0.2, con el title
 /// estándar del código HTTP. Si el token trae un claim modulo de FormatoErroresAnterior, usa el
-/// formato que ese módulo acordó: { "errors": [ "texto" ] }.
+/// formato que ese módulo acordó: { "errors": [ "texto" ] }. También lo usa el programa del día
+/// consultado sin token (<see cref="ProgramaSinToken"/>), porque quienes lo consultan acordaron ese.
 /// </summary>
 public static class RespuestasError
 {
-    /// <summary>Siempre en el formato nuevo: para el 401 sin token, que no trae módulo.</summary>
+    /// <summary>Siempre en el formato nuevo: para el 401, que no trae módulo.</summary>
     public static ErroresResponse Crear(int status, string codigo, string detalle) =>
         Crear(status, [new ErrorResultado(codigo, detalle)]);
 
@@ -34,6 +35,6 @@ public static class RespuestasError
     {
         var modulo = contexto.User.FindFirst(Claims.Modulo)?.Value;
         var modulos = contexto.RequestServices.GetRequiredService<IOptions<OpcionesFormatoErrores>>().Value.Modulos;
-        return modulo is not null && modulos.Contains(modulo);
+        return (modulo is not null && modulos.Contains(modulo)) || ProgramaSinToken.Aplica(contexto);
     }
 }

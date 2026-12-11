@@ -64,6 +64,20 @@ Con `QX_LLAVE_COMUN` vacía, las dos cosas quedan apagadas.
 
 Después de cambiar `.env`, se aplica con `docker compose up -d api`.
 
+## Programa del día sin token (provisional)
+
+Solo para la integración, hasta que Seguridad Informática emita sus tokens. Con
+`QX_PROGRAMA_SIN_TOKEN=true` en `.env`, `GET /api/externa/v1/cirugias` también responde sin token:
+
+- Cualquiera que llegue a la API puede ver el programa de una fecha, con la clave de cada paciente
+  y su procedimiento. Se enciende solo mientras haga falta.
+- Con token sigue igual: solo Farmacia, Almacén y Trabajo Social, y un token inválido recibe 401.
+- Las peticiones sin token quedan en la bitácora de accesos sin usuario ni rol, y sus errores van en
+  el formato anterior, `{ "errors": [ "texto" ] }`.
+- Ningún otro endpoint cambia.
+
+Por defecto es `false`. Después de cambiar `.env`, se aplica con `docker compose up -d api`.
+
 ## Pruebas
 
 Las pruebas de la API usan un PostgreSQL 18 real. `QX_PRUEBAS_CONEXION` apunta a un servidor
@@ -92,7 +106,7 @@ Configuración en *Settings → Secrets and variables → Actions*:
 
 | Tipo | Nombres |
 |---|---|
-| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE`, `QX_MODULOS_LLAVE_COMUN`, `QX_MODULOS_DESTINO_LLAVE_COMUN` y las `QX_URL_*` |
+| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE`, `QX_MODULOS_LLAVE_COMUN`, `QX_MODULOS_DESTINO_LLAVE_COMUN`, `QX_PROGRAMA_SIN_TOKEN` y las `QX_URL_*` |
 | Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE`, `QX_LLAVE_SERVICIO` y `QX_LLAVE_COMUN` (opcional; ver "Llave común") |
 
 - Una variable vacía toma el valor por defecto de `docker-compose.yml`.
