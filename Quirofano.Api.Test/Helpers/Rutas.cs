@@ -13,6 +13,7 @@ public static class Rutas
 
     public const string Cirugias = "/api/interna/cirugias";
     public const string Programa = "/api/interna/programa";
+    public const string Bitacora = "/api/interna/bitacora";
     public const string ProgramaExterno = "/api/externa/v1/cirugias";
 
     public static string CirugiaSegura(string folioCirugia) => $"{Cirugias}/{folioCirugia}/cirugia-segura";

@@ -212,6 +212,35 @@ public static class Mensajes
 
     public const string ImagenologiaNoRespondio = "Imagenología no respondió; no se pudo confirmar el estudio. Intenta más tarde.";
 
+    public const string TipoAccionBitacoraInvalido =
+        "El tipo debe ser LIMPIEZA_RUTINA, LIMPIEZA_A_FONDO, FIN_LIMPIEZA, ESTERILIZACION, MANTENIMIENTO_EQUIPO, FALLA_EQUIPO o FIN_MANTENIMIENTO.";
+
+    public const string FaltaSalaBitacora = "La limpieza necesita la clave de la sala, de hasta 10 caracteres.";
+
+    public const string FaltaArticuloBitacora = "La acción necesita la clave del artículo de Almacén, de hasta 30 caracteres.";
+
+    public const string NumeroInventarioInvalido = "El número de inventario debe tener el formato INV-ALM-000001.";
+
+    public const string ObservacionesBitacoraInvalidas = "Las observaciones no pueden pasar de 200 caracteres.";
+
+    public const string RolNoRegistraAccion = "El rol {0} no registra acciones de tipo {1}.";
+
+    public const string ArticuloTipoInvalido = "El artículo {0} es de tipo {1} en Almacén; la acción {2} necesita uno de tipo {3}.";
+
+    public const string AlmacenNoRespondioArticulo = "Almacén no respondió; no se pudo validar el artículo y no se registró la acción.";
+
+    public const string SalaEnUso = "La sala {0} está en uso: no se puede registrar su limpieza.";
+
+    public const string EstadoSalaNoPermiteAccion = "La sala {0} está {1}: no admite la acción {2}.";
+
+    public const string EstadoEquipoNoPermiteAccion = "El equipo {0} está {1}: no admite la acción {2}.";
+
+    public const string EquipoDeOtroArticulo = "El equipo {0} es del artículo {1}, no de {2}.";
+
+    public const string FiltroEquipoInvalido = "El equipo no puede pasar de 30 caracteres.";
+
+    public const string FiltroTipoBitacoraInvalido = TipoAccionBitacoraInvalido;
+
     public const string FechaInvalida = "La fecha es obligatoria y debe ir como yyyy-MM-dd.";
 
     public const string FiltroSalaInvalido = "La clave de la sala no puede pasar de 10 caracteres.";
