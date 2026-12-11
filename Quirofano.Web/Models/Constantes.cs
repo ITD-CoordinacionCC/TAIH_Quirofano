@@ -14,6 +14,7 @@ public static class Constantes
     public const string RolCirujano = "QX_CIRUJANO";
     public const string RutaCirugias = "api/interna/cirugias";
     public const string RutaPrograma = "api/interna/programa";
+    public const string RutaBitacora = "api/interna/bitacora";
     public const string TipoFaseCirugiaSegura = "faseCirugiaSegura";
     public const string TipoConteoQuirurgico = "conteoQuirurgico";
     public const string TipoIntegranteEquipo = "integranteEquipo";
@@ -28,6 +29,11 @@ public static class Constantes
     public const string TipoPedidoSangre = "pedidoSangre";
     public const string TipoEstudioImagen = "estudioImagen";
     public const string TipoConsumo = "consumo";
+    public const string TipoAccionBitacora = "accionBitacora";
+
+    /// <summary>Acciones de la bitácora (QX-15); la API las vuelve a validar.</summary>
+    public static readonly List<string> AccionesBitacora =
+        ["LIMPIEZA_RUTINA", "LIMPIEZA_A_FONDO", "FIN_LIMPIEZA", "ESTERILIZACION", "MANTENIMIENTO_EQUIPO", "FALLA_EQUIPO", "FIN_MANTENIMIENTO"];
 
     /// <summary>Estados para filtrar el programa del día (QX-19); la API los vuelve a validar.</summary>
     public static readonly List<string> EstadosCirugia = ["PROGRAMADA", "EN_PREPARACION", "EN_CURSO", "TERMINADA", "SUSPENDIDA", "CANCELADA"];
