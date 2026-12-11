@@ -73,7 +73,7 @@ Configuración en *Settings → Secrets and variables → Actions*:
 | Tipo | Nombres |
 |---|---|
 | Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE` y las `QX_URL_*` |
-| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE` y `QX_LLAVE_SERVICIO` |
+| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE`, `QX_LLAVE_SERVICIO` y `QX_LLAVE_COMUN` (opcional; provisional para Consulta Externa) |
 
 - Una variable vacía toma el valor por defecto de `docker-compose.yml`.
 - Los valores no pueden tener comillas simples ni saltos de línea; el CD se detiene sin imprimirlos.
