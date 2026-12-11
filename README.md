@@ -44,6 +44,26 @@ Reglas para los secretos:
 - Si un secreto se filtra, se vuelve a ejecutar el script con el mismo `client_id`: el secreto
   anterior deja de servir.
 
+## Llave común (provisional)
+
+Solo para la integración, hasta que Seguridad Informática publique sus tokens RS256. Con
+`QX_LLAVE_COMUN` en `.env`:
+
+- La API externa también acepta los tokens HS256 con emisor `hospital-seguridad` y audiencia
+  `hospital-api` firmados con esa llave, con rol `SERVICIO` y un módulo de la primera lista.
+- Quirófano firma con esa llave, con el mismo emisor y audiencia, su token de servicio
+  (`sub: quirofano`, `modulo: QX`, `rol: SERVICIO`) para los módulos de la segunda lista. Los demás
+  lo siguen recibiendo con emisor `hospital-quirofano`, firmado con `QX_LLAVE_SERVICIO`.
+
+Con `QX_LLAVE_COMUN` vacía, las dos cosas quedan apagadas.
+
+| Variable en `.env` | Valores, separados por comas | Por defecto |
+|---|---|---|
+| `QX_MODULOS_LLAVE_COMUN` | Códigos de módulo que llaman a Quirófano, como `CE` o `URG` | `CE` |
+| `QX_MODULOS_DESTINO_LLAVE_COMUN` | Módulos que Quirófano llama: `Expediente`, `TrabajoSocial`, `BancoSangre`, `Farmacia`, `Almacen`, `Piso`, `Imagenologia` | `Farmacia` |
+
+Después de cambiar `.env`, se aplica con `docker compose up -d api`.
+
 ## Pruebas
 
 Las pruebas de la API usan un PostgreSQL 18 real. `QX_PRUEBAS_CONEXION` apunta a un servidor
@@ -72,8 +92,8 @@ Configuración en *Settings → Secrets and variables → Actions*:
 
 | Tipo | Nombres |
 |---|---|
-| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE` y las `QX_URL_*` |
-| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE`, `QX_LLAVE_SERVICIO` y `QX_LLAVE_COMUN` (opcional; provisional para Consulta Externa) |
+| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE`, `QX_MODULOS_LLAVE_COMUN`, `QX_MODULOS_DESTINO_LLAVE_COMUN` y las `QX_URL_*` |
+| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE`, `QX_LLAVE_SERVICIO` y `QX_LLAVE_COMUN` (opcional; ver "Llave común") |
 
 - Una variable vacía toma el valor por defecto de `docker-compose.yml`.
 - Los valores no pueden tener comillas simples ni saltos de línea; el CD se detiene sin imprimirlos.
