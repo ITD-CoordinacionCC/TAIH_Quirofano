@@ -8,8 +8,8 @@ public static class EstudiosImagen
 
     public static readonly List<string> Catalogo = [Fluoroscopia, RadiografiaPortatil];
 
-    /// <summary>"Durante la cirugía": mientras se prepara o está en curso.</summary>
-    public static readonly List<string> EstadosQuePermitenPedir = [EstadosCirugia.EnPreparacion, EstadosCirugia.EnCurso];
+    /// <summary>"Durante la cirugía": solo mientras está en curso (QX-C.4).</summary>
+    public static readonly List<string> EstadosQuePermitenPedir = [EstadosCirugia.EnCurso];
 
     public const string Prioridad = "URGENTE";
 

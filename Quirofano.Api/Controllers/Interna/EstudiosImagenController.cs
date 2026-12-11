@@ -28,8 +28,8 @@ public sealed class EstudiosImagenController(ISender sender) : ControladorBase(s
 
     /// <summary>
     /// QX-12.1: pide a Imagenología una fluoroscopía o una radiografía portátil (ENV-016). Responde
-    /// 400 si faltan datos o el cirujano no es del equipo; 409 si la cirugía no está en preparación
-    /// o en curso; 503 si Imagenología no lo recibe, y entonces no se guarda.
+    /// 400 si faltan datos o el cirujano no es del equipo; 409 si la cirugía no está en curso;
+    /// 503 si Imagenología no lo recibe, y entonces no se guarda.
     /// </summary>
     [HttpPost]
     [ProducesResponseType<DataResponse<EstudioImagenResponse>>(StatusCodes.Status201Created)]

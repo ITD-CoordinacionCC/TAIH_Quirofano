@@ -28,7 +28,7 @@ public sealed class SangreController(ISender sender) : ControladorBase(sender)
     /// <summary>
     /// QX-11.1 y QX-11.2: pide sangre urgente sobre la reserva de la cirugía (ENV-008). Responde
     /// 400 si el componente no es del catálogo o las unidades no van de 1 a 20; 409 si la cirugía no
-    /// está en preparación o en curso, o no tiene reserva; 503 si Banco de Sangre no lo recibe.
+    /// está en curso o no tiene reserva; 503 si Banco de Sangre no lo recibe.
     /// </summary>
     [HttpPost("adicionales")]
     [ProducesResponseType<DataResponse<PedidoSangreResponse>>(StatusCodes.Status201Created)]

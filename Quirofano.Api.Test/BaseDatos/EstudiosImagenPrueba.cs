@@ -13,8 +13,8 @@ public static class EstudiosImagenPrueba
     /// <summary>En curso: se le pide una fluoroscopía.</summary>
     public const string EnCurso = "QX-T-1201";
 
-    /// <summary>En preparación: se le pide una radiografía portátil.</summary>
-    public const string EnPreparacion = "QX-T-1202";
+    /// <summary>En curso: se le pide una radiografía portátil.</summary>
+    public const string ParaRadiografia = "QX-T-1202";
 
     /// <summary>En curso: los rechazos no la cambian.</summary>
     public const string SinCambios = "QX-T-1203";
@@ -45,14 +45,14 @@ public static class EstudiosImagenPrueba
             diagnostico, cie10, tipo_cirugia, requiere_sangre, estado, fecha_solicitud)
         SELECT 'QX-SOL-' || v.folio, 'URG', 'REF-' || v.folio, coalesce(v.paciente::uuid, gen_random_uuid()), p.id,
                'Fractura de fémur', 'S72.0', 'URGENTE', false, 'PROGRAMADA', '2026-12-08T10:00:00'
-        FROM (VALUES ('{EnCurso}', NULL), ('{EnPreparacion}', NULL), ('{SinCambios}', NULL), ('{Terminada}', NULL),
+        FROM (VALUES ('{EnCurso}', NULL), ('{ParaRadiografia}', NULL), ('{SinCambios}', NULL), ('{Terminada}', NULL),
                      ('{ImagenologiaCaida}', '{ModulosFalsos.PacienteImagenologiaCaida}'), ('{ConEstudios}', NULL)) AS v (folio, paciente)
         JOIN procedimientos p ON p.clave_procedimiento = 'PRC-001';
         INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado)
         SELECT v.folio, sa.id, v.estado, so.id,
                '2026-12-11T00:00:00'::timestamp + make_interval(hours => v.hora),
                '2026-12-11T00:00:00'::timestamp + make_interval(hours => v.hora + 1)
-        FROM (VALUES ('{EnCurso}', 'EN_CURSO', 0), ('{EnPreparacion}', 'EN_PREPARACION', 1), ('{SinCambios}', 'EN_CURSO', 2),
+        FROM (VALUES ('{EnCurso}', 'EN_CURSO', 0), ('{ParaRadiografia}', 'EN_CURSO', 1), ('{SinCambios}', 'EN_CURSO', 2),
                      ('{Terminada}', 'TERMINADA', 3), ('{ImagenologiaCaida}', 'EN_CURSO', 4), ('{ConEstudios}', 'EN_CURSO', 5))
             AS v (folio, estado, hora)
         JOIN salas sa ON sa.clave_sala = '{Sala}'

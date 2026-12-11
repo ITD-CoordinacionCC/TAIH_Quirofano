@@ -62,7 +62,7 @@ public static class Constantes
     public static readonly List<string> EstudiosImagen = ["FLUOROSCOPIA", "RADIOGRAFIA_PORTATIL"];
 
     /// <summary>"Durante la cirugía": se prepara o está en curso. Se pide sangre (QX-11) o imagen (QX-12); la API lo vuelve a validar.</summary>
-    public static readonly List<string> EstadosDuranteCirugia = ["EN_PREPARACION", "EN_CURSO"];
+    public static readonly List<string> EstadosDuranteCirugia = ["EN_CURSO"];
 
     /// <summary>Catálogo de componentes de Banco de Sangre; la API lo vuelve a validar.</summary>
     public static readonly List<string> ComponentesSangre = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];

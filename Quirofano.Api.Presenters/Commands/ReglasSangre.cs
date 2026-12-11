@@ -22,7 +22,7 @@ public static class ReglasSangre
         return reglas.Where(r => r.Falla).Select(r => new ErrorResultado(r.Codigo, r.Mensaje)).ToList();
     }
 
-    /// <summary>La cirugía existe, está en preparación o en curso, y tiene reserva de sangre a la cual agregar el pedido.</summary>
+    /// <summary>La cirugía existe, está en curso y tiene reserva de sangre a la cual agregar el pedido.</summary>
     public static Resultado<PedidoSangreResponse>? ValidarCirugia(CirugiaConReserva? cirugia, string folio) =>
         cirugia switch
         {
