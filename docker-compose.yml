@@ -103,6 +103,7 @@ services:
       Jwt__Llave: ${QX_JWT_LLAVE:?Falta QX_JWT_LLAVE en .env}
       TokenServicio__Llave: ${QX_LLAVE_SERVICIO:?Falta QX_LLAVE_SERVICIO en .env}
       QX_LLAVE_COMUN: ${QX_LLAVE_COMUN:-}
+      QX_PROGRAMA_SIN_TOKEN: ${QX_PROGRAMA_SIN_TOKEN:-false}
       QX_MODULOS_LLAVE_COMUN: ${QX_MODULOS_LLAVE_COMUN:-}
       QX_MODULOS_DESTINO_LLAVE_COMUN: ${QX_MODULOS_DESTINO_LLAVE_COMUN:-}
       Modulos__Expediente__Url: ${QX_URL_EXPEDIENTE:-http://sim-expediente:8080}
