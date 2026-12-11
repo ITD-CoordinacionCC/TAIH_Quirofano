@@ -57,6 +57,8 @@ public static class CuentasPrueba
     public const string SecretoServicioUrg = "secreto-de-prueba-servicio-urg";
     public const string ServicioPh = "prueba-servicio-ph";
     public const string SecretoServicioPh = "secreto-de-prueba-servicio-ph";
+    public const string ServicioSeg = "prueba-servicio-seg";
+    public const string SecretoServicioSeg = "secreto-de-prueba-servicio-seg";
     public const string Inactiva = "prueba-token-inactiva";
     public const string SecretoInactiva = "secreto-de-prueba-inactiva";
     public const string NoExiste = "prueba-token-no-existe";
@@ -92,6 +94,7 @@ public static class CuentasPrueba
         [ServicioCe] = SecretoServicioCe,
         [ServicioUrg] = SecretoServicioUrg,
         [ServicioPh] = SecretoServicioPh,
+        [ServicioSeg] = SecretoServicioSeg,
     };
 
     public const string Sql = $"""
@@ -121,6 +124,7 @@ public static class CuentasPrueba
             ('{ServicioCe}', crypt('{SecretoServicioCe}', gen_salt('bf', 4)), 'SERVICIO', 'CE', true),
             ('{ServicioUrg}', crypt('{SecretoServicioUrg}', gen_salt('bf', 4)), 'SERVICIO', 'URG', true),
             ('{ServicioPh}', crypt('{SecretoServicioPh}', gen_salt('bf', 4)), 'SERVICIO', 'PH', true),
+            ('{ServicioSeg}', crypt('{SecretoServicioSeg}', gen_salt('bf', 4)), 'SERVICIO', 'SEG', true),
             ('{Inactiva}', crypt('{SecretoInactiva}', gen_salt('bf', 4)), 'QX_JEFE', NULL, false);
         """;
 }

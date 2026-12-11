@@ -34,6 +34,9 @@ public static class TiposRespuesta
     public const string Bitacora = "bitacora";
     public const string Requisicion = "requisicion";
 
+    /// <summary>REC-003: la bitácora de accesos para Seguridad Informática.</summary>
+    public const string Accesos = "accesos";
+
     /// <summary>REC-002: el programa del día para otros módulos.</summary>
     public const string Cirugias = "cirugias";
 }

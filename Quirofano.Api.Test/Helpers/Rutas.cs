@@ -16,6 +16,7 @@ public static class Rutas
     public const string Bitacora = "/api/interna/bitacora";
     public const string Requisiciones = "/api/interna/requisiciones";
     public const string ProgramaExterno = "/api/externa/v1/cirugias";
+    public const string BitacoraAccesos = "/api/externa/v1/bitacora-accesos";
 
     public static string CirugiaSegura(string folioCirugia) => $"{Cirugias}/{folioCirugia}/cirugia-segura";
 
