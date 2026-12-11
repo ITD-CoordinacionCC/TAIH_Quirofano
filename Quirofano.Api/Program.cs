@@ -20,6 +20,9 @@ app.UseSwaggerUI(opciones =>
     opciones.DefaultModelsExpandDepth(-1);
 });
 
+app.UseWhen(
+    contexto => !contexto.Request.Path.StartsWithSegments(Quirofano.Api.DependencyContainer.RutaSalud),
+    rama => rama.UseBitacoraAccesos());
 app.UseRouting();
 app.UseAuthentication();
 app.UseLecturaFormularioToken();

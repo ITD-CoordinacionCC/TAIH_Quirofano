@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +13,7 @@ using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.dtos.responses;
 using Quirofano.Api.Domain.Entidades;
 using Quirofano.Api.Domain.POCOS;
+using Quirofano.Api.Presenters.Commands.RegistrarAcceso;
 
 namespace Quirofano.Api;
 
@@ -102,7 +104,9 @@ public static class DependencyContainer
             .AddPolicy(Politicas.ConsultarPrograma, politica =>
                 politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, ProgramaQuirurgico.ModulosQueConsultan))
             .AddPolicy(Politicas.EnviarSolicitudes, politica =>
-                politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, Solicitudes.ModulosOrigen));
+                politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, Solicitudes.ModulosOrigen))
+            .AddPolicy(Politicas.ConsultarAccesos, politica =>
+                politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, BitacoraAccesos.ModuloSeguridad));
 
     private static void AddLimitePeticiones(this IServiceCollection services, IConfiguration configuracion)
     {
@@ -126,6 +130,37 @@ public static class DependencyContainer
                 Particion(contexto, ClaveToken(contexto), limites => limites.Token));
         });
     }
+
+    /// <summary>
+    /// REC-003: registra en la bitácora de accesos cada petición con el código con que se
+    /// respondió, también las rechazadas: sin token o con token inválido (401), sin permiso (403),
+    /// por el rate limiter (429) y los logins fallidos. Va antes de la autenticación, así que al
+    /// registrar ya sabe si el token era válido: si no, usuario y rol quedan en null. Si algo
+    /// falla sin respuesta, se registra como 500. Solo guarda el método y la ruta, sin el query
+    /// string ni el contenido.
+    /// </summary>
+    public static IApplicationBuilder UseBitacoraAccesos(this IApplicationBuilder app) =>
+        app.Use(async (contexto, siguiente) =>
+        {
+            var codigo = StatusCodes.Status500InternalServerError;
+            try
+            {
+                await siguiente(contexto);
+                codigo = contexto.Response.StatusCode;
+            }
+            finally
+            {
+                await contexto.RequestServices.GetRequiredService<ISender>().Send(
+                    new RegistrarAccesoCommand(
+                        contexto.User.Identity?.Name,
+                        contexto.User.FindFirst(Claims.Rol)?.Value,
+                        contexto.Request.Method,
+                        $"{contexto.Request.Path}",
+                        codigo,
+                        contexto.Connection.RemoteIpAddress?.ToString()),
+                    CancellationToken.None);
+            }
+        });
 
     /// <summary>
     /// Lee el formulario de POST api/auth/token antes del rate limiter, para que la partición

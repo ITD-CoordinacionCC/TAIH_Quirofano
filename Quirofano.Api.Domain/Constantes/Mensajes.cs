@@ -257,6 +257,9 @@ public static class Mensajes
 
     public const string FechaInvalida = "La fecha es obligatoria y debe ir como yyyy-MM-dd.";
 
+    public const string RangoFechasInvalido =
+        "desde y hasta son obligatorias, van como yyyy-MM-ddTHH:mm:ss y desde no puede ser posterior a hasta.";
+
     public const string FiltroSalaInvalido = "La clave de la sala no puede pasar de 10 caracteres.";
 
     public const string FiltroEstadoInvalido =

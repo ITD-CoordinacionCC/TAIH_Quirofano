@@ -51,6 +51,7 @@ public static class CodigosError
     public const string ImagenologiaNoDisponible = "IMAGENOLOGIA_NO_DISPONIBLE";
     public const string ConsumoInvalido = "CONSUMO_INVALIDO";
     public const string FechaInvalida = "FECHA_INVALIDA";
+    public const string RangoFechasInvalido = "RANGO_FECHAS_INVALIDO";
     public const string FiltroProgramaInvalido = "FILTRO_PROGRAMA_INVALIDO";
     public const string AccionBitacoraInvalida = "ACCION_BITACORA_INVALIDA";
     public const string FiltroBitacoraInvalido = "FILTRO_BITACORA_INVALIDO";
