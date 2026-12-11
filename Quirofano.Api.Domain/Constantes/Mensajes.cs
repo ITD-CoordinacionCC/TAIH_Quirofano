@@ -255,6 +255,17 @@ public static class Mensajes
 
     public const string AlmacenNoRecibioRequisicion = "Almacén no recibió el pedido; no se registró.";
 
+    public const string FaltaAnestesiologoPedido = "Falta el anestesiólogo que pide los medicamentos.";
+
+    public const string PedidoSinMedicamentos = "El pedido necesita entre 1 y 50 medicamentos.";
+
+    public const string MedicamentoPedidoInvalido =
+        "Cada medicamento necesita su clave y su vía de hasta 30 caracteres y su dosis de hasta 50.";
+
+    public const string CantidadMedicamentoInvalida = "La cantidad de cada medicamento debe ser mayor a 0 y no pasar de 9999.";
+
+    public const string FarmaciaNoRecibio = "Farmacia no recibió el pedido; no se registró.";
+
     public const string FechaInvalida = "La fecha es obligatoria y debe ir como yyyy-MM-dd.";
 
     public const string RangoFechasInvalido =

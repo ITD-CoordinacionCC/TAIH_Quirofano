@@ -58,6 +58,16 @@ public static class ModulosFalsos
     private const string ClienteExpediente = "IExpedienteCliente";
     private const string ClienteImagenologia = "IImagenologiaCliente";
     private const string ClienteAlmacen = "IAlmacenCliente";
+    private const string ClienteFarmacia = "IFarmaciaCliente";
+
+    /// <summary>ENV-010: según el primer medicamento, Farmacia falla de una de estas formas o ya tenía el pedido.</summary>
+    public const string MedicamentoFarmaciaCaida = "FAR-T-CAIDA";
+    public const string MedicamentoSinFolio = "FAR-T-SIN-FOLIO";
+    public const string MedicamentoRespuestaIlegible = "FAR-T-ILEGIBLE";
+    public const string MedicamentoRepetido = "FAR-T-REPETIDO";
+
+    /// <summary>Los pedidos que recibió Farmacia, por pacienteUuid (ENV-010).</summary>
+    public static ConcurrentDictionary<string, JsonElement> DespachosFarmacia { get; } = new();
 
     /// <summary>ENV-012: Almacén responde 404 a este artículo, y 503 al segundo.</summary>
     public const string ArticuloNoExiste = "ALM-NO-EXISTE";
@@ -144,6 +154,7 @@ public static class ModulosFalsos
         builder.UseSetting("Modulos:Expediente:Url", "http://expediente.pruebas");
         builder.UseSetting("Modulos:Imagenologia:Url", "http://imagenologia.pruebas");
         builder.UseSetting("Modulos:Almacen:Url", "http://almacen.pruebas");
+        builder.UseSetting("Modulos:Farmacia:Url", "http://farmacia.pruebas");
         builder.ConfigureTestServices(servicios =>
         {
             servicios.Configure<HttpClientFactoryOptions>(ClienteBancoSangre, opciones =>
@@ -158,6 +169,8 @@ public static class ModulosFalsos
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new ImagenologiaFalso()));
             servicios.Configure<HttpClientFactoryOptions>(ClienteAlmacen, opciones =>
                 opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new AlmacenFalso()));
+            servicios.Configure<HttpClientFactoryOptions>(ClienteFarmacia, opciones =>
+                opciones.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = new FarmaciaFalsa()));
         });
     }
 
@@ -391,6 +404,52 @@ public static class ModulosFalsos
     }
 
     /// <summary>ENV-012: POST api/consumos, en { data: { type, attributes } }.</summary>
+    /// <summary>
+    /// ENV-010: guarda lo recibido; 400 si no cumple el contrato, o 201 con el folio
+    /// FAR-DSP-{folioReferencia}, como el simulador.
+    /// </summary>
+    private sealed class FarmaciaFalsa : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.Method != HttpMethod.Post || request.RequestUri!.AbsolutePath != "/api/despachos-hospitalarios"
+                || !await TokenValidoAsync(request))
+            {
+                return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
+            }
+
+            var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
+            var atributos = datos.GetProperty("attributes").Clone();
+            DespachosFarmacia[atributos.GetProperty("pacienteUuid").GetString()!] = atributos;
+            var partidas = atributos.GetProperty("partidas").EnumerateArray().ToList();
+            var valido = datos.GetProperty("type").GetString() == "despachoHospitalario"
+                && atributos.GetProperty("moduloOrigen").GetString() == "QX"
+                && atributos.GetProperty("tipoDespacho").GetString() == "KIT_QUIRURGICO"
+                && atributos.GetProperty("prioridad").GetString() == "NORMAL"
+                && Texto(atributos, "folioReferencia") && Texto(atributos, "personalUuid") && Texto(atributos, "camaOSala")
+                && partidas.TrueForAll(p => p.GetProperty("frecuenciaHoras").ValueKind == JsonValueKind.Null
+                    && p.GetProperty("cantidadSolicitada").GetInt32() > 0 && Texto(p, "dosis") && Texto(p, "viaAdministracion"));
+            var folio = "FAR-DSP-" + atributos.GetProperty("folioReferencia").GetString();
+            var aceptado = JsonSerializer.Serialize(new
+            {
+                data = new
+                {
+                    type = "despachoHospitalario",
+                    attributes = new { folioDespacho = folio, estado = "PREPARANDO", observacionesClinicas = Array.Empty<string>() },
+                },
+            });
+            return (valido, partidas[0].GetProperty("claveMedicamento").GetString()) switch
+            {
+                (false, _) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
+                (_, MedicamentoFarmaciaCaida) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, MedicamentoSinFolio) => Json(HttpStatusCode.Created, """{"data":{"type":"despachoHospitalario","attributes":{"estado":"PREPARANDO"}}}"""),
+                (_, MedicamentoRespuestaIlegible) => Json(HttpStatusCode.Created, "no es json"),
+                (_, MedicamentoRepetido) => Json(HttpStatusCode.OK, aceptado),
+                _ => Json(HttpStatusCode.Created, aceptado),
+            };
+        }
+    }
+
     private sealed class AlmacenFalso : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

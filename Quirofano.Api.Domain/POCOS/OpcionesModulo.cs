@@ -10,6 +10,7 @@ public sealed class OpcionesModulo
     public const string Expediente = "Expediente";
     public const string Imagenologia = "Imagenologia";
     public const string Almacen = "Almacen";
+    public const string Farmacia = "Farmacia";
 
     public string Url { get; init; } = string.Empty;
 

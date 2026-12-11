@@ -39,6 +39,9 @@ public static class Roles
     /// <summary>El anestesiólogo pide sangre durante la cirugía (QX-11, equipo.md "Roles").</summary>
     public static readonly List<string> PidenSangre = [Anestesiologo];
 
+    /// <summary>QX-22: los medicamentos a Farmacia los pide el anestesiólogo.</summary>
+    public static readonly List<string> PidenMedicamentos = [Anestesiologo];
+
     /// <summary>El cirujano pide estudios de imagen durante la cirugía (QX-12, equipo.md "Roles").</summary>
     public static readonly List<string> PidenEstudiosImagen = [Cirujano];
 

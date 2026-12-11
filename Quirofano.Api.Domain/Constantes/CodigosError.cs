@@ -58,6 +58,8 @@ public static class CodigosError
     public const string ArticuloTipoInvalido = "ARTICULO_TIPO_INVALIDO";
     public const string SalaEnUso = "SALA_EN_USO";
     public const string RequisicionInvalida = "REQUISICION_INVALIDA";
+    public const string PedidoMedicamentosInvalido = "PEDIDO_MEDICAMENTOS_INVALIDO";
+    public const string FarmaciaNoDisponible = "FARMACIA_NO_DISPONIBLE";
     public const string EstadoSalaNoPermiteAccion = "ESTADO_SALA_NO_PERMITE_ACCION";
     public const string EstadoEquipoNoPermiteAccion = "ESTADO_EQUIPO_NO_PERMITE_ACCION";
     public const string ArticuloNoEncontrado = "ARTICULO_NO_ENCONTRADO";
