@@ -6,6 +6,12 @@ public static class MovimientosCirugia
     public const string Reprogramacion = "REPROGRAMACION";
     public const string Suspension = "SUSPENSION";
 
+    /// <summary>QX-21.2: la cirugía se recorre porque entró una emergencia en su sala.</summary>
+    public const string Retraso = "RETRASO";
+
+    /// <summary>Motivo del retraso, del mismo catálogo (QX-04.4).</summary>
+    public const string MotivoRetraso = "EMERGENCIA";
+
     /// <summary>Catálogo de motivos (QX-04.4). Va igual a Banco de Sangre al liberar la sangre (ENV-007).</summary>
     public static readonly List<string> Motivos =
     [

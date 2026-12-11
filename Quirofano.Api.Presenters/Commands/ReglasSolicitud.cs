@@ -3,6 +3,7 @@ using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Domain.dtos.requests;
 using Quirofano.Api.Domain.dtos.responses;
 using Quirofano.Api.Domain.Entidades;
+using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Presenters.Resultados;
 
 namespace Quirofano.Api.Presenters.Commands;
@@ -35,7 +36,10 @@ public static class ReglasSolicitud
         empalmes.ConvertAll(otra => new AvisoSolicitudResponse(
             otra.Folio, otra.Estado, string.Format(CultureInfo.InvariantCulture, Mensajes.Empalme, otra.Folio, otra.Estado)));
 
-    public static SolicitudResponse ARespuesta(SolicitudCirugia solicitud) => new(
+    public static SolicitudResponse ARespuesta(SolicitudCirugia solicitud) =>
+        ARespuesta(solicitud, ArbolPrioridad.Calcular(new DatosPrioridad(solicitud.TipoCirugia, solicitud.EdadPaciente, solicitud.PacienteEmbarazada)));
+
+    private static SolicitudResponse ARespuesta(SolicitudCirugia solicitud, Prioridad prioridad) => new(
         solicitud.Folio,
         solicitud.ModuloOrigen,
         solicitud.FolioReferencia,
@@ -52,7 +56,9 @@ public static class ReglasSolicitud
         solicitud.FechaSolicitud,
         solicitud.DuracionMinutos,
         solicitud.SangreEstabilizacion.ConvertAll(sangre => new SangreEstabilizacionResponse(
-            sangre.FolioBancoSangre, sangre.Componente, sangre.Solicitadas, sangre.Entregadas, sangre.Pendientes)));
+            sangre.FolioBancoSangre, sangre.Componente, sangre.Solicitadas, sangre.Entregadas, sangre.Pendientes)),
+        prioridad.Nivel,
+        prioridad.Criterio);
 
     public static bool TextoCabe(string? texto, int tamano) => !string.IsNullOrWhiteSpace(texto) && texto.Length <= tamano;
 

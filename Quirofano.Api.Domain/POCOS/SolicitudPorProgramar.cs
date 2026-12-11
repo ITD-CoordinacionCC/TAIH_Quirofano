@@ -23,6 +23,11 @@ public sealed class SolicitudPorProgramar
 
     public short? UnidadesSangre { get; init; }
 
+    /// <summary>Para la prioridad de una emergencia (QX-21.1); null si el módulo de origen no la sabe.</summary>
+    public short? EdadPaciente { get; init; }
+
+    public bool? PacienteEmbarazada { get; init; }
+
     /// <summary>Duración estándar del procedimiento (QX-03.2).</summary>
     public short DuracionMinutos { get; init; }
 }

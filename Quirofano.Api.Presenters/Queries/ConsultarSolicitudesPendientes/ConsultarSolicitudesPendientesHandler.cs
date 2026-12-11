@@ -14,6 +14,7 @@ public sealed class ConsultarSolicitudesPendientesHandler(IConexiones conexiones
     {
         await using var conexion = await conexiones.AbrirLecturaAsync(cancelacion);
         var pendientes = await solicitudes.ConsultarPendientesAsync(conexion, cancelacion);
-        return Resultado<List<SolicitudResponse>>.Exito(pendientes.ConvertAll(ReglasSolicitud.ARespuesta));
+        return Resultado<List<SolicitudResponse>>.Exito(
+            pendientes.ConvertAll(ReglasSolicitud.ARespuesta).OrderBy(s => s.Prioridad).ToList());
     }
 }

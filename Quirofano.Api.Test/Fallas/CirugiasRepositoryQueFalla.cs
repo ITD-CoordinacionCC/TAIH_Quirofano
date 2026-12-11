@@ -23,6 +23,20 @@ public sealed class CirugiasRepositoryQueFalla : ICirugiasRepository
     public Task<Cirugia?> InsertarAsync(DbTransaction transaccion, Cirugia cirugia, CancellationToken cancelacion) =>
         real.InsertarAsync(transaccion, cirugia, cancelacion);
 
+    public Task<List<CirugiaEnAgenda>> ConsultarAgendaSalaAsync(
+        DbTransaction transaccion, long salaId, DateTime desde, CancellationToken cancelacion) =>
+        real.ConsultarAgendaSalaAsync(transaccion, salaId, desde, cancelacion);
+
+    public Task<SalaDestino?> BuscarSalaLibreAsync(DbTransaction transaccion, Intervalo horario, CancellationToken cancelacion) =>
+        real.BuscarSalaLibreAsync(transaccion, horario, cancelacion);
+
+    public Task<List<CompromisoEquipo>> ConsultarCompromisosEquipoAsync(
+        DbTransaction transaccion, long salaId, List<long> cirugiaIds, DateTime desde, CancellationToken cancelacion) =>
+        real.ConsultarCompromisosEquipoAsync(transaccion, salaId, cirugiaIds, desde, cancelacion);
+
+    public Task RetrasarAsync(DbTransaction transaccion, RetrasoCirugia retraso, DateTime fecha, CancellationToken cancelacion) =>
+        real.RetrasarAsync(transaccion, retraso, fecha, cancelacion);
+
     public Task ConfirmarAsync(DbTransaction transaccion, Cirugia cirugia, CancellationToken cancelacion) =>
         throw new InvalidOperationException("Falla simulada a mitad del guardado.");
 }
