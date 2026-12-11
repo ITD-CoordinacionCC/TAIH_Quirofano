@@ -1,0 +1,49 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.MedicamentosPageModel
+@{
+    ViewData["Title"] = "Medicamentos";
+}
+
+<h1 class="h3 mb-3">Medicamentos para la cirugía</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form method="post" class="mb-4">
+    <div class="row g-2 mb-3">
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="folio-cirugia">Folio de la cirugía</label>
+            <input class="form-control" id="folio-cirugia" name="Pedido.FolioCirugia" maxlength="20" value="@Model.Pedido.FolioCirugia" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="anestesiologo">UUID del anestesiólogo</label>
+            <input class="form-control" id="anestesiologo" name="Pedido.AnestesiologoUuid" maxlength="36" value="@Model.Pedido.AnestesiologoUuid" />
+        </div>
+    </div>
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>Clave del medicamento</th><th>Dosis</th><th>Vía</th><th>Cantidad</th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Pedido.Medicamentos.Count; i++)
+            {
+                <tr>
+                    <td><input class="form-control" name="Pedido.Medicamentos[@i].ClaveMedicamento" maxlength="30" aria-label="Clave del medicamento @(i + 1)" value="@Model.Pedido.Medicamentos[i].ClaveMedicamento" /></td>
+                    <td><input class="form-control" name="Pedido.Medicamentos[@i].Dosis" maxlength="50" placeholder="200 mg" aria-label="Dosis @(i + 1)" value="@Model.Pedido.Medicamentos[i].Dosis" /></td>
+                    <td><input class="form-control" name="Pedido.Medicamentos[@i].ViaAdministracion" maxlength="30" placeholder="INTRAVENOSA" aria-label="Vía @(i + 1)" value="@Model.Pedido.Medicamentos[i].ViaAdministracion" /></td>
+                    <td><input class="form-control" name="Pedido.Medicamentos[@i].Cantidad" type="number" aria-label="Cantidad @(i + 1)" value="@Model.Pedido.Medicamentos[i].Cantidad" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Pedir a Farmacia</button>
+</form>

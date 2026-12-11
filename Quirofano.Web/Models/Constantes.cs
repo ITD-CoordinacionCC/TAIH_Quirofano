@@ -32,6 +32,10 @@ public static class Constantes
     public const string TipoConsumo = "consumo";
     public const string TipoAccionBitacora = "accionBitacora";
     public const string TipoRequisicion = "requisicion";
+    public const string TipoDespachoFarmacia = "despachoFarmacia";
+
+    /// <summary>Renglones del formulario de medicamentos (QX-22); los vacíos no se mandan.</summary>
+    public const int RenglonesMedicamentos = 5;
 
     /// <summary>Renglones de artículos del formulario de reposición (QX-18); los vacíos no se mandan.</summary>
     public const int RenglonesReposicion = 5;
