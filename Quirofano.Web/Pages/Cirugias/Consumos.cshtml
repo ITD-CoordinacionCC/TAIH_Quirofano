@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Cirugia is { } cirugia)
 {
@@ -42,6 +42,7 @@
             <div class="col-12 col-md-4">
                 <label class="form-label" for="consumo-cantidad">Cantidad (material o medicamento)</label>
                 <input class="form-control" id="consumo-cantidad" name="Consumo.Cantidad" type="number" min="1" max="999" value="@Model.Consumo.Cantidad" />
+                <div class="form-text">Número de piezas o dosis, como 5.</div>
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label" for="consumo-circulante">Circulante</label>
@@ -52,18 +53,22 @@
             <div class="col-12 col-md-6">
                 <label class="form-label" for="consumo-articulo">Clave del artículo (material)</label>
                 <input class="form-control" id="consumo-articulo" name="Consumo.ClaveArticulo" maxlength="30" value="@Model.Consumo.ClaveArticulo" />
+                <div class="form-text">La clave del catálogo de Almacén, como ALM-GASA-10X10.</div>
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label" for="consumo-descripcion">Medicamento</label>
                 <input class="form-control" id="consumo-descripcion" name="Consumo.Descripcion" maxlength="100" value="@Model.Consumo.Descripcion" />
+                <div class="form-text">Nombre y dosis, como Propofol 200 mg.</div>
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label" for="consumo-entrega">Folio de entrega (sangre)</label>
                 <input class="form-control" id="consumo-entrega" name="Consumo.FolioEntrega" maxlength="40" value="@Model.Consumo.FolioEntrega" />
+                <div class="form-text">El folio del comprobante de entrega de Banco de Sangre, como ENT-2026-000123.</div>
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label" for="consumo-unidad">UID de la unidad (sangre)</label>
                 <input class="form-control" id="consumo-unidad" name="Consumo.UnidadUid" maxlength="36" value="@Model.Consumo.UnidadUid" />
+                <div class="form-text">El UUID de la etiqueta de la unidad, como 3f6c1a52-8d0e-4b7a-9c1d-2e5f7a8b9c01.</div>
             </div>
             <div class="col-12 col-md-4">
                 <button type="submit" class="btn btn-primary w-100">Registrar consumo</button>

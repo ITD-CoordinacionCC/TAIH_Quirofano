@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Cirugia is { } cirugia)
 {
@@ -54,6 +54,7 @@
             <div class="col-12">
                 <label class="form-label" asp-for="Entrega.IndicacionesPostoperatorias"></label>
                 <textarea class="form-control" asp-for="Entrega.IndicacionesPostoperatorias" maxlength="500" rows="3"></textarea>
+                <div class="form-text">Como: vigilar signos vitales cada 15 minutos.</div>
             </div>
             <div class="col-12 col-md-3">
                 <button type="submit" class="btn btn-primary w-100">Entregar a Piso</button>

@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Lista is { } lista)
 {
@@ -63,6 +63,7 @@
 
     <form method="post" asp-page-handler="Conteo" class="card card-body mb-3">
         <h3 class="h6">Conteo de gasas e instrumental</h3>
+        <div class="form-text mb-2">Ejemplo: 20 gasas entregadas y 20 contadas. Si las cifras no coinciden, la cuenta queda marcada.</div>
         @if (lista.Conteo is { } conteo)
         {
             <p class="small mb-2">

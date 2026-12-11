@@ -49,7 +49,7 @@
             </dl>
             @if (Model.PuedeProgramar)
             {
-                <form method="post" asp-page-handler="Programar" class="row g-2 align-items-end mb-2">
+                <form method="post" asp-page-handler="Programar" class="row g-2 align-items-start mb-2">
                     <input type="hidden" name="Programacion.FolioSolicitud" value="@solicitud.FolioSolicitud" />
                     <div class="col-12 col-md-4">
                         <label class="form-label" for="sala-@solicitud.FolioSolicitud">Sala</label>
@@ -63,29 +63,31 @@
                     <div class="col-12 col-md-5">
                         <label class="form-label" for="inicio-@solicitud.FolioSolicitud">Inicio</label>
                         <input class="form-control" type="datetime-local" id="inicio-@solicitud.FolioSolicitud" name="Programacion.InicioProgramado" />
+                        <div class="form-text">Fecha y hora futuras, como 15/12/2026 09:00.</div>
                         @if (Model.Programacion.FolioSolicitud == solicitud.FolioSolicitud)
                         {
                             <span asp-validation-for="Programacion.InicioProgramado" class="text-danger"></span>
                         }
                     </div>
                     <div class="col-12 col-md-3">
-                        <button type="submit" class="btn btn-primary w-100">Programar</button>
+                        <button type="submit" class="btn btn-primary w-100 mt-md-4">Programar</button>
                     </div>
                 </form>
             }
-            <form method="post" asp-page-handler="Rechazar" class="row g-2 align-items-end">
+            <form method="post" asp-page-handler="Rechazar" class="row g-2 align-items-start">
                 <input type="hidden" name="Rechazo.FolioSolicitud" value="@solicitud.FolioSolicitud" />
                 <div class="col-12 col-md-9">
                     <label class="form-label" for="motivo-@solicitud.FolioSolicitud">Motivo del rechazo</label>
                     <input class="form-control" id="motivo-@solicitud.FolioSolicitud" name="Rechazo.Motivo" maxlength="500"
                            value="@(Model.Rechazo.FolioSolicitud == solicitud.FolioSolicitud ? Model.Rechazo.Motivo : string.Empty)" />
+                           <div class="form-text">Como: el paciente se envía a otra unidad.</div>
                     @if (Model.Rechazo.FolioSolicitud == solicitud.FolioSolicitud)
                     {
                         <span asp-validation-for="Rechazo.Motivo" class="text-danger"></span>
                     }
                 </div>
                 <div class="col-12 col-md-3">
-                    <button type="submit" class="btn btn-outline-danger w-100">Rechazar</button>
+                    <button type="submit" class="btn btn-outline-danger w-100 mt-md-4">Rechazar</button>
                 </div>
             </form>
         </div>

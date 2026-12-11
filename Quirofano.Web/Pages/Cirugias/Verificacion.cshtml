@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Verificacion is { } verificacion)
 {
@@ -38,14 +38,15 @@
 
     @if (Model.Programada)
     {
-        <form method="post" asp-page-handler="Encargado" class="row g-2 align-items-end mb-4">
+        <form method="post" asp-page-handler="Encargado" class="row g-2 align-items-start mb-4">
             <input type="hidden" name="Encargado.FolioCirugia" value="@verificacion.FolioCirugia" />
             <div class="col-12 col-md-6">
                 <label class="form-label" asp-for="Encargado.Usuario"></label>
                 <input class="form-control" asp-for="Encargado.Usuario" maxlength="60" />
+                <div class="form-text">Usuario de la enfermera o del anestesiólogo, como qx-enfermeria-01.</div>
             </div>
             <div class="col-12 col-md-3">
-                <button type="submit" class="btn btn-outline-primary w-100">Asignar encargado</button>
+                <button type="submit" class="btn btn-outline-primary w-100 mt-md-4">Asignar encargado</button>
             </div>
         </form>
     }

@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (!Model.MostrarFormulario)
 {
@@ -55,10 +55,12 @@
     <div class="col-12 col-md-4">
         <label class="form-label" asp-for="Incidencia.FechaHora"></label>
         <input class="form-control" asp-for="Incidencia.FechaHora" type="datetime-local" />
+        <div class="form-text">Fecha y hora, como 10/12/2026 09:15.</div>
     </div>
     <div class="col-12">
         <label class="form-label" asp-for="Incidencia.Descripcion"></label>
         <textarea class="form-control" asp-for="Incidencia.Descripcion" maxlength="500" rows="3"></textarea>
+        <div class="form-text">Qué pasó, como: el aspirador de la sala dejó de funcionar.</div>
     </div>
     <div class="col-12">
         <button type="submit" class="btn btn-primary">Registrar incidencia</button>

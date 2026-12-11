@@ -1,0 +1,5 @@
+@* Solo cuando hay errores: vacío, el resumen dibuja una lista con una viñeta, porque la CSP bloquea el estilo que la oculta. *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+}

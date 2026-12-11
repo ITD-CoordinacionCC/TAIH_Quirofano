@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Integrantes is { } integrantes)
 {
@@ -43,18 +43,19 @@
         </table>
     }
 
-    <form method="post" asp-page-handler="Asignar" class="row g-2 align-items-end">
+    <form method="post" asp-page-handler="Asignar" class="row g-2 align-items-start">
         <input type="hidden" name="Integrante.FolioCirugia" value="@Model.Folio" />
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Integrante.PersonalUuid"></label>
             <input class="form-control" asp-for="Integrante.PersonalUuid" />
+            <div class="form-text">El UUID que Trabajo Social le dio a la persona, como 3f6c1a52-8d0e-4b7a-9c1d-2e5f7a8b9c01.</div>
         </div>
         <div class="col-12 col-md-3">
             <label class="form-label" asp-for="Integrante.Rol"></label>
             <select class="form-select" asp-for="Integrante.Rol" asp-items="@(new SelectList(Model.Roles))"></select>
         </div>
         <div class="col-12 col-md-3">
-            <button type="submit" class="btn btn-primary w-100">Asignar</button>
+            <button type="submit" class="btn btn-primary w-100 mt-md-4">Asignar</button>
         </div>
     </form>
 }

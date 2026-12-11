@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (!Model.MostrarFormulario)
 {
@@ -62,5 +62,6 @@
             }
         </tbody>
     </table>
+    <div class="form-text mb-3">Ejemplo: 010.000.0242.00, 200 mg, INTRAVENOSA, 2. Los renglones vacíos no se envían.</div>
     <button type="submit" class="btn btn-primary">Pedir a Farmacia</button>
 </form>

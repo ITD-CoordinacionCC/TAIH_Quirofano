@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Cirugia is { } cirugia)
 {
@@ -51,6 +51,7 @@
                 <div class="col-12 col-md-4">
                     <label class="form-label" for="reprogramacion-inicio">Nuevo inicio</label>
                     <input class="form-control" id="reprogramacion-inicio" name="Reprogramacion.InicioProgramado" type="datetime-local" />
+                    <div class="form-text">Fecha y hora futuras, como 15/12/2026 09:00.</div>
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label" for="reprogramacion-motivo">Motivo</label>

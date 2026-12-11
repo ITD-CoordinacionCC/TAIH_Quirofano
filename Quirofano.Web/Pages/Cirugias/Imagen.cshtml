@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Confirmacion is { } confirmacion)
 {
@@ -69,6 +69,7 @@
             <div class="col-12">
                 <label class="form-label" for="estudio-indicaciones">Indicaciones</label>
                 <textarea class="form-control" id="estudio-indicaciones" name="Estudio.Indicaciones" maxlength="250" rows="2">@Model.Estudio.Indicaciones</textarea>
+                <div class="form-text">Qué se necesita ver, como: confirmar la posición del implante.</div>
             </div>
             <div class="col-12 col-md-4">
                 <button type="submit" class="btn btn-primary w-100">Pedir a Imagenología</button>

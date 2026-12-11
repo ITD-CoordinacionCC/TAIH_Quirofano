@@ -18,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Cirugia is { } cirugia)
 {
@@ -34,7 +34,7 @@
 
     @if (Model.PuedePedir)
     {
-        <form method="post" class="row g-2 align-items-end">
+        <form method="post" class="row g-2 align-items-start">
             <input type="hidden" name="Pedido.FolioCirugia" value="@cirugia.FolioCirugia" />
             <div class="col-12 col-md-5">
                 <label class="form-label" for="pedido-componente">Componente</label>
@@ -43,9 +43,10 @@
             <div class="col-6 col-md-3">
                 <label class="form-label" for="pedido-unidades">Unidades</label>
                 <input class="form-control" id="pedido-unidades" name="Pedido.Unidades" type="number" min="1" max="20" />
+                <div class="form-text">De 1 a 20, como 2.</div>
             </div>
             <div class="col-6 col-md-4">
-                <button type="submit" class="btn btn-danger w-100">Pedir sangre urgente</button>
+                <button type="submit" class="btn btn-danger w-100 mt-md-4">Pedir sangre urgente</button>
             </div>
         </form>
     }
