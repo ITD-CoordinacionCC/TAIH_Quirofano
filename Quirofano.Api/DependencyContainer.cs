@@ -102,14 +102,16 @@ public static class DependencyContainer
     }
 
     /// <summary>
-    /// Un token de la llave común solo tiene rol si es de servicio y de un módulo de
-    /// ModulosLlaveComun; si no, está autenticado pero ninguna política lo deja pasar (403).
+    /// Un token de la llave común solo tiene rol si es de servicio y trae exactamente un claim
+    /// modulo, de ModulosLlaveComun; si no, está autenticado pero ninguna política lo deja pasar
+    /// (403). Con varios módulos, las políticas aceptarían cualquiera de ellos.
     /// </summary>
     private static void LimitarAModulosPermitidos(TokenValidatedContext contexto, List<string> modulos)
     {
         var identidad = (ClaimsIdentity)contexto.Principal!.Identity!;
         var permitido = identidad.HasClaim(Claims.Rol, Roles.Servicio)
-            && modulos.Contains(identidad.FindFirst(Claims.Modulo)?.Value ?? string.Empty);
+            && identidad.FindAll(Claims.Modulo).ToList() is [var unico]
+            && modulos.Contains(unico.Value);
         if (!permitido)
         {
             contexto.Principal = new ClaimsPrincipal(

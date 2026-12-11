@@ -32,8 +32,8 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
     }
 
     /// <summary>
-    /// 403 para un módulo que no está en ModulosLlaveComun, un rol que no es SERVICIO o un endpoint
-    /// que no es de Consulta Externa. Nada se guarda.
+    /// 403 para un módulo que no está en ModulosLlaveComun, un token con varios módulos aunque uno
+    /// sea CE, un rol que no es SERVICIO o un endpoint que no es de Consulta Externa. Nada se guarda.
     /// </summary>
     [Theory]
     [InlineData("URG", Roles.Servicio, "GET", Procedimientos)]
@@ -43,6 +43,10 @@ public class LlaveComunControllerTest(QuirofanoApiLlaveComunFactory factory) : I
     [InlineData("", Roles.Servicio, "GET", Procedimientos)]
     [InlineData("CE", Roles.Jefe, "GET", Procedimientos)]
     [InlineData("CE", Roles.Servicio, "GET", "/api/externa/v1/bitacora-accesos")]
+    [InlineData("CE,TS", Roles.Servicio, "GET", "/api/externa/v1/cirugias?fecha=2026-12-10")]
+    [InlineData("CE,SEG", Roles.Servicio, "GET", "/api/externa/v1/bitacora-accesos?desde=2026-12-01&hasta=2026-12-10")]
+    [InlineData("URG,CE", Roles.Servicio, "GET", Procedimientos)]
+    [InlineData("CE,CE", Roles.Servicio, "GET", Procedimientos)]
     public async Task TokenComun_SinPermiso_403(string modulo, string rol, string metodo, string ruta)
     {
         using var cliente = Cliente(factory, new TokenComun { Modulo = modulo, Rol = rol });
