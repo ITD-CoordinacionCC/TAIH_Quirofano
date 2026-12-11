@@ -12,9 +12,11 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 {
     public const string LlavePrueba = "llave-de-prueba-solo-para-las-pruebas-0123456789";
     private const int LimiteAmplio = 1000;
-    private string conexion = string.Empty;
 
     public FakeTimeProvider RelojFijo { get; } = new(Reloj.Inicio);
+
+    /// <summary>La base exclusiva de pruebas, para revisar directo lo que quedó guardado.</summary>
+    public string Conexion { get; private set; } = string.Empty;
 
     protected virtual int LimiteToken => LimiteAmplio;
 
@@ -22,14 +24,14 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
     protected virtual int LimiteTokenPorIp => LimiteAmplio;
 
-    public async Task InitializeAsync() => conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql + SalasPrueba.Sql + SolicitudesPrueba.Sql + ProgramacionPrueba.Sql + CirugiaSeguraPrueba.Sql + EquipoPrueba.Sql + VerificacionPrueba.Sql + EntregaPrueba.Sql + AnestesiaPrueba.Sql + NotaPrueba.Sql + MovimientosPrueba.Sql + SangrePrueba.Sql + EstudiosImagenPrueba.Sql + ConsumosPrueba.Sql + ProgramaDiaPrueba.Sql + BitacoraPrueba.Sql);
+    public async Task InitializeAsync() => Conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql + SalasPrueba.Sql + SolicitudesPrueba.Sql + ProgramacionPrueba.Sql + CirugiaSeguraPrueba.Sql + EquipoPrueba.Sql + VerificacionPrueba.Sql + EntregaPrueba.Sql + AnestesiaPrueba.Sql + NotaPrueba.Sql + MovimientosPrueba.Sql + SangrePrueba.Sql + EstudiosImagenPrueba.Sql + ConsumosPrueba.Sql + ProgramaDiaPrueba.Sql + BitacoraPrueba.Sql);
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("ConnectionStrings:Escritura", conexion);
-        builder.UseSetting("ConnectionStrings:Lectura", conexion);
+        builder.UseSetting("ConnectionStrings:Escritura", Conexion);
+        builder.UseSetting("ConnectionStrings:Lectura", Conexion);
         builder.UseSetting("Jwt:Llave", LlavePrueba);
         builder.UseSetting("LimitePeticiones:Token:Limite", LimiteToken.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("LimitePeticiones:General:Limite", LimiteGeneral.ToString(CultureInfo.InvariantCulture));

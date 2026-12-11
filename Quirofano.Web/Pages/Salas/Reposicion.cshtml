@@ -1,0 +1,42 @@
+@page
+@model Quirofano.Web.Pages.Salas.ReposicionPageModel
+@{
+    ViewData["Title"] = "Reposición";
+}
+
+<h1 class="h3 mb-3">Reposición de material e instrumental</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+}
+
+@foreach (var error in Model.Errores)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form method="post" class="mb-4">
+    <div class="mb-3 col-12 col-md-6">
+        <label class="form-label" for="solicitante">UUID de quien pide</label>
+        <input class="form-control" id="solicitante" name="Requisicion.SolicitanteUuid" maxlength="36" value="@Model.Requisicion.SolicitanteUuid" />
+    </div>
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>Clave del artículo</th><th>Cantidad</th><th>Unidad</th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Requisicion.Articulos.Count; i++)
+            {
+                <tr>
+                    <td><input class="form-control" name="Requisicion.Articulos[@i].ClaveArticulo" maxlength="30" aria-label="Clave del artículo @(i + 1)" value="@Model.Requisicion.Articulos[i].ClaveArticulo" /></td>
+                    <td><input class="form-control" name="Requisicion.Articulos[@i].Cantidad" type="number" aria-label="Cantidad @(i + 1)" value="@Model.Requisicion.Articulos[i].Cantidad" /></td>
+                    <td><input class="form-control" name="Requisicion.Articulos[@i].Unidad" maxlength="15" placeholder="PIEZA" aria-label="Unidad @(i + 1)" value="@Model.Requisicion.Articulos[i].Unidad" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Pedir a Almacén</button>
+</form>

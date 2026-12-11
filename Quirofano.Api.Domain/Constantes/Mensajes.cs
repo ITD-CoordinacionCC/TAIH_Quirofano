@@ -241,6 +241,20 @@ public static class Mensajes
 
     public const string FiltroTipoBitacoraInvalido = TipoAccionBitacoraInvalido;
 
+    public const string FaltaSolicitanteRequisicion = "Falta el solicitanteUuid de quien pide la reposición.";
+
+    public const string RequisicionSinArticulos = "El pedido necesita entre 1 y 50 artículos.";
+
+    public const string ArticuloRequisicionInvalido = "Cada artículo necesita su clave de hasta 30 caracteres y su unidad de hasta 15.";
+
+    public const string CantidadRequisicionInvalida = "La cantidad de cada artículo debe ser mayor a 0 y no pasar de 9999.";
+
+    public const string ArticuloRequisicionRepetido = "Un artículo no puede ir dos veces en el mismo pedido.";
+
+    public const string ArticuloRequisicionNoEncontrado = "Almacén no tiene alguno de los artículos del pedido.";
+
+    public const string AlmacenNoRecibioRequisicion = "Almacén no recibió el pedido; no se registró.";
+
     public const string FechaInvalida = "La fecha es obligatoria y debe ir como yyyy-MM-dd.";
 
     public const string FiltroSalaInvalido = "La clave de la sala no puede pasar de 10 caracteres.";

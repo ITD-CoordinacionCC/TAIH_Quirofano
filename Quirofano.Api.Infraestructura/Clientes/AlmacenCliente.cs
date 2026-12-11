@@ -6,11 +6,16 @@ using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
-/// <summary>Almacén: aviso del material usado (ENV-012) y consulta del catálogo (ENV-013), en { data: { type, attributes } }.</summary>
+/// <summary>
+/// Almacén: requisición de reposición (ENV-011), aviso del material usado (ENV-012) y consulta del
+/// catálogo (ENV-013), en { data: { type, attributes } }.
+/// </summary>
 public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente), IAlmacenCliente
 {
     public const string RutaConsumos = "api/consumos";
     public const string RutaArticulos = "api/articulos";
+    public const string RutaRequisiciones = "api/requisiciones";
+    private const string TipoRequisicion = "requisicion";
     private const string Tipo = "consumoAlmacen";
     private const string ModuloOrigen = "QX";
 
@@ -27,6 +32,48 @@ public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente),
             },
             InterpretarAsync,
             cancelacion);
+
+    /// <summary>
+    /// 201, o 200 si ya la tenía por la misma claveOrigen, con su folio y estado. folioReferencia va
+    /// en null: es reposición del área, no de una cirugía. 404: un artículo no existe (valor null).
+    /// Un 400 o cualquier otra falla es "sin respuesta": los datos ya se validaron.
+    /// </summary>
+    public Task<RespuestaModulo<RequisicionRecibida>> PedirReposicionAsync(RequisicionParaAlmacen requisicion, CancellationToken cancelacion) =>
+        EnviarAsync(
+            new HttpRequestMessage(HttpMethod.Post, RutaRequisiciones)
+            {
+                Content = JsonContent.Create(new PeticionRequisicion(new DatosRequisicion(TipoRequisicion, new Requisicion(
+                    ModuloOrigen, requisicion.ClaveOrigen, null, requisicion.SolicitanteUuid,
+                    requisicion.Articulos.ConvertAll(a => new ArticuloRequisicion(a.ClaveArticulo, a.Cantidad, a.Unidad)))))),
+            },
+            InterpretarRequisicionAsync,
+            cancelacion);
+
+    private static async Task<RespuestaModulo<RequisicionRecibida>> InterpretarRequisicionAsync(
+        HttpResponseMessage respuesta, CancellationToken cancelacion)
+    {
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+        {
+            return RespuestaModulo<RequisicionRecibida>.Exito(null);
+        }
+
+        if (!respuesta.IsSuccessStatusCode)
+        {
+            return RespuestaModulo<RequisicionRecibida>.SinRespuesta();
+        }
+
+        try
+        {
+            var recibida = (await respuesta.Content.ReadFromJsonAsync<RespuestaRequisicion>(cancelacion))?.Data?.Attributes;
+            return recibida is { FolioRequisicion: { Length: > 0 } folio, Estado: { Length: > 0 } estado }
+                ? RespuestaModulo<RequisicionRecibida>.Exito(new RequisicionRecibida(folio, estado))
+                : RespuestaModulo<RequisicionRecibida>.SinRespuesta();
+        }
+        catch (JsonException)
+        {
+            return RespuestaModulo<RequisicionRecibida>.SinRespuesta();
+        }
+    }
 
     /// <summary>200 con el artículo; 404: no existe (valor null). Cualquier otra falla es "sin respuesta".</summary>
     public Task<RespuestaModulo<ArticuloAlmacen>> ConsultarArticuloAsync(string claveArticulo, CancellationToken cancelacion) =>
@@ -96,6 +143,22 @@ public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente),
     private sealed record DatosRespuesta(FolioRespuesta? Attributes);
 
     private sealed record FolioRespuesta(string? FolioConsumo);
+
+    private sealed record PeticionRequisicion(DatosRequisicion Data);
+
+    private sealed record DatosRequisicion(string Type, Requisicion Attributes);
+
+    /// <summary>folioReferencia siempre va presente (null), como pide CONTRATO-HOSPITAL v0.2.</summary>
+    private sealed record Requisicion(
+        string ModuloOrigen, Guid ClaveOrigen, string? FolioReferencia, Guid SolicitanteUuid, List<ArticuloRequisicion> Articulos);
+
+    private sealed record ArticuloRequisicion(string ClaveArticulo, int Cantidad, string Unidad);
+
+    private sealed record RespuestaRequisicion(DatosRespuestaRequisicion? Data);
+
+    private sealed record DatosRespuestaRequisicion(RequisicionRespuesta? Attributes);
+
+    private sealed record RequisicionRespuesta(string? FolioRequisicion, string? Estado);
 
     private sealed record RespuestaArticulo(DatosArticulo? Data);
 

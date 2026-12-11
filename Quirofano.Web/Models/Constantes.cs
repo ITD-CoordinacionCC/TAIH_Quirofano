@@ -15,6 +15,7 @@ public static class Constantes
     public const string RutaCirugias = "api/interna/cirugias";
     public const string RutaPrograma = "api/interna/programa";
     public const string RutaBitacora = "api/interna/bitacora";
+    public const string RutaRequisiciones = "api/interna/requisiciones";
     public const string TipoFaseCirugiaSegura = "faseCirugiaSegura";
     public const string TipoConteoQuirurgico = "conteoQuirurgico";
     public const string TipoIntegranteEquipo = "integranteEquipo";
@@ -30,6 +31,10 @@ public static class Constantes
     public const string TipoEstudioImagen = "estudioImagen";
     public const string TipoConsumo = "consumo";
     public const string TipoAccionBitacora = "accionBitacora";
+    public const string TipoRequisicion = "requisicion";
+
+    /// <summary>Renglones de artículos del formulario de reposición (QX-18); los vacíos no se mandan.</summary>
+    public const int RenglonesReposicion = 5;
 
     /// <summary>Acciones de la bitácora (QX-15); la API las vuelve a validar.</summary>
     public static readonly List<string> AccionesBitacora =
