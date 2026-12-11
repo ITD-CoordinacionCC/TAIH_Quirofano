@@ -10,12 +10,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel de la lista de cirugía segura (QX-07): la circulante busca la cirugía por folio,
 /// registra sus fases en orden, el conteo de gasas e instrumental, y la termina.
 /// </summary>
-public class CirugiaSeguraModel(CirugiasService cirugias) : PageModel
+public class CirugiaSeguraModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     public ListaCirugiaSeguraModel? Lista { get; private set; }
 
     /// <summary>La fase que toca registrar, con sus puntos; null si ya están las tres o no hay cirugía.</summary>
@@ -24,9 +20,6 @@ public class CirugiaSeguraModel(CirugiasService cirugias) : PageModel
     public ConteoForm Conteo { get; private set; } = new();
 
     public List<string> Errores { get; private set; } = [];
-
-    [TempData]
-    public string? Mensaje { get; set; }
 
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
@@ -39,7 +32,7 @@ public class CirugiaSeguraModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.RegistrarFaseAsync(fase, cancelacion);
+        var resultado = await Cirugias.RegistrarFaseAsync(fase, cancelacion);
         return await ResponderAsync(
             resultado.Errores, $"Se registró la fase {fase.Fase} de la cirugía {fase.FolioCirugia}.", cancelacion);
     }
@@ -54,7 +47,7 @@ public class CirugiaSeguraModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.RegistrarConteoAsync(conteo, cancelacion);
+        var resultado = await Cirugias.RegistrarConteoAsync(conteo, cancelacion);
         var mensaje = resultado.Valor is { CuentaCorrecta: true }
             ? $"Se registró el conteo de la cirugía {conteo.FolioCirugia}; la cuenta es correcta."
             : $"Se registró el conteo de la cirugía {conteo.FolioCirugia}; la cuenta no coincide.";
@@ -64,7 +57,7 @@ public class CirugiaSeguraModel(CirugiasService cirugias) : PageModel
     public async Task<IActionResult> OnPostTerminarAsync(string folioCirugia, CancellationToken cancelacion)
     {
         Folio = folioCirugia;
-        var resultado = await cirugias.TerminarAsync(folioCirugia, cancelacion);
+        var resultado = await Cirugias.TerminarAsync(folioCirugia, cancelacion);
         return await ResponderAsync(resultado.Errores, $"Se terminó la cirugía {folioCirugia}.", cancelacion);
     }
 
@@ -91,7 +84,7 @@ public class CirugiaSeguraModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarCirugiaSeguraAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarCirugiaSeguraAsync(Folio, cancelacion);
         Lista = resultado.Valor;
         Errores = resultado.Errores;
     }

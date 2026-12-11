@@ -16,12 +16,13 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 <form method="post" class="mb-4">
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="solicitante">UUID de quien pide</label>
         <input class="form-control" id="solicitante" name="Requisicion.SolicitanteUuid" maxlength="36" value="@Model.Requisicion.SolicitanteUuid" />
+        <div class="form-text">Tu UUID de Trabajo Social, como 3f6c1a52-8d0e-4b7a-9c1d-2e5f7a8b9c01.</div>
     </div>
     <table class="table table-sm align-middle">
         <thead>
@@ -38,5 +39,6 @@
             }
         </tbody>
     </table>
+    <div class="form-text mb-3">Ejemplo: ALM-GASA-10X10, 200, PIEZA. Los renglones vacíos no se envían.</div>
     <button type="submit" class="btn btn-primary">Pedir a Almacén</button>
 </form>

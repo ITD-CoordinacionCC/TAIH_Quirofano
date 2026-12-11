@@ -6,19 +6,11 @@
 
 <h1 class="h3 mb-3">Estudios de imagen durante la cirugía</h1>
 
-<form method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-12 col-md-6">
-        <label class="form-label" for="folio">Folio de la cirugía</label>
-        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
-    </div>
-    <div class="col-12 col-md-3">
-        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
-    </div>
-</form>
+<partial name="_ElegirCirugia" model="Model" />
 
-@if (Model.Mensaje is not null)
+@if (Model.Aviso is { } aviso)
 {
-    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+    <partial name="_Exito" model="aviso" />
 }
 
 @foreach (var error in Model.Errores)
@@ -26,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Confirmacion is { } confirmacion)
 {
@@ -77,6 +69,7 @@
             <div class="col-12">
                 <label class="form-label" for="estudio-indicaciones">Indicaciones</label>
                 <textarea class="form-control" id="estudio-indicaciones" name="Estudio.Indicaciones" maxlength="250" rows="2">@Model.Estudio.Indicaciones</textarea>
+                <div class="form-text">Qué se necesita ver, como: confirmar la posición del implante.</div>
             </div>
             <div class="col-12 col-md-4">
                 <button type="submit" class="btn btn-primary w-100">Pedir a Imagenología</button>

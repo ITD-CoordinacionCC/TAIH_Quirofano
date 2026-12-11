@@ -12,8 +12,8 @@ public sealed class IncidenciaForm
     [Display(Name = "Folio de la cirugía")]
     public string? FolioCirugia { get; set; }
 
-    [Required(ErrorMessage = "Falta el UUID de quien reporta.")]
-    [Display(Name = "UUID de quien reporta")]
+    [Required(ErrorMessage = "Falta quién reporta.")]
+    [Display(Name = "Quién reporta")]
     public Guid? AutorUuid { get; set; }
 
     [Display(Name = "Tipo")]

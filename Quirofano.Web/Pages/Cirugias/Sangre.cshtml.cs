@@ -10,12 +10,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel del pedido urgente de sangre (QX-11): el anestesiólogo busca la cirugía, ve sus
 /// pedidos y pide más sangre a Banco de Sangre, además de la reserva.
 /// </summary>
-public class SangrePageModel(CirugiasService cirugias) : PageModel
+public class SangrePageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     public SangreCirugiaModel? Cirugia { get; private set; }
 
     /// <summary>Se pide sobre la reserva, mientras la cirugía se prepara o está en curso.</summary>
@@ -24,9 +20,6 @@ public class SangrePageModel(CirugiasService cirugias) : PageModel
     public List<string> Componentes => Constantes.ComponentesSangre;
 
     public List<string> Errores { get; private set; } = [];
-
-    [TempData]
-    public string? Mensaje { get; set; }
 
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
@@ -39,7 +32,7 @@ public class SangrePageModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.PedirSangreAsync(pedido, cancelacion);
+        var resultado = await Cirugias.PedirSangreAsync(pedido, cancelacion);
         if (resultado.Valor is { } registrado)
         {
             Mensaje = $"Se pidieron {registrado.Unidades} unidades de {registrado.Componente} para la cirugía {registrado.FolioCirugia}; folio de Banco de Sangre {registrado.FolioBancoSangre}.";
@@ -60,7 +53,7 @@ public class SangrePageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarSangreAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarSangreAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
     }

@@ -6,9 +6,11 @@
 
 <h1 class="h3 mb-3">Incidencias y eventos adversos</h1>
 
-@if (Model.Mensaje is not null)
+<partial name="_ElegirCirugia" model="Model" />
+
+@if (Model.Aviso is { } aviso)
 {
-    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+    <partial name="_Exito" model="aviso" />
 }
 
 @foreach (var error in Model.Errores)
@@ -16,16 +18,35 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
+
+@if (!Model.MostrarFormulario)
+{
+    <p class="text-body-secondary">Elige la cirugía para registrar una incidencia.</p>
+    return;
+}
+
+<h2 class="h5">@Model.Incidencia.FolioCirugia</h2>
 
 <form method="post" class="row g-3">
-    <div class="col-12 col-md-4">
-        <label class="form-label" asp-for="Incidencia.FolioCirugia"></label>
-        <input class="form-control" asp-for="Incidencia.FolioCirugia" maxlength="20" />
-    </div>
+    <input type="hidden" asp-for="Incidencia.FolioCirugia" />
     <div class="col-12 col-md-6">
         <label class="form-label" asp-for="Incidencia.AutorUuid"></label>
-        <input class="form-control" asp-for="Incidencia.AutorUuid" maxlength="36" />
+        @if (Model.ElegirDeLaLista)
+        {
+            <select class="form-select" asp-for="Incidencia.AutorUuid" asp-items="Model.OpcionesAutor">
+                <option value="">Elige quién reporta</option>
+            </select>
+            <div class="form-text">
+                Aparecen las personas del equipo con tu rol.
+                <a asp-page="/Cirugias/Incidencias" asp-route-folio="@Model.Folio" asp-route-escribir="true">No está en la lista</a>
+            </div>
+        }
+        else
+        {
+            <input class="form-control" asp-for="Incidencia.AutorUuid" maxlength="36" />
+            <div class="form-text">Escribe el UUID de quien reporta, como 3f6c1a52-8d0e-4b7a-9c1d-2e5f7a8b9c01.</div>
+        }
     </div>
     <div class="col-12 col-md-4">
         <label class="form-label" asp-for="Incidencia.Tipo"></label>
@@ -34,10 +55,12 @@
     <div class="col-12 col-md-4">
         <label class="form-label" asp-for="Incidencia.FechaHora"></label>
         <input class="form-control" asp-for="Incidencia.FechaHora" type="datetime-local" />
+        <div class="form-text">Fecha y hora, como 10/12/2026 09:15.</div>
     </div>
     <div class="col-12">
         <label class="form-label" asp-for="Incidencia.Descripcion"></label>
         <textarea class="form-control" asp-for="Incidencia.Descripcion" maxlength="500" rows="3"></textarea>
+        <div class="form-text">Qué pasó, como: el aspirador de la sala dejó de funcionar.</div>
     </div>
     <div class="col-12">
         <button type="submit" class="btn btn-primary">Registrar incidencia</button>

@@ -25,6 +25,8 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         var documento = Assert.Single(ModulosFalsos.Documentos[$"{folio}-INC-001"]);
         Assert.Equal(tipo, documento.GetProperty("contenido").GetProperty("tipoIncidencia").GetString());
         Assert.Contains($"Se registró la incidencia de la cirugía {folio}; folio en Expediente EXP-DOC-{folio}-INC-001.", html);
+        Assert.Contains("En el recorrido sigue Nota postoperatoria, que hace: Cirujano.", html);
+        Assert.Contains($"href=\"/Cirugias/Entrega?folio={folio}\">Siguiente paso: Entrega a recuperación</a>", html);
     }
 
     /// <summary>QX-14.2: sin descripción, con un tipo que no existe o sin folio, la página muestra el error y Expediente no recibe nada.</summary>
@@ -41,6 +43,26 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         Assert.Contains(error, await WebCliente.LeerAsync(respuesta));
         AfirmarSinDocumento();
+    }
+
+    /// <summary>
+    /// Quien reporta se elige por nombre entre las personas del equipo con el rol de la sesión; si no
+    /// hay ninguna, o no está en la lista, se escribe su UUID.
+    /// </summary>
+    [Theory]
+    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "", IncidenciasWebPrueba.AutorUuid, "Circulante web")]
+    [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, "", IncidenciasWebPrueba.CirujanoUuid, "Cirujano web de incidencias")]
+    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "&escribir=true", null, null)]
+    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, "", null, null)]
+    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "", null, null)]
+    public async Task Formulario_QuienReporta_SeEligePorNombre(string usuario, string secreto, string extra, string? uuid, string? nombre)
+    {
+        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+
+        var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.IncidenciasDe(IncidenciasWebPrueba.SinCambios) + extra);
+
+        Assert.Equal(uuid is not null, html.Contains($"<option value=\"{uuid}\">{nombre}</option>", StringComparison.Ordinal));
+        Assert.Equal(uuid is null, html.Contains("Escribe el UUID de quien reporta", StringComparison.Ordinal));
     }
 
     [Theory]

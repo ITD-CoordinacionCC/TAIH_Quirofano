@@ -6,19 +6,11 @@
 
 <h1 class="h3 mb-3">Nota postoperatoria</h1>
 
-<form method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-12 col-md-6">
-        <label class="form-label" for="folio">Folio de la cirugía</label>
-        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
-    </div>
-    <div class="col-12 col-md-3">
-        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
-    </div>
-</form>
+<partial name="_ElegirCirugia" model="Model" />
 
-@if (Model.Mensaje is not null)
+@if (Model.Aviso is { } aviso)
 {
-    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+    <partial name="_Exito" model="aviso" />
 }
 
 @foreach (var error in Model.Errores)
@@ -26,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Cirugia is { } cirugia)
 {
@@ -67,21 +59,26 @@
             <div class="col-12 col-md-6">
                 <label class="form-label" asp-for="Nota.ProcedimientoRealizado"></label>
                 <input class="form-control" asp-for="Nota.ProcedimientoRealizado" maxlength="150" />
+                <div class="form-text">Como: apendicectomía laparoscópica.</div>
             </div>
             <div class="col-12">
                 <label class="form-label" asp-for="Nota.Hallazgos"></label>
                 <textarea class="form-control" asp-for="Nota.Hallazgos" maxlength="1000" rows="3"></textarea>
+                <div class="form-text">Como: apéndice inflamado, sin perforación.</div>
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label" asp-for="Nota.SangradoMl"></label>
                 <input class="form-control" asp-for="Nota.SangradoMl" type="number" min="0" max="20000" />
+                <div class="form-text">En mililitros, como 150.</div>
             </div>
             <div class="col-12 col-md-8">
                 <label class="form-label" asp-for="Nota.Complicaciones"></label>
                 <input class="form-control" asp-for="Nota.Complicaciones" maxlength="500" />
+                <div class="form-text">Si no hubo, escribe: ninguna.</div>
             </div>
 
             <h3 class="h6 mt-3">Piezas enviadas a patología</h3>
+            <div class="form-text col-12 mt-0">Una por casilla, como: apéndice cecal.</div>
             @for (var i = 0; i < Model.Nota.PiezasPatologia.Count; i++)
             {
                 <div class="col-12 col-md-4"><input class="form-control" name="Nota.PiezasPatologia[@i]" value="@Model.Nota.PiezasPatologia[i]" maxlength="200" aria-label="Pieza @(i + 1)" /></div>

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+@using Quirofano.Web.Models
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -10,35 +11,35 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index">Quirófano</a>
                 @if (User.Identity!.IsAuthenticated)
                 {
-                    <ul class="navbar-nav flex-row gap-3 me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-page="/Salas/Index">Salas</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Salas/Acceso">Acceso a sala</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Salas/Bitacora">Bitácora</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Salas/Reposicion">Reposición</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Solicitudes/Index">Solicitudes</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Programacion">Reprogramar o suspender</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Equipo">Equipo quirúrgico</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Verificacion">Verificación preoperatoria</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Anestesia">Registro anestésico</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Programa">Programa del día</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Sangre">Sangre urgente</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Medicamentos">Medicamentos</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Imagen">Estudios de imagen</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Consumos">Consumos</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/NotaPostoperatoria">Nota postoperatoria</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Incidencias">Incidencias</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/CirugiaSegura">Cirugía segura</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Cirugias/Entrega">Entrega a recuperación</a></li>
-                    </ul>
-                    <form method="post" asp-page="/Login" asp-page-handler="Salir" class="d-flex align-items-center gap-2">
-                        <span class="navbar-text">@User.Identity.Name</span>
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
-                    </form>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                            aria-controls="menu" aria-expanded="false" aria-label="Abrir el menú">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="menu">
+                        <ul class="navbar-nav me-auto">
+                            @foreach (var etapa in Navegacion.Para(User))
+                            {
+                                <li class="nav-item dropdown">
+                                    <button type="button" class="nav-link dropdown-toggle btn btn-link" data-bs-toggle="dropdown" aria-expanded="false">@etapa.Titulo</button>
+                                    <ul class="dropdown-menu">
+                                        @foreach (var pagina in etapa.Paginas)
+                                        {
+                                            <li><a class="dropdown-item" asp-page="@pagina.Pagina">@pagina.Titulo</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                        <form method="post" asp-page="/Login" asp-page-handler="Salir" class="d-flex align-items-center gap-2">
+                            <span class="navbar-text small">@User.Identity.Name · <strong>@Navegacion.NombreRol(User.FindFirst(Constantes.ClaimRol)!.Value)</strong></span>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+                        </form>
+                    </div>
                 }
             </div>
         </nav>

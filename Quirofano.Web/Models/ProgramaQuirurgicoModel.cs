@@ -11,4 +11,8 @@ public sealed record CirugiaProgramaModel(
     Guid PacienteUuid,
     DateTime InicioProgramado,
     DateTime FinProgramado,
-    string Estado);
+    string Estado)
+{
+    /// <summary>Cómo se ve en la lista para elegir la cirugía.</summary>
+    public string Etiqueta => FormattableString.Invariant($"{InicioProgramado:HH:mm} · {FolioCirugia} · {ClaveSala} · {Procedimiento} · {Estado}");
+}

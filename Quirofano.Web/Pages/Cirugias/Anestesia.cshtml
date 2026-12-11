@@ -6,19 +6,11 @@
 
 <h1 class="h3 mb-3">Registro anestésico</h1>
 
-<form method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-12 col-md-6">
-        <label class="form-label" for="folio">Folio de la cirugía</label>
-        <input class="form-control" id="folio" name="folio" maxlength="20" value="@Model.Folio" />
-    </div>
-    <div class="col-12 col-md-3">
-        <button type="submit" class="btn btn-outline-primary w-100">Buscar</button>
-    </div>
-</form>
+<partial name="_ElegirCirugia" model="Model" />
 
-@if (Model.Mensaje is not null)
+@if (Model.Aviso is { } aviso)
 {
-    <div class="alert alert-success" role="status">@Model.Mensaje</div>
+    <partial name="_Exito" model="aviso" />
 }
 
 @foreach (var error in Model.Errores)
@@ -26,7 +18,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 @if (Model.Cirugia is { } cirugia)
 {
@@ -75,6 +67,7 @@
             <div class="col-6">
                 <label class="form-label" asp-for="Anestesia.HoraInicio"></label>
                 <input class="form-control" asp-for="Anestesia.HoraInicio" type="datetime-local" />
+                <div class="form-text">Fecha y hora, como 10/12/2026 08:30.</div>
             </div>
             <div class="col-6">
                 <label class="form-label" asp-for="Anestesia.HoraFin"></label>
@@ -82,6 +75,7 @@
             </div>
 
             <h3 class="h6 mt-3">Medicamentos</h3>
+            <div class="form-text col-12 mt-0">Ejemplo: Propofol, 200 mg, intravenosa. Los renglones vacíos no se envían.</div>
             @for (var i = 0; i < Model.Anestesia.Medicamentos.Count; i++)
             {
                 <div class="col-4"><input class="form-control" name="Anestesia.Medicamentos[@i].Nombre" value="@Model.Anestesia.Medicamentos[i].Nombre" maxlength="100" placeholder="Nombre" aria-label="Medicamento @(i + 1): nombre" /></div>
@@ -90,6 +84,7 @@
             }
 
             <h3 class="h6 mt-3">Eventos</h3>
+            <div class="form-text col-12 mt-0">Ejemplo: 10/12/2026 08:45, presión baja que respondió a líquidos.</div>
             @for (var i = 0; i < Model.Anestesia.Eventos.Count; i++)
             {
                 <div class="col-4"><input class="form-control" type="datetime-local" name="Anestesia.Eventos[@i].Hora" value="@Model.Anestesia.Eventos[i].Hora?.ToString("yyyy-MM-ddTHH:mm")" aria-label="Evento @(i + 1): hora" /></div>

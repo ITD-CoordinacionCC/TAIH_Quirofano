@@ -20,7 +20,9 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         string folio, string paciente, string clave, string dosis, string via, string cantidad)
     {
         using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
-        Assert.Contains($"value=\"{folio}\"", await WebCliente.LeerPaginaAsync(cliente, Rutas.MedicamentosDe(folio)));
+        var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.MedicamentosDe(folio));
+        Assert.Contains($"value=\"{folio}\"", antes);
+        Assert.Contains($"<option value=\"{MedicamentosWebPrueba.AnestesiologoUuid}\">Anestesiólogo web</option>", antes);
 
         using var respuesta = await EnviarAsync(cliente, folio, clave, dosis, via, cantidad);
 
@@ -32,6 +34,8 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         var folioDespacho = $"FAR-DSP-{enviado.GetProperty("folioReferencia").GetString()}";
         Assert.Contains($"Farmacia recibió el pedido de la cirugía {folio} con el folio {folioDespacho} (PREPARANDO).", html);
         Assert.Contains("Se envió sin las alergias validadas", html);
+        Assert.Contains("En el recorrido sigue Estudios de imagen, que hace: Cirujano.", html);
+        Assert.Contains($"href=\"/Cirugias/Incidencias?folio={folio}\">Siguiente paso: Incidencias</a>", html);
     }
 
     /// <summary>QX-22.2: sin medicamentos, con cantidad no mayor a 0 o sin folio, la página muestra el error y Farmacia no recibe nada.</summary>
@@ -48,7 +52,7 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         var html = await WebCliente.LeerAsync(respuesta);
         Assert.Contains(error, html);
-        Assert.Equal(clave.Length > 0, html.Contains($"value=\"{clave}\"", StringComparison.Ordinal));
+        Assert.Equal(clave.Length > 0, html.Contains($"aria-label=\"Clave del medicamento 1\" value=\"{clave}\"", StringComparison.Ordinal));
         Assert.False(ModulosFalsos.DespachosFarmacia.ContainsKey(MedicamentosWebPrueba.PacienteSinCambios));
     }
 

@@ -11,12 +11,8 @@ namespace Quirofano.Web.Pages.Cirugias;
 /// ViewModel de la entrega a recuperación (QX-13): la circulante busca la cirugía terminada y
 /// entrega al paciente a Piso con el tipo de anestesia y las indicaciones postoperatorias.
 /// </summary>
-public class EntregaPageModel(CirugiasService cirugias) : PageModel
+public class EntregaPageModel(CirugiasService servicio) : PaginaCirugia(servicio)
 {
-    /// <summary>Folio de la cirugía que se muestra; llega en el query string.</summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Folio { get; set; }
-
     public EntregaCirugiaModel? Cirugia { get; private set; }
 
     /// <summary>Se entrega una cirugía terminada que todavía no se entrega.</summary>
@@ -32,9 +28,6 @@ public class EntregaPageModel(CirugiasService cirugias) : PageModel
 
     public List<string> Errores { get; private set; } = [];
 
-    [TempData]
-    public string? Mensaje { get; set; }
-
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
     public async Task<IActionResult> OnPostAsync([Bind(Prefix = nameof(Entrega))] EntregaForm entrega, CancellationToken cancelacion)
@@ -47,7 +40,7 @@ public class EntregaPageModel(CirugiasService cirugias) : PageModel
             return Page();
         }
 
-        var resultado = await cirugias.EntregarAsync(entrega, cancelacion);
+        var resultado = await Cirugias.EntregarAsync(entrega, cancelacion);
         if (resultado.Valor is { } registrada)
         {
             Mensaje = $"El paciente de la cirugía {registrada.FolioCirugia} se entregó a Piso con el ingreso {registrada.FolioIngreso}.";
@@ -68,7 +61,7 @@ public class EntregaPageModel(CirugiasService cirugias) : PageModel
             return;
         }
 
-        var resultado = await cirugias.ConsultarEntregaAsync(Folio, cancelacion);
+        var resultado = await Cirugias.ConsultarEntregaAsync(Folio, cancelacion);
         Cirugia = resultado.Valor;
         Errores = resultado.Errores;
     }

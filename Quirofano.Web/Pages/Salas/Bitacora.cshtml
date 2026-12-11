@@ -16,7 +16,7 @@
     <div class="alert alert-danger" role="alert">@error</div>
 }
 
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_ResumenValidacion" />
 
 <h2 class="h5">Registrar una acción</h2>
 <form method="post" class="row g-2 mb-4">
@@ -35,14 +35,17 @@
     <div class="col-12 col-md-4">
         <label class="form-label" for="accion-articulo">Clave del artículo (instrumental o equipo)</label>
         <input class="form-control" id="accion-articulo" name="Accion.ClaveArticulo" maxlength="30" value="@Model.Accion.ClaveArticulo" />
+        <div class="form-text">Como ALM-EQ-ASPIRADOR.</div>
     </div>
     <div class="col-12 col-md-4">
         <label class="form-label" for="accion-inventario">Número de inventario (equipo)</label>
         <input class="form-control" id="accion-inventario" name="Accion.NumeroInventario" maxlength="14" placeholder="INV-ALM-000001" value="@Model.Accion.NumeroInventario" />
+        <div class="form-text">El número de la etiqueta del equipo, como INV-ALM-000001.</div>
     </div>
     <div class="col-12 col-md-8">
         <label class="form-label" for="accion-observaciones">Observaciones</label>
         <input class="form-control" id="accion-observaciones" name="Accion.Observaciones" maxlength="200" value="@Model.Accion.Observaciones" />
+        <div class="form-text">Como: limpieza después de la cirugía.</div>
     </div>
     <div class="col-12 col-md-4">
         <button type="submit" class="btn btn-primary w-100">Registrar</button>
@@ -64,6 +67,7 @@
     <div class="col-12 col-md-3">
         <label class="form-label" for="equipo">Equipo o artículo</label>
         <input class="form-control" id="equipo" name="equipo" maxlength="30" value="@Model.Equipo" />
+        <div class="form-text">Inventario o clave, como INV-ALM-000001.</div>
     </div>
     <div class="col-12 col-md-2">
         <label class="form-label" for="tipo">Tipo</label>
