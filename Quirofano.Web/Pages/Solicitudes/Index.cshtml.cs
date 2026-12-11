@@ -58,14 +58,22 @@ public class IndexModel(SolicitudesService solicitudes, SalasService salas) : Pa
         }
 
         var resultado = await solicitudes.ProgramarAsync(programacion, cancelacion);
-        var mensaje = resultado.Valor is { } cirugia ? Programada(cirugia) : string.Empty;
+        var mensaje = resultado.Valor is { } cirugia ? Programada(cirugia, programacion.ClaveSala) : string.Empty;
         return await ResponderAsync(resultado.Errores, mensaje, cancelacion);
     }
 
-    /// <summary>"Se programó la cirugía ... Se recorrieron por la emergencia: QX-... a 2027-03-10 10:00."</summary>
-    private static string Programada(CirugiaModel cirugia)
+    /// <summary>
+    /// "Se programó la cirugía ... en SALA-02 ...". Si la emergencia pasó a otra sala porque la
+    /// elegida estaba ocupada, lo dice; si recorrió cirugías, dice cuáles y a qué hora.
+    /// </summary>
+    private static string Programada(CirugiaModel cirugia, string? salaElegida)
     {
         var mensaje = $"Se programó la cirugía {cirugia.FolioCirugia} en {cirugia.ClaveSala}, de {Hora(cirugia.InicioProgramado)} a {Hora(cirugia.FinProgramado)}.";
+        if (cirugia.ClaveSala != salaElegida)
+        {
+            mensaje = $"{mensaje} La sala {salaElegida} estaba ocupada y la emergencia quedó en una sala libre.";
+        }
+
         var retrasadas = string.Join(", ", cirugia.Retrasadas.Select(r => $"{r.FolioCirugia} a {Hora(r.InicioProgramado)}"));
         return cirugia.Retrasadas.Count == 0 ? mensaje : $"{mensaje} Se recorrieron por la emergencia: {retrasadas}.";
     }

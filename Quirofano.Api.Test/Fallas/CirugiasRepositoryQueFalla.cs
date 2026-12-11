@@ -27,6 +27,9 @@ public sealed class CirugiasRepositoryQueFalla : ICirugiasRepository
         DbTransaction transaccion, long salaId, DateTime desde, CancellationToken cancelacion) =>
         real.ConsultarAgendaSalaAsync(transaccion, salaId, desde, cancelacion);
 
+    public Task<SalaDestino?> BuscarSalaLibreAsync(DbTransaction transaccion, Intervalo horario, CancellationToken cancelacion) =>
+        real.BuscarSalaLibreAsync(transaccion, horario, cancelacion);
+
     public Task<List<CompromisoEquipo>> ConsultarCompromisosEquipoAsync(
         DbTransaction transaccion, long salaId, List<long> cirugiaIds, DateTime desde, CancellationToken cancelacion) =>
         real.ConsultarCompromisosEquipoAsync(transaccion, salaId, cirugiaIds, desde, cancelacion);

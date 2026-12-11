@@ -13,7 +13,8 @@ namespace Quirofano.Api.Presenters.Commands.ProgramarCirugia;
 /// Programa la solicitud en una sola transacción: guarda la cirugía, pide la sangre a Banco de
 /// Sangre y la cama a Piso, y solo entonces confirma. Si un módulo no responde, no queda nada
 /// guardado; al reintentar se mandan las mismas claves de origen, así que no se duplican pedidos.
-/// Una emergencia en una sala ocupada recorre primero las cirugías de menor prioridad (QX-21.2).
+/// Una emergencia en una sala ocupada pasa a otra sala libre; solo si no hay ninguna, recorre las
+/// cirugías de menor prioridad de la sala elegida (QX-21.2).
 /// </summary>
 public sealed class ProgramarCirugiaHandler(
     IConexiones conexiones,
@@ -50,12 +51,13 @@ public sealed class ProgramarCirugiaHandler(
         }
 
         var horario = new Intervalo(command.Datos.InicioProgramado!.Value, command.Datos.InicioProgramado.Value.AddMinutes(solicitud.DuracionMinutos));
-        var retrasos = solicitud.TipoCirugia == Solicitudes.Emergencia
-            ? await HacerLugarAsync(transaccion, salaId.Value, solicitud, horario, cancelacion)
-            : [];
-        var cirugia = retrasos is null ? null : await cirugias.InsertarAsync(transaccion, new Cirugia
+        var elegida = new SalaDestino { Id = salaId.Value, ClaveSala = claveSala };
+        var lugar = solicitud.TipoCirugia == Solicitudes.Emergencia
+            ? await BuscarLugarAsync(transaccion, elegida, solicitud, horario, cancelacion)
+            : new LugarCirugia(elegida, []);
+        var cirugia = lugar.Retrasos is null ? null : await cirugias.InsertarAsync(transaccion, new Cirugia
         {
-            SalaId = salaId.Value,
+            SalaId = lugar.Sala.Id,
             SolicitudId = solicitud.Id,
             Estado = EstadosCirugia.Programada,
             InicioProgramado = horario.Inicio,
@@ -63,7 +65,28 @@ public sealed class ProgramarCirugiaHandler(
         }, cancelacion);
         return cirugia is null
             ? ReglasProgramacion.SalaOcupada(claveSala, horario.Inicio, horario.Fin)
-            : await PedirAOtrosModulosAsync(transaccion, new CirugiaPorConfirmar(cirugia, solicitud, claveSala, retrasos!), cancelacion);
+            : await PedirAOtrosModulosAsync(
+                transaccion, new CirugiaPorConfirmar(cirugia, solicitud, lugar.Sala.ClaveSala, lugar.Retrasos!), cancelacion);
+    }
+
+    /// <summary>
+    /// QX-21.2: la emergencia se queda en la sala elegida si está libre a esa hora; si no, pasa a
+    /// otra sala disponible y sin cirugías, y no se retrasa nada. Solo sin ninguna sala libre se
+    /// recorren cirugías de la sala elegida.
+    /// </summary>
+    private async Task<LugarCirugia> BuscarLugarAsync(
+        DbTransaction transaccion, SalaDestino elegida, SolicitudPorProgramar solicitud, Intervalo horario, CancellationToken cancelacion)
+    {
+        var agenda = await cirugias.ConsultarAgendaSalaAsync(transaccion, elegida.Id, horario.Inicio, cancelacion);
+        if (!agenda.Exists(c => horario.Traslapa(new Intervalo(c.InicioProgramado, c.FinProgramado))))
+        {
+            return new LugarCirugia(elegida, []);
+        }
+
+        var libre = await cirugias.BuscarSalaLibreAsync(transaccion, horario, cancelacion);
+        return libre is not null
+            ? new LugarCirugia(libre, [])
+            : new LugarCirugia(elegida, await HacerLugarAsync(transaccion, new AgendaDeSala(elegida.Id, agenda), solicitud, horario, cancelacion));
     }
 
     /// <summary>
@@ -72,11 +95,11 @@ public sealed class ProgramarCirugiaHandler(
     /// está ocupada por una cirugía que no se puede retrasar (QX-21.5).
     /// </summary>
     private async Task<List<RetrasoCirugia>?> HacerLugarAsync(
-        DbTransaction transaccion, long salaId, SolicitudPorProgramar solicitud, Intervalo horario, CancellationToken cancelacion)
+        DbTransaction transaccion, AgendaDeSala sala, SolicitudPorProgramar solicitud, Intervalo horario, CancellationToken cancelacion)
     {
-        var agenda = await cirugias.ConsultarAgendaSalaAsync(transaccion, salaId, horario.Inicio, cancelacion);
+        var agenda = sala.Cirugias;
         var compromisos = await cirugias.ConsultarCompromisosEquipoAsync(
-            transaccion, salaId, agenda.ConvertAll(c => c.Id), horario.Inicio, cancelacion);
+            transaccion, sala.SalaId, agenda.ConvertAll(c => c.Id), horario.Inicio, cancelacion);
         var prioridad = ArbolPrioridad.Calcular(new DatosPrioridad(solicitud.TipoCirugia, solicitud.EdadPaciente, solicitud.PacienteEmbarazada));
         var retrasos = ReglasRetraso.Planear(horario, prioridad, agenda, compromisos);
         var ahora = hora.Ahora();

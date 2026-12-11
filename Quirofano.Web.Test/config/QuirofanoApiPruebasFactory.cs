@@ -12,14 +12,15 @@ using Quirofano.Web.Test.Helpers;
 namespace Quirofano.Web.Test.config;
 
 /// <summary>Servidor de pruebas de la API al que se conectan los clientes HTTP de la Web.</summary>
-public sealed class QuirofanoApiPruebasFactory : WebApplicationFactory<api::Program>
+public sealed class QuirofanoApiPruebasFactory(string nombreBase = CuentasWebPrueba.BaseDatos, string sqlExtra = "")
+    : WebApplicationFactory<api::Program>
 {
     private const string LlavePrueba = "llave-de-prueba-solo-para-las-pruebas-web-0123456789";
     private const string LimiteTokenAmplio = "1000";
     private string conexion = string.Empty;
 
     public async Task PrepararAsync() =>
-        conexion = await BaseDatosPruebas.PrepararAsync(CuentasWebPrueba.BaseDatos, CuentasWebPrueba.Sql + SalasWebPrueba.Sql + SolicitudesWebPrueba.Sql + CirugiaSeguraWebPrueba.Sql + EquipoWebPrueba.Sql + VerificacionWebPrueba.Sql + EntregaWebPrueba.Sql + AnestesiaWebPrueba.Sql + NotaWebPrueba.Sql + ProgramacionWebPrueba.Sql + SangreWebPrueba.Sql + ImagenWebPrueba.Sql + ConsumosWebPrueba.Sql + ProgramaDiaWebPrueba.Sql + BitacoraWebPrueba.Sql + PrioridadWebPrueba.Sql);
+        conexion = await BaseDatosPruebas.PrepararAsync(nombreBase, CuentasWebPrueba.Sql + SalasWebPrueba.Sql + SolicitudesWebPrueba.Sql + CirugiaSeguraWebPrueba.Sql + EquipoWebPrueba.Sql + VerificacionWebPrueba.Sql + EntregaWebPrueba.Sql + AnestesiaWebPrueba.Sql + NotaWebPrueba.Sql + ProgramacionWebPrueba.Sql + SangreWebPrueba.Sql + ImagenWebPrueba.Sql + ConsumosWebPrueba.Sql + ProgramaDiaWebPrueba.Sql + BitacoraWebPrueba.Sql + PrioridadWebPrueba.Sql + sqlExtra);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

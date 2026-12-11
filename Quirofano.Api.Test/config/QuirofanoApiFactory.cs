@@ -24,7 +24,12 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
     protected virtual int LimiteTokenPorIp => LimiteAmplio;
 
-    public async Task InitializeAsync() => Conexion = await BaseDatosPruebas.PrepararAsync(CuentasPrueba.BaseDatos, CuentasPrueba.Sql + SalasPrueba.Sql + SolicitudesPrueba.Sql + ProgramacionPrueba.Sql + CirugiaSeguraPrueba.Sql + EquipoPrueba.Sql + VerificacionPrueba.Sql + EntregaPrueba.Sql + AnestesiaPrueba.Sql + NotaPrueba.Sql + MovimientosPrueba.Sql + SangrePrueba.Sql + EstudiosImagenPrueba.Sql + ConsumosPrueba.Sql + ProgramaDiaPrueba.Sql + BitacoraPrueba.Sql + PrioridadPrueba.Sql);
+    /// <summary>Nombre y datos de la base; las factories que necesitan otro escenario los cambian.</summary>
+    protected virtual string NombreBaseDatos => CuentasPrueba.BaseDatos;
+
+    protected virtual string DatosSql => CuentasPrueba.Sql + SalasPrueba.Sql + SolicitudesPrueba.Sql + ProgramacionPrueba.Sql + CirugiaSeguraPrueba.Sql + EquipoPrueba.Sql + VerificacionPrueba.Sql + EntregaPrueba.Sql + AnestesiaPrueba.Sql + NotaPrueba.Sql + MovimientosPrueba.Sql + SangrePrueba.Sql + EstudiosImagenPrueba.Sql + ConsumosPrueba.Sql + ProgramaDiaPrueba.Sql + BitacoraPrueba.Sql + PrioridadPrueba.Sql;
+
+    public async Task InitializeAsync() => Conexion = await BaseDatosPruebas.PrepararAsync(NombreBaseDatos, DatosSql);
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 

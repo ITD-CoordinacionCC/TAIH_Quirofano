@@ -20,6 +20,9 @@ public interface ICirugiasRepository : IRepository<Cirugia>
     /// </summary>
     Task<List<CirugiaEnAgenda>> ConsultarAgendaSalaAsync(DbTransaction transaccion, long salaId, DateTime desde, CancellationToken cancelacion);
 
+    /// <summary>QX-21.2: la primera sala disponible sin cirugías activas en el horario; null si no hay ninguna.</summary>
+    Task<SalaDestino?> BuscarSalaLibreAsync(DbTransaction transaccion, Intervalo horario, CancellationToken cancelacion);
+
     /// <summary>
     /// QX-21.3: las cirugías activas de otras salas que terminan después de desde y en las que está
     /// alguien del equipo de cada cirugía de la lista.

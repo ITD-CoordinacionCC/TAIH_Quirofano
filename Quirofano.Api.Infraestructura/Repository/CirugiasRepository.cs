@@ -39,6 +39,21 @@ public sealed class CirugiasRepository : Repository<Cirugia>, ICirugiasRepositor
         FOR UPDATE OF c
         """;
 
+    private static readonly string ConsultaSalaLibre =
+        $"""
+        SELECT s.{Sala.ColumnaId.Nombre} AS {nameof(SalaDestino.Id)}, s.{Sala.ColumnaClaveSala.Nombre} AS {nameof(SalaDestino.ClaveSala)}
+        FROM {Sala.Tabla} s
+        WHERE s.{Sala.ColumnaEstado.Nombre} = '{EstadosSala.Disponible}'
+          AND NOT EXISTS (
+              SELECT 1 FROM {Cirugia.Tabla} c
+              WHERE c.{Cirugia.ColumnaSalaId.Nombre} = s.{Sala.ColumnaId.Nombre}
+                AND c.{Cirugia.ColumnaEstado.Nombre} IN {EstadosActivos}
+                AND c.{Cirugia.ColumnaInicioProgramado.Nombre} < @{Cirugia.ColumnaFinProgramado.Nombre}
+                AND c.{Cirugia.ColumnaFinProgramado.Nombre} > @{Cirugia.ColumnaInicioProgramado.Nombre})
+        ORDER BY s.{Sala.ColumnaClaveSala.Nombre}
+        LIMIT 1
+        """;
+
     private static readonly string ConsultaCompromisos =
         $"""
         SELECT DISTINCT propio.{EquipoQuirurgico.ColumnaCirugiaId.Nombre} AS {nameof(CompromisoEquipo.CirugiaId)},
@@ -173,6 +188,15 @@ public sealed class CirugiasRepository : Repository<Cirugia>, ICirugiasRepositor
         AgregarParametro(parametros, Cirugia.ColumnaFinProgramado with { Nombre = ParametroDesde }, desde);
         return (await transaccion.Connection!.QueryAsync<CirugiaEnAgenda>(
             new CommandDefinition(ConsultaAgenda, parametros, transaccion, cancellationToken: cancelacion))).ToList();
+    }
+
+    public async Task<SalaDestino?> BuscarSalaLibreAsync(DbTransaction transaccion, Intervalo horario, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, Cirugia.ColumnaInicioProgramado, horario.Inicio);
+        AgregarParametro(parametros, Cirugia.ColumnaFinProgramado, horario.Fin);
+        return await transaccion.Connection!.QuerySingleOrDefaultAsync<SalaDestino>(
+            new CommandDefinition(ConsultaSalaLibre, parametros, transaccion, cancellationToken: cancelacion));
     }
 
     public async Task<List<CompromisoEquipo>> ConsultarCompromisosEquipoAsync(

@@ -10,7 +10,14 @@ namespace Quirofano.Web.Test.config;
 
 public class QuirofanoWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly QuirofanoApiPruebasFactory api = new();
+    private readonly QuirofanoApiPruebasFactory api;
+
+    public QuirofanoWebFactory() : this(new QuirofanoApiPruebasFactory())
+    {
+    }
+
+    /// <summary>Para las factories derivadas que usan otra base de la API.</summary>
+    protected QuirofanoWebFactory(QuirofanoApiPruebasFactory api) => this.api = api;
 
     public HttpClient CrearCliente(string direccion = "https://localhost") => CreateClient(new WebApplicationFactoryClientOptions
     {
