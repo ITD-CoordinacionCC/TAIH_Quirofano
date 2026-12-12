@@ -61,10 +61,10 @@ public static partial class ReglasBitacora
     public static string TipoArticulo(string tipo) =>
         tipo == Bitacora.Esterilizacion ? Bitacora.ArticuloInstrumental : Bitacora.ArticuloEquipo;
 
-    public static Resultado<AccionBitacoraResponse>? ValidarRol(string rol, string tipo) =>
-        RolesPorAccion[tipo].Contains(rol)
+    public static Resultado<AccionBitacoraResponse>? ValidarRol(List<string> roles, string tipo) =>
+        RolesPorAccion[tipo].Exists(roles.Contains)
             ? null
-            : ReglasCirugiaSegura.Falla<AccionBitacoraResponse>(TipoFalla.Prohibido, CodigosError.SinPermiso, Mensajes.RolNoRegistraAccion, rol, tipo);
+            : ReglasCirugiaSegura.Falla<AccionBitacoraResponse>(TipoFalla.Prohibido, CodigosError.SinPermiso, Mensajes.RolNoRegistraAccion, string.Join(", ", roles), tipo);
 
     /// <summary>QX-15.2: el artículo existe en Almacén y es del tipo que pide la acción.</summary>
     public static Resultado<AccionBitacoraResponse>? ValidarArticulo(RespuestaModulo<ArticuloAlmacen> articulo, string claveArticulo, string tipo) =>

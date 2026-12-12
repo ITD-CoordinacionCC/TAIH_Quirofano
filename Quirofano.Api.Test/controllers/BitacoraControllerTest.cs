@@ -12,12 +12,15 @@ public class BitacoraControllerTest(QuirofanoApiFactory factory) : IClassFixture
 {
     /// <summary>
     /// QX-15.1: limpieza, enfermería y el jefe registran su acción con responsable, fecha y hora, y
-    /// queda en el reporte del día; la sala o el equipo cambian de estado.
+    /// queda en el reporte del día; la sala o el equipo cambian de estado. Con varios roles basta que
+    /// uno registre la acción, venga en el orden que venga.
     /// </summary>
     [Theory]
     [InlineData(CuentasPrueba.BitacoraLimpieza, Bitacora.LimpiezaRutina, BitacoraPrueba.SalaLimpieza, null, null, EstadosSala.EnLimpieza)]
     [InlineData(CuentasPrueba.BitacoraEnfermeria, Bitacora.Esterilizacion, null, "ALM-SET-LAPA-01", null, null)]
     [InlineData(CuentasPrueba.BitacoraJefe, Bitacora.MantenimientoEquipo, null, "ALM-EQ-MESA", BitacoraPrueba.InventarioNuevo, EstadosEquipo.EnMantenimiento)]
+    [InlineData(CuentasPrueba.BitacoraApoyoLimpieza, Bitacora.LimpiezaRutina, BitacoraPrueba.SalaLimpieza, null, null, EstadosSala.EnLimpieza)]
+    [InlineData(CuentasPrueba.BitacoraLimpiezaApoyo, Bitacora.LimpiezaRutina, BitacoraPrueba.SalaLimpieza, null, null, EstadosSala.EnLimpieza)]
     public async Task RegistrarAccion_GuardaConResponsable(
         string cuenta, string tipo, string? claveSala, string? claveArticulo, string? inventario, string? estado)
     {
@@ -80,6 +83,8 @@ public class BitacoraControllerTest(QuirofanoApiFactory factory) : IClassFixture
     [InlineData(CuentasPrueba.Cirujano, Bitacora.LimpiezaRutina, BitacoraPrueba.SalaRechazos, null, null, null, HttpStatusCode.Forbidden, CodigosError.SinPermiso)]
     [InlineData(CuentasPrueba.BitacoraLimpieza, Bitacora.LimpiezaRutina, "SALA-T99", null, null, null, HttpStatusCode.NotFound, CodigosError.SalaNoEncontrada)]
     [InlineData(CuentasPrueba.BitacoraLimpieza, Bitacora.LimpiezaAFondo, BitacoraPrueba.SalaRechazos, null, null, null, HttpStatusCode.Conflict, CodigosError.EstadoSalaNoPermiteAccion)]
+    [InlineData(CuentasPrueba.BitacoraApoyoCirujano, Bitacora.LimpiezaRutina, BitacoraPrueba.SalaRechazos, null, null, null, HttpStatusCode.Forbidden, CodigosError.SinPermiso)]
+    [InlineData(CuentasPrueba.BitacoraEnfermeriaLimpieza, Bitacora.FallaEquipo, BitacoraPrueba.SalaRechazos, "ALM-EQ-MESA", "INV-ALM-900005", null, HttpStatusCode.Forbidden, CodigosError.SinPermiso)]
     public async Task RegistrarAccion_Invalida_NoGuarda(
         string cuenta, string? tipo, string? claveSala, string? claveArticulo, string? inventario, int? largoObservaciones,
         HttpStatusCode status, string codigoError)

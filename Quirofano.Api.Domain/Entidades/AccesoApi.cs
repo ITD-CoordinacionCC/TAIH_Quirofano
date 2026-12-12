@@ -22,7 +22,10 @@ public sealed record AccesoApi
     /// <summary>El sub del token; null si la petición no trae un token válido.</summary>
     public string? Usuario { get; init; }
 
-    /// <summary>El rol del token; null si la petición no trae un token válido.</summary>
+    /// <summary>
+    /// Los roles de Quirófano del token separados por coma, o SERVICIO; null si no trae ninguno o
+    /// no es válido.
+    /// </summary>
     public string? Rol { get; init; }
 
     public string Metodo { get; init; } = string.Empty;

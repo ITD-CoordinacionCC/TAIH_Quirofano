@@ -22,10 +22,11 @@ public static class UsuarioActual
     public static bool TienePersonalUuid(this ClaimsPrincipal usuario) =>
         Guid.TryParse(usuario.FindFirst(Claims.PersonalUuid)?.Value, out _);
 
-    /// <summary>El rol de Quirófano o el de servicio; si no trae ninguno, el primero que traiga.</summary>
-    public static string? RolPropio(this ClaimsPrincipal usuario)
+    /// <summary>Todos sus roles de Quirófano; en una cuenta de servicio, SERVICIO.</summary>
+    public static List<string> RolesDeQuirofano(this ClaimsPrincipal usuario)
     {
         var roles = usuario.FindAll(Claims.Rol).Select(claim => claim.Value).ToList();
-        return roles.Find(rol => rol == Roles.Servicio || Roles.Personal.Contains(rol)) ?? roles.FirstOrDefault();
+        var propios = roles.Where(Roles.Personal.Contains).Distinct().ToList();
+        return propios.Count == 0 && roles.Contains(Roles.Servicio) ? [Roles.Servicio] : propios;
     }
 }

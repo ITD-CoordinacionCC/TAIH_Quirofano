@@ -17,7 +17,7 @@ public sealed class RegistrarAccesoHandler(IConexiones conexiones, IAccesosRepos
         {
             Fecha = hora.Ahora(),
             Usuario = command.Usuario,
-            Rol = command.Rol,
+            Rol = Unir(command.Roles, AccesoApi.ColumnaRol.Tamano),
             Metodo = Recortar(command.Metodo, AccesoApi.ColumnaMetodo.Tamano),
             Ruta = Recortar(command.Ruta, AccesoApi.ColumnaRuta.Tamano),
             CodigoRespuesta = command.CodigoRespuesta,
@@ -25,6 +25,18 @@ public sealed class RegistrarAccesoHandler(IConexiones conexiones, IAccesosRepos
         };
         await using var conexion = await conexiones.AbrirEscrituraAsync(cancelacion);
         await accesos.InsertarAsync(conexion, acceso, cancelacion);
+    }
+
+    /// <summary>Los roles separados por coma, solo los que caben completos; null si no hay ninguno.</summary>
+    private static string? Unir(List<string> roles, int tamano)
+    {
+        var texto = string.Join(',', roles);
+        if (texto.Length > tamano)
+        {
+            texto = texto[..Math.Max(texto.LastIndexOf(',', tamano), 0)];
+        }
+
+        return texto.Length == 0 ? null : texto;
     }
 
     private static string Recortar(string texto, int tamano) => texto[..Math.Min(texto.Length, tamano)];

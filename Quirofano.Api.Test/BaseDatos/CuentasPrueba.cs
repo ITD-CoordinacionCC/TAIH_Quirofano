@@ -21,6 +21,10 @@ public static class CuentasPrueba
     public const string BitacoraJefe = "prueba-bitacora-jefe";
     public const string BitacoraLimpieza = "prueba-bitacora-limpieza";
     public const string BitacoraEnfermeria = "prueba-bitacora-enfermeria";
+    public const string BitacoraApoyoLimpieza = "prueba-bitacora-apoyo-limpieza";
+    public const string BitacoraLimpiezaApoyo = "prueba-bitacora-limpieza-apoyo";
+    public const string BitacoraEnfermeriaLimpieza = "prueba-bitacora-enfermeria-limpieza";
+    public const string BitacoraApoyoCirujano = "prueba-bitacora-apoyo-cirujano";
     public const string RequisicionJefe = "prueba-requisicion-jefe";
     public const string Medicamentos = "prueba-medicamentos";
     public const string Apoyo = "prueba-apoyo";
@@ -53,6 +57,10 @@ public static class CuentasPrueba
         [BitacoraJefe] = ("QX_JEFE", "QX"),
         [BitacoraLimpieza] = ("QX_LIMPIEZA", "QX"),
         [BitacoraEnfermeria] = ("QX_ENFERMERIA", "QX"),
+        [BitacoraApoyoLimpieza] = ("QX_APOYO,QX_LIMPIEZA", "QX"),
+        [BitacoraLimpiezaApoyo] = ("QX_LIMPIEZA,QX_APOYO", "QX"),
+        [BitacoraEnfermeriaLimpieza] = ("QX_ENFERMERIA,QX_LIMPIEZA", "QX"),
+        [BitacoraApoyoCirujano] = ("QX_APOYO,QX_CIRUJANO", "QX"),
         [RequisicionJefe] = ("QX_JEFE", "QX"),
         [Medicamentos] = ("QX_ANESTESIOLOGO", "QX"),
         [Apoyo] = ("QX_APOYO", "QX"),

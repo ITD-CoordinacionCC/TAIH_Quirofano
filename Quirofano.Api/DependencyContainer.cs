@@ -169,7 +169,7 @@ public static class DependencyContainer
                 await contexto.RequestServices.GetRequiredService<ISender>().Send(
                     new RegistrarAccesoCommand(
                         contexto.User.Identity?.Name,
-                        contexto.User.RolPropio(),
+                        contexto.User.RolesDeQuirofano(),
                         contexto.Request.Method,
                         $"{contexto.Request.Path}",
                         codigo,

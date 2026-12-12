@@ -58,17 +58,16 @@ public class SeguridadTokenTest(QuirofanoApiFactory factory) : IClassFixture<Qui
     }
 
     /// <summary>
-    /// Con roles de varios módulos cuentan los de Quirófano. Un rol ajeno, aunque sea largo, se
-    /// rechaza con 403 y queda en la bitácora; y los errores salen en el formato que corresponde.
+    /// Con roles de varios módulos cuentan los de Quirófano. Un rol ajeno se rechaza con 403 y la
+    /// bitácora lo registra sin rol; y los errores salen en el formato que corresponde.
     /// </summary>
     [Theory]
-    [InlineData("EXP_MEDICO,QX_JEFE", "EXP,QX", HttpStatusCode.OK, false, "QX_JEFE")]
-    [InlineData("IMG_PERSONAL_IMAGENOLOGIA", "IMG", HttpStatusCode.Forbidden, false, "IMG_PERSONAL_IMAGENOLOGIA")]
-    [InlineData("EXP_MEDICO,TS_ADMIN", "EXP,TS", HttpStatusCode.Forbidden, true, "EXP_MEDICO")]
+    [InlineData("seg-propio", "EXP_MEDICO,QX_JEFE", "EXP,QX", HttpStatusCode.OK, false, "QX_JEFE")]
+    [InlineData("seg-ajeno", "IMG_PERSONAL_IMAGENOLOGIA", "IMG", HttpStatusCode.Forbidden, false, null)]
+    [InlineData("seg-formato-anterior", "EXP_MEDICO,TS_ADMIN", "EXP,TS", HttpStatusCode.Forbidden, true, null)]
     public async Task VariosModulos_CuentanLosQueCorresponden(
-        string roles, string modulos, HttpStatusCode esperado, bool formatoAnterior, string rolRegistrado)
+        string sujeto, string roles, string modulos, HttpStatusCode esperado, bool formatoAnterior, string? rolRegistrado)
     {
-        var sujeto = $"seg-{rolRegistrado}".ToLowerInvariant();
         var token = new TokenSeguridad
         {
             Sujeto = sujeto, Rol = roles, Modulo = modulos, PersonalUuid = "0193a5b0-0000-7000-8000-000000007402",
@@ -123,6 +122,6 @@ public class SeguridadTokenTest(QuirofanoApiFactory factory) : IClassFixture<Qui
         await using var consulta = new NpgsqlCommand(
             "SELECT rol FROM bitacora_accesos WHERE usuario = @usuario ORDER BY id DESC LIMIT 1", conexion);
         consulta.Parameters.AddWithValue("usuario", usuario);
-        return (string?)await consulta.ExecuteScalarAsync();
+        return await consulta.ExecuteScalarAsync() as string;
     }
 }
