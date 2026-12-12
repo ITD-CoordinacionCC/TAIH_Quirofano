@@ -1,0 +1,31 @@
+@model Quirofano.Web.Models.GuiaCirugia
+
+@if (Model.Detenida)
+{
+    <div class="mt-2">La cirugía está <strong>@Model.Ficha.Estado</strong>@(Model.Ficha.Motivo is { } motivo ? $", motivo: {motivo}" : string.Empty). No tiene siguiente paso.</div>
+}
+else if (Model.Siguiente is { } paso)
+{
+    @if (paso.Puede)
+    {
+        <a class="btn btn-success btn-sm mt-2" asp-page="@paso.Pagina.Pagina" asp-route-folio="@Model.Ficha.FolioCirugia">Siguiente paso: @paso.Nombre</a>
+    }
+    else
+    {
+        <div class="mt-2">Sigue: @paso.Nombre. Lo hace @paso.Quien.</div>
+    }
+}
+else if (Model.Ficha.Estado == Quirofano.Web.Models.Constantes.EstadoTerminada)
+{
+    <div class="mt-2">Recorrido terminado: la cirugía tiene su nota y su entrega.</div>
+}
+@if (Model.Opcionales.Count > 0)
+{
+    <div class="small mt-2">
+        También puedes ahora:
+        @foreach (var pagina in Model.Opcionales)
+        {
+            <a class="btn btn-outline-secondary btn-sm ms-1 mb-1" asp-page="@pagina.Pagina" asp-route-folio="@Model.Ficha.FolioCirugia">@pagina.Titulo</a>
+        }
+    </div>
+}

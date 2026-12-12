@@ -21,12 +21,6 @@ public class VerificacionModel(CirugiasService servicio) : PaginaCirugia(servici
 
     public List<string> Errores { get; private set; } = [];
 
-    /// <summary>Una cirugía que no quedó apta no sigue al quirófano: el siguiente paso es el programa.</summary>
-    [TempData]
-    public bool NoApta { get; set; }
-
-    protected override string? FolioSiguiente => NoApta ? null : Folio;
-
     public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
 
     public async Task<IActionResult> OnPostEncargadoAsync([Bind(Prefix = nameof(Encargado))] EncargadoForm encargado, CancellationToken cancelacion)
@@ -55,7 +49,6 @@ public class VerificacionModel(CirugiasService servicio) : PaginaCirugia(servici
 
         var resultado = await Cirugias.RegistrarVerificacionAsync(verificacion, cancelacion);
         var registrada = resultado.Valor?.Verificacion;
-        NoApta = registrada?.Resultado == Constantes.ResultadoNoApta;
         return await ResponderAsync(
             resultado.Errores,
             $"Verificación de {verificacion.FolioCirugia}: {registrada?.Resultado}. La cirugía quedó {registrada?.EstadoCirugia}.",

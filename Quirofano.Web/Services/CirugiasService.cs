@@ -11,6 +11,10 @@ namespace Quirofano.Web.Services;
 /// </summary>
 public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 {
+    /// <summary>QX-19: la ficha de una cirugía.</summary>
+    public Task<ResultadoApi<FichaCirugiaModel>> ConsultarFichaAsync(string folioCirugia, CancellationToken cancelacion) =>
+        EnviarAsync<FichaCirugiaModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/ficha"), cancelacion);
+
     public Task<ResultadoApi<ListaCirugiaSeguraModel>> ConsultarCirugiaSeguraAsync(string folioCirugia, CancellationToken cancelacion) =>
         EnviarAsync<ListaCirugiaSeguraModel>(new HttpRequestMessage(HttpMethod.Get, $"{Ruta(folioCirugia)}/cirugia-segura"), cancelacion);
 

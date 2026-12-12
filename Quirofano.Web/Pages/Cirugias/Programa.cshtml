@@ -51,7 +51,7 @@
                     <tr>
                         <td>@ProgramaPageModel.Hora(cirugia.InicioProgramado)–@ProgramaPageModel.Hora(cirugia.FinProgramado)</td>
                         <td>@cirugia.ClaveSala</td>
-                        <td>@cirugia.FolioCirugia</td>
+                        <td><a asp-page="/Cirugias/Ficha" asp-route-folio="@cirugia.FolioCirugia">@cirugia.FolioCirugia</a></td>
                         <td>@cirugia.Procedimiento</td>
                         <td>@cirugia.TipoCirugia</td>
                         <td>@cirugia.Estado</td>

@@ -59,8 +59,8 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.Contains($"Última verificación: <strong>{resultado}</strong>, por {CuentasWebPrueba.Circulante} el 2026-12-10 02:00.", html);
         Assert.DoesNotContain("handler=Verificar", html);
         var siguiente = resultado == "APTA"
-            ? $"href=\"/Cirugias/CirugiaSegura?folio={folio}\">Siguiente paso: Cirugía segura</a>"
-            : "href=\"/Cirugias/Programa\">Siguiente paso: Programa del día</a>";
+            ? $"href=\"/Cirugias/CirugiaSegura?folio={folio}\">Siguiente paso: Fase de entrada</a>"
+            : "La cirugía está <strong>SUSPENDIDA</strong>";
         Assert.Contains(siguiente, html);
         if (motivo is not null)
         {

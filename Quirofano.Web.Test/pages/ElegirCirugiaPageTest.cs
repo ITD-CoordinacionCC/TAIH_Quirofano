@@ -9,6 +9,7 @@ namespace Quirofano.Web.Test.pages;
 public class ElegirCirugiaPageTest(QuirofanoWebFactory factory) : IClassFixture<QuirofanoWebFactory>
 {
     [Theory]
+    [InlineData(Rutas.Ficha)]
     [InlineData(Rutas.Equipo)]
     [InlineData(Rutas.Verificacion)]
     [InlineData(Rutas.CirugiaSegura)]

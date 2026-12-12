@@ -1,5 +1,10 @@
 @model Quirofano.Web.Pages.Cirugias.PaginaCirugia
 
+@if (Model.Ficha is { } ficha)
+{
+    <partial name="_EstadoCirugia" model="ficha" />
+}
+
 <div class="card card-body bg-light mb-3">
     @if (Model.CirugiasDelDia.Count > 0)
     {

@@ -14,10 +14,10 @@ public sealed record PaginaMenu(string Pagina, string Titulo, string Descripcion
 }
 
 /// <summary>
-/// Lo que se muestra después de una acción: el mensaje, la página del siguiente paso con su folio y,
-/// si antes hay un paso que hace otro rol, cuál es.
+/// Lo que se muestra después de una acción: el mensaje y, si fue sobre una cirugía, su folio y la
+/// guía de lo que sigue.
 /// </summary>
-public sealed record AvisoExito(string Mensaje, PaginaMenu Siguiente, string? Folio, PaginaMenu? DeOtro);
+public sealed record AvisoExito(string Mensaje, string? Folio, GuiaCirugia? Guia);
 
 /// <summary>Un grupo del menú.</summary>
 public sealed record EtapaMenu(string Titulo, List<PaginaMenu> Paginas);
@@ -53,38 +53,38 @@ public static class Navegacion
     private static readonly PaginaMenu Programa = new(
         "/Cirugias/Programa", "Programa del día", "Las cirugías de una fecha, con su sala, folio y estado.", Todos);
 
-    private static readonly PaginaMenu Equipo = new(
+    internal static readonly PaginaMenu Equipo = new(
         "/Cirugias/Equipo", "Equipo quirúrgico", "Asignar a cada persona de la cirugía con su rol.", [Jefe]);
 
-    private static readonly PaginaMenu Verificacion = new(
+    internal static readonly PaginaMenu Verificacion = new(
         "/Cirugias/Verificacion", "Verificación preoperatoria",
         "El jefe nombra al encargado y el encargado confirma que el paciente está listo.", [Jefe, Enfermeria, Anestesiologo]);
 
-    private static readonly PaginaMenu CirugiaSegura = new(
+    internal static readonly PaginaMenu CirugiaSegura = new(
         "/Cirugias/CirugiaSegura", "Cirugía segura", "Las tres fases de la lista, el conteo de gasas e instrumental y el fin de la cirugía.", [Enfermeria]);
 
-    private static readonly PaginaMenu Anestesia = new(
+    internal static readonly PaginaMenu Anestesia = new(
         "/Cirugias/Anestesia", "Registro anestésico", "El tipo de anestesia, los medicamentos y los eventos.", [Anestesiologo]);
 
-    private static readonly PaginaMenu Sangre = new(
+    internal static readonly PaginaMenu Sangre = new(
         "/Cirugias/Sangre", "Sangre urgente", "Pedir más sangre a Banco de Sangre con la cirugía en curso.", [Anestesiologo]);
 
-    private static readonly PaginaMenu Medicamentos = new(
+    internal static readonly PaginaMenu Medicamentos = new(
         "/Cirugias/Medicamentos", "Medicamentos", "Pedir a Farmacia los medicamentos de la cirugía.", [Anestesiologo]);
 
-    private static readonly PaginaMenu Imagen = new(
+    internal static readonly PaginaMenu Imagen = new(
         "/Cirugias/Imagen", "Estudios de imagen", "Pedir a Imagenología un estudio con la cirugía en curso.", [Cirujano]);
 
-    private static readonly PaginaMenu Consumos = new(
+    internal static readonly PaginaMenu Consumos = new(
         "/Cirugias/Consumos", "Consumos", "El material, los medicamentos y la sangre que se usaron.", [Enfermeria]);
 
-    private static readonly PaginaMenu Incidencias = new(
+    internal static readonly PaginaMenu Incidencias = new(
         "/Cirugias/Incidencias", "Incidencias", "Lo que haya pasado fuera de lo previsto.", [Cirujano, Anestesiologo, Enfermeria, Apoyo]);
 
-    private static readonly PaginaMenu Nota = new(
+    internal static readonly PaginaMenu Nota = new(
         "/Cirugias/NotaPostoperatoria", "Nota postoperatoria", "El cirujano deja la nota de la cirugía terminada en Expediente.", [Cirujano]);
 
-    private static readonly PaginaMenu Entrega = new(
+    internal static readonly PaginaMenu Entrega = new(
         "/Cirugias/Entrega", "Entrega a recuperación", "Entregar al paciente a Piso con sus indicaciones.", [Enfermeria]);
 
     private static readonly PaginaMenu Salas = new("/Salas/Index", "Salas", "Las salas y su estado.", Todos);
@@ -113,19 +113,6 @@ public static class Navegacion
         [Solicitudes, Equipo, Verificacion, Medicamentos, CirugiaSegura, Imagen, Sangre, Anestesia, Consumos, Incidencias, Nota, Entrega];
 
     public static string NombreRol(string rol) => NombresRol.GetValueOrDefault(rol, rol);
-
-    /// <summary>
-    /// El siguiente paso es la página que sigue en el recorrido y que el rol puede usar. Sin folio, o
-    /// cuando ya no le queda ninguna, es el programa del día.
-    /// </summary>
-    public static AvisoExito Aviso(string mensaje, string paginaActual, string? folio, ClaimsPrincipal usuario)
-    {
-        var posicion = Recorrido.FindIndex(p => p.Pagina == paginaActual);
-        var pendientes = folio is null || posicion < 0 ? [] : Recorrido.Skip(posicion + 1).ToList();
-        var siguiente = pendientes.Find(p => p.Permite(usuario));
-        var inmediato = pendientes.FirstOrDefault();
-        return new AvisoExito(mensaje, siguiente ?? Programa, siguiente is null ? null : folio, inmediato == siguiente ? null : inmediato);
-    }
 
     /// <summary>El menú de la sesión: solo las páginas que su rol puede usar y las etapas que no quedan vacías.</summary>
     public static List<EtapaMenu> Para(ClaimsPrincipal usuario) =>

@@ -32,6 +32,10 @@ public static class Rutas
 
     public const string Programa = "/Cirugias/Programa";
 
+    public const string Ficha = "/Cirugias/Ficha";
+
+    public static string FichaDe(string folio) => $"{Ficha}?folio={folio}";
+
     public const string Bitacora = "/Salas/Bitacora";
 
     public const string Reposicion = "/Salas/Reposicion";
