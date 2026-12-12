@@ -32,6 +32,7 @@
   <ItemGroup>
     <Compile Include="..\Quirofano.Api.Test\BaseDatos\BaseDatosPruebas.cs" Link="BaseDatos\BaseDatosPruebas.cs" />
     <Compile Include="..\Quirofano.Api.Test\Helpers\ModulosFalsos.cs" Link="Helpers\ModulosFalsos.cs" />
+    <Compile Include="..\Quirofano.Api.Test\Helpers\TokenSeguridad.cs" Link="Helpers\TokenSeguridad.cs" />
   </ItemGroup>
 
 </Project>

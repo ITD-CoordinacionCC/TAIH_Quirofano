@@ -31,7 +31,7 @@ public sealed class SolicitudesCirugiaV1Controller(ISender sender) : Controlador
         [FromBody] DataRequest<RecibirSolicitudRequest> peticion, CancellationToken cancelacion)
     {
         var resultado = await Sender.Send(
-            new RecibirSolicitudCommand(User.FindFirst(Claims.Modulo)?.Value, peticion.Data.Attributes), cancelacion);
+            new RecibirSolicitudCommand(User.ModuloEntre(Solicitudes.ModulosOrigen), peticion.Data.Attributes), cancelacion);
         var status = resultado.Valor is { EsNueva: false } ? StatusCodes.Status200OK : StatusCodes.Status201Created;
         return Responder(resultado, TiposRespuesta.SolicitudCirugia, status);
     }
@@ -45,6 +45,6 @@ public sealed class SolicitudesCirugiaV1Controller(ISender sender) : Controlador
     [ProducesResponseType<ErroresResponse>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Consultar(string folioSolicitud, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new ConsultarEstadoSolicitudQuery(folioSolicitud, User.FindFirst(Claims.Modulo)?.Value), cancelacion),
+            await Sender.Send(new ConsultarEstadoSolicitudQuery(folioSolicitud, User.ModuloEntre(Solicitudes.ModulosOrigen)), cancelacion),
             TiposRespuesta.SolicitudCirugia);
 }

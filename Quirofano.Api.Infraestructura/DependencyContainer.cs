@@ -48,6 +48,10 @@ public static class DependencyContainer
                 "Hospital:ZonaHoraria debe ser una zona horaria válida, como America/Mexico_City.")
             .ValidateOnStart();
         services.AddSingleton<IGeneradorToken, GeneradorToken>();
+        services.AddOptions<OpcionesSeguridad>()
+            .Bind(configuracion.GetSection(OpcionesSeguridad.Seccion))
+            .Validate(o => Uri.TryCreate(o.Url, UriKind.Absolute, out _), "Seguridad:Url (QX_SEGURIDAD_URL) debe ser una URL absoluta.")
+            .ValidateOnStart();
         services.AddOptions<OpcionesJwt>()
             .Bind(configuracion.GetSection(OpcionesJwt.Seccion))
             .Validate(o => o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,

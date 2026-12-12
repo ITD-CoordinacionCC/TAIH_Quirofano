@@ -43,5 +43,6 @@ public class QuirofanoApiFactory : WebApplicationFactory<Program>, IAsyncLifetim
         builder.UseSetting("LimitePeticiones:TokenPorIp:Limite", LimiteTokenPorIp.ToString(CultureInfo.InvariantCulture));
         builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(RelojFijo));
         ModulosFalsos.Configurar(builder);
+        TokenSeguridad.Configurar(builder);
     }
 }

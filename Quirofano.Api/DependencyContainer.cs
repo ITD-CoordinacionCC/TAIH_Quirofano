@@ -28,6 +28,7 @@ public static class DependencyContainer
     private const string PrefijoCuenta = "|cuenta:";
     private const string EsquemaPorEmisor = "PorEmisor";
     private const string EsquemaLlaveComun = "LlaveComun";
+    private const string EsquemaSeguridad = "Seguridad";
     private const string PrefijoBearer = "Bearer ";
     private const string RutaExterna = "/api/externa";
 
@@ -58,6 +59,7 @@ public static class DependencyContainer
         services.AddAuthentication(EsquemaPorEmisor)
             .AddPolicyScheme(EsquemaPorEmisor, null, opciones => opciones.ForwardDefaultSelector = ElegirEsquema)
             .AddJwtBearer()
+            .AddJwtBearer(EsquemaSeguridad, _ => { })
             .AddJwtBearer(EsquemaLlaveComun, _ => { });
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<OpcionesJwt>, TimeProvider>((opciones, jwt, reloj) =>
@@ -65,6 +67,9 @@ public static class DependencyContainer
                 ConfigurarToken(opciones, new FirmaEsperada(jwt.Value.Emisor, jwt.Value.Audiencia, jwt.Value.Llave), reloj);
                 opciones.Events = Respuestas();
             });
+        services.AddOptions<JwtBearerOptions>(EsquemaSeguridad)
+            .Configure<IOptions<OpcionesSeguridad>, TimeProvider>((opciones, seguridad, reloj) =>
+                ConfigurarSeguridad(opciones, seguridad.Value, reloj));
         services.AddOptions<JwtBearerOptions>(EsquemaLlaveComun)
             .Configure<IOptions<OpcionesLlaveComun>, TimeProvider>((opciones, comun, reloj) =>
             {
@@ -84,32 +89,71 @@ public static class DependencyContainer
     /// </summary>
     private static string ElegirEsquema(HttpContext contexto)
     {
+        if (EsDeSeguridad(contexto))
+        {
+            return EsquemaSeguridad;
+        }
+
         var comun = contexto.RequestServices.GetRequiredService<IOptions<OpcionesLlaveComun>>().Value;
         return comun.Activa && contexto.Request.Path.StartsWithSegments(RutaExterna) && Emisor(contexto) == comun.Emisor
             ? EsquemaLlaveComun
             : JwtBearerDefaults.AuthenticationScheme;
     }
 
+    /// <summary>
+    /// Un token RS256 con el emisor de Seguridad. La llave común usa el mismo emisor, pero firma
+    /// con HS256.
+    /// </summary>
+    private static bool EsDeSeguridad(HttpContext contexto) =>
+        Leer(contexto) is { Issuer: ContratoSeguridad.Emisor, Alg: SecurityAlgorithms.RsaSha256 };
+
+    /// <summary>
+    /// El contrato de Seguridad (v1.3, sección 3.1). Las llaves públicas se descargan de su
+    /// Authority y se guardan en caché.
+    /// </summary>
+    private static void ConfigurarSeguridad(JwtBearerOptions opciones, OpcionesSeguridad seguridad, TimeProvider reloj)
+    {
+        opciones.Authority = seguridad.Url;
+        opciones.Audience = ContratoSeguridad.Audiencia;
+        opciones.RequireHttpsMetadata = seguridad.RequiereHttps;
+        opciones.MapInboundClaims = false;
+        var validacion = opciones.TokenValidationParameters;
+        validacion.ValidIssuer = ContratoSeguridad.Emisor;
+        validacion.ValidAlgorithms = [SecurityAlgorithms.RsaSha256];
+        validacion.RoleClaimType = Claims.Rol;
+        validacion.NameClaimType = JwtRegisteredClaimNames.Sub;
+        validacion.ClockSkew = TimeSpan.FromSeconds(ContratoSeguridad.ToleranciaRelojSegundos);
+        validacion.LifetimeValidator = (desde, hasta, _, parametros) =>
+        {
+            var ahora = reloj.GetUtcNow().UtcDateTime;
+            return EstaVigente(desde - parametros.ClockSkew, hasta + parametros.ClockSkew, ahora);
+        };
+        opciones.Events = Respuestas();
+    }
+
     /// <summary>El emisor que declara el token, sin validar todavía; null si no hay un token legible.</summary>
-    private static string? Emisor(HttpContext contexto)
+    private static string? Emisor(HttpContext contexto) => Leer(contexto)?.Issuer;
+
+    /// <summary>El token sin validar; null si no hay uno legible.</summary>
+    private static JsonWebToken? Leer(HttpContext contexto)
     {
         var encabezado = $"{contexto.Request.Headers.Authorization}";
         var token = encabezado.StartsWith(PrefijoBearer, StringComparison.OrdinalIgnoreCase)
             ? encabezado[PrefijoBearer.Length..].Trim()
             : string.Empty;
         var manejador = new JsonWebTokenHandler();
-        return manejador.CanReadToken(token) ? LeerEmisor(manejador, token) : null;
+        return manejador.CanReadToken(token) ? Leer(manejador, token) : null;
     }
 
     /// <summary>
     /// CanReadToken solo revisa la forma: leer el contenido todavía puede fallar. Entonces regresa
     /// null, y el esquema propio rechaza el token con 401.
     /// </summary>
-    private static string? LeerEmisor(JsonWebTokenHandler manejador, string token)
+    private static JsonWebToken? Leer(JsonWebTokenHandler manejador, string token)
     {
         try
         {
-            return manejador.ReadJsonWebToken(token).Issuer;
+            return manejador.ReadJsonWebToken(token);
         }
         catch (Exception error) when (error is ArgumentException or SecurityTokenException)
         {
@@ -264,7 +308,7 @@ public static class DependencyContainer
                 await contexto.RequestServices.GetRequiredService<ISender>().Send(
                     new RegistrarAccesoCommand(
                         contexto.User.Identity?.Name,
-                        contexto.User.FindFirst(Claims.Rol)?.Value,
+                        contexto.User.RolPropio(),
                         contexto.Request.Method,
                         $"{contexto.Request.Path}",
                         codigo,

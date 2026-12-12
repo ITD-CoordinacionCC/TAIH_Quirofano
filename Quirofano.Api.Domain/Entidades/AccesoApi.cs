@@ -11,7 +11,7 @@ public sealed record AccesoApi
     public static readonly Columna ColumnaId = new("id", DbType.Int64, 8);
     public static readonly Columna ColumnaFecha = new("fecha", DbType.DateTime2, 8);
     public static readonly Columna ColumnaUsuario = new("usuario", DbType.String, 60);
-    public static readonly Columna ColumnaRol = new("rol", DbType.String, 20);
+    public static readonly Columna ColumnaRol = new("rol", DbType.String, 40);
     public static readonly Columna ColumnaMetodo = new("metodo", DbType.String, 10);
     public static readonly Columna ColumnaRuta = new("ruta", DbType.String, 200);
     public static readonly Columna ColumnaCodigoRespuesta = new("codigo_respuesta", DbType.Int32, 4);

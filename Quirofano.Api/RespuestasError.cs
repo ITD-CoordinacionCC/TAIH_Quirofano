@@ -33,8 +33,9 @@ public static class RespuestasError
 
     private static bool UsaFormatoAnterior(HttpContext contexto)
     {
-        var modulo = contexto.User.FindFirst(Claims.Modulo)?.Value;
+        // Quien tiene acceso a Quirófano es usuario propio, aunque también traiga otros módulos.
         var modulos = contexto.RequestServices.GetRequiredService<IOptions<OpcionesFormatoErrores>>().Value.Modulos;
-        return (modulo is not null && modulos.Contains(modulo)) || ProgramaSinToken.Aplica(contexto);
+        var propio = contexto.User.ModuloEntre([ContratoSeguridad.ModuloPropio]) is not null;
+        return (!propio && contexto.User.ModuloEntre(modulos) is not null) || ProgramaSinToken.Aplica(contexto);
     }
 }

@@ -33,5 +33,6 @@ public sealed class QuirofanoApiPruebasFactory(string nombreBase = CuentasWebPru
         builder.UseSetting("LimitePeticiones:General:Limite", LimiteAmplio);
         builder.ConfigureServices(servicios => servicios.AddSingleton<TimeProvider>(new FakeTimeProvider(Reloj.Inicio)));
         ModulosFalsos.Configurar(builder);
+        TokenSeguridad.Configurar(builder);
     }
 }
