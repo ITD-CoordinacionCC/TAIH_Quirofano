@@ -50,6 +50,9 @@ public sealed record TokenSeguridad
 
     public static SecurityKey LlavePublica => Llave;
 
+    /// <summary>El personalUuid de un usuario de prueba: siempre el mismo para el mismo nombre.</summary>
+    public static string Personal(string usuario) => new Guid(MD5.HashData(Encoding.UTF8.GetBytes(usuario))).ToString();
+
     public string Firmar()
     {
         var desde = Ahora.AddSeconds(-EmitidoHaceSegundos);

@@ -70,6 +70,40 @@ public static class CuentasPrueba
         "secreto-de-prueba-con-mas-de-setenta-y-dos-caracteres-que-es-el-limite-de-bcrypt";
     public const string ClientIdMuyLargo = "prueba-token-con-un-client-id-de-mas-de-sesenta-caracteres-x";
 
+    /// <summary>El rol y el módulo de cada usuario en Seguridad.</summary>
+    public static readonly Dictionary<string, (string Rol, string Modulo)> Roles = new()
+    {
+        [Cirujano] = ("QX_CIRUJANO", "QX"),
+        [Farmacia] = ("SERVICIO", "FAR"),
+        [PisoHos] = ("SERVICIO", "HOS"),
+        [SalasJefe] = ("QX_JEFE", "QX"),
+        [SalasLimpieza] = ("QX_LIMPIEZA", "QX"),
+        [SalasEnfermeria] = ("QX_ENFERMERIA", "QX"),
+        [VerificacionEnfermeria] = ("QX_ENFERMERIA", "QX"),
+        [VerificacionAnestesia] = ("QX_ANESTESIOLOGO", "QX"),
+        [Anestesia] = ("QX_ANESTESIOLOGO", "QX"),
+        [Nota] = ("QX_CIRUJANO", "QX"),
+        [ProgramacionJefe] = ("QX_JEFE", "QX"),
+        [Sangre] = ("QX_ANESTESIOLOGO", "QX"),
+        [Imagen] = ("QX_CIRUJANO", "QX"),
+        [Consumos] = ("QX_ENFERMERIA", "QX"),
+        [BitacoraJefe] = ("QX_JEFE", "QX"),
+        [BitacoraLimpieza] = ("QX_LIMPIEZA", "QX"),
+        [BitacoraEnfermeria] = ("QX_ENFERMERIA", "QX"),
+        [RequisicionJefe] = ("QX_JEFE", "QX"),
+        [Medicamentos] = ("QX_ANESTESIOLOGO", "QX"),
+        [Apoyo] = ("QX_APOYO", "QX"),
+        [ServicioAlm] = ("SERVICIO", "ALM"),
+        [ServicioTs] = ("SERVICIO", "TS"),
+        [EquipoJefe] = ("QX_JEFE", "QX"),
+        [Circulante] = ("QX_ENFERMERIA", "QX"),
+        [ServicioCe] = ("SERVICIO", "CE"),
+        [ServicioUrg] = ("SERVICIO", "URG"),
+        [ServicioPh] = ("SERVICIO", "PH"),
+        [ServicioSeg] = ("SERVICIO", "SEG"),
+        [Inactiva] = ("QX_JEFE", "QX"),
+    };
+
     /// <summary>Secreto de cada cuenta, para que las pruebas reciban solo el client_id.</summary>
     public static readonly Dictionary<string, string> Secretos = new()
     {

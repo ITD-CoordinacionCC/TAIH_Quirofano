@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Test.BaseDatos;
 
@@ -30,8 +31,31 @@ public static class ApiCliente
         return cliente;
     }
 
-    public static Task<HttpClient> CrearConTokenAsync(WebApplicationFactory<Program> factory, string clientId) =>
-        CrearConTokenAsync(factory, clientId, CuentasPrueba.Secretos[clientId]);
+    /// <summary>Cliente con un token como el que Seguridad le daría a esa cuenta.</summary>
+    public static Task<HttpClient> CrearConTokenAsync(WebApplicationFactory<Program> factory, string clientId)
+    {
+        var cliente = factory.CreateClient();
+        cliente.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue(TiposRespuesta.Bearer, GetToken(clientId, factory.Services.GetRequiredService<TimeProvider>()));
+        return Task.FromResult(cliente);
+    }
+
+    /// <summary>
+    /// Emitido a la hora que tenga la API de pruebas. Las personas llevan personalUuid; las
+    /// cuentas de servicio, no.
+    /// </summary>
+    public static string GetToken(string cuenta, TimeProvider reloj)
+    {
+        var (rol, modulo) = CuentasPrueba.Roles[cuenta];
+        return new TokenSeguridad
+        {
+            Sujeto = cuenta,
+            Rol = rol,
+            Modulo = modulo,
+            EmitidoHaceSegundos = (int)(Reloj.Inicio - reloj.GetUtcNow()).TotalSeconds,
+            PersonalUuid = rol == Domain.Constantes.Roles.Servicio ? null : TokenSeguridad.Personal(cuenta),
+        }.Firmar();
+    }
 
     /// <summary>Cuerpo JSON tal cual, para probar también cuerpos mal formados.</summary>
     public static StringContent Json(string cuerpo) => new(cuerpo, Encoding.UTF8, TipoJson);

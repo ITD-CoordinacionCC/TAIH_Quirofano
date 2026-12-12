@@ -58,7 +58,8 @@ public sealed class SeguridadWebFalsa : HttpMessageHandler
     public static string AccessToken(string usuario)
     {
         var (rol, modulo) = CuentasWebPrueba.Roles[usuario];
-        return new TokenSeguridad { Sujeto = usuario, Rol = rol, Modulo = modulo }.Firmar();
+        var personal = rol == "SERVICIO" ? null : TokenSeguridad.Personal(usuario);
+        return new TokenSeguridad { Sujeto = usuario, Rol = rol, Modulo = modulo, PersonalUuid = personal }.Firmar();
     }
 
     /// <summary>El código de autorización de las pruebas: quién entra y el nonce que pidió la Web.</summary>
