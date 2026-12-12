@@ -5,5 +5,8 @@
     <span>@Model.ClaveSala</span>
     <span>@Model.Horario</span>
     <span class="badge text-bg-@Model.Color">@Model.Estado</span>
-    <a class="ms-auto" asp-page="/Cirugias/Ficha" asp-route-folio="@Model.FolioCirugia">Ficha de la cirugía</a>
+    @if (!Equals(ViewContext.RouteData.Values["page"], "/Cirugias/Ficha"))
+    {
+        <a class="ms-auto" asp-page="/Cirugias/Ficha" asp-route-folio="@Model.FolioCirugia">Ficha de la cirugía</a>
+    }
 </div>

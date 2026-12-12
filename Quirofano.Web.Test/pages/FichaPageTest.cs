@@ -88,6 +88,7 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
         var html = await LeerFichaAsync(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, folio);
 
         Assert.Contains(GuiaWebPrueba.Sala, html);
+        Assert.DoesNotContain(">Ficha de la cirugía</a>", html);
         Assert.Contains("Apendicectomía (ELECTIVA)", html);
         Assert.Contains($"QX-SOL-{folio} · CE REF-{folio}", html);
         var externos = DatoExterno().Matches(html[html.IndexOf("Folios de otros módulos", StringComparison.Ordinal)..])

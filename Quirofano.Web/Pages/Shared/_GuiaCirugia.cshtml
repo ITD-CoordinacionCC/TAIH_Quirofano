@@ -8,7 +8,7 @@ else if (Model.Siguiente is { } paso)
 {
     @if (paso.Puede)
     {
-        <a class="btn btn-success btn-sm mt-2" asp-page="@paso.Pagina.Pagina" asp-route-folio="@Model.Ficha.FolioCirugia">Siguiente paso: @paso.Nombre</a>
+        <div class="mt-2"><a class="btn btn-success btn-sm" asp-page="@paso.Pagina.Pagina" asp-route-folio="@Model.Ficha.FolioCirugia">Siguiente paso: @paso.Nombre</a></div>
     }
     else
     {
