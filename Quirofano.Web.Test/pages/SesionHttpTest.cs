@@ -18,7 +18,7 @@ public class SesionHttpTest(QuirofanoWebHttpFactory factory) : IClassFixture<Qui
     {
         using var cliente = factory.CrearCliente(direccion);
 
-        using var respuesta = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var respuesta = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
 
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var cookie = WebCliente.CookieDeSesion(respuesta)!.ToLowerInvariant();

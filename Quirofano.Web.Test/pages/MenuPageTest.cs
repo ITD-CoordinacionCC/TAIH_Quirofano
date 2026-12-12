@@ -11,19 +11,19 @@ public partial class MenuPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
 {
     /// <summary>Cada rol ve en el menú sus páginas y ninguna otra, con el nombre de su rol junto al usuario.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "Jefe de quirófano",
+    [InlineData(CuentasWebPrueba.Jefe, "Jefe de quirófano",
         "/Solicitudes /Cirugias/Programa /Cirugias/Equipo /Cirugias/Verificacion /Salas /Salas/Acceso /Salas/Bitacora /Salas/Reposicion /Cirugias/Programacion")]
-    [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, "Cirujano",
+    [InlineData(CuentasWebPrueba.Cirujano, "Cirujano",
         "/Solicitudes /Cirugias/Programa /Cirugias/Imagen /Cirugias/Incidencias /Cirugias/NotaPostoperatoria /Salas /Salas/Acceso")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, "Anestesiólogo",
+    [InlineData(CuentasWebPrueba.Anestesia, "Anestesiólogo",
         "/Cirugias/Programa /Cirugias/Verificacion /Cirugias/Medicamentos /Cirugias/Sangre /Cirugias/Anestesia /Cirugias/Incidencias /Salas /Salas/Acceso")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "Enfermería quirúrgica",
+    [InlineData(CuentasWebPrueba.Circulante, "Enfermería quirúrgica",
         "/Cirugias/Programa /Cirugias/Verificacion /Cirugias/CirugiaSegura /Cirugias/Consumos /Cirugias/Incidencias /Cirugias/Entrega /Salas /Salas/Acceso /Salas/Bitacora")]
-    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, "Limpieza",
+    [InlineData(CuentasWebPrueba.Limpieza, "Limpieza",
         "/Cirugias/Programa /Salas /Salas/Acceso /Salas/Bitacora")]
-    public async Task Menu_SegunElRol_MuestraSoloSusPaginas(string usuario, string secreto, string rol, string paginas)
+    public async Task Menu_SegunElRol_MuestraSoloSusPaginas(string usuario, string rol, string paginas)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.Inicio);
 
@@ -35,11 +35,11 @@ public partial class MenuPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
 
     /// <summary>El inicio explica todos los pasos, pero solo enlaza los que el rol puede hacer.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "/Cirugias/Equipo", "/Cirugias/Anestesia")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, "/Cirugias/Anestesia", "/Cirugias/Equipo")]
-    public async Task Inicio_ExplicaElRecorrido_ConEnlacesDeSuRol(string usuario, string secreto, string enlazada, string sinEnlace)
+    [InlineData(CuentasWebPrueba.Jefe, "/Cirugias/Equipo", "/Cirugias/Anestesia")]
+    [InlineData(CuentasWebPrueba.Anestesia, "/Cirugias/Anestesia", "/Cirugias/Equipo")]
+    public async Task Inicio_ExplicaElRecorrido_ConEnlacesDeSuRol(string usuario, string enlazada, string sinEnlace)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.Inicio);
 
@@ -50,10 +50,10 @@ public partial class MenuPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.DoesNotContain($"href=\"{sinEnlace}\"", html);
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

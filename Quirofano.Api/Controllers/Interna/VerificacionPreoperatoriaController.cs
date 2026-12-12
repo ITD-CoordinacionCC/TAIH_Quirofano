@@ -32,7 +32,7 @@ public sealed class VerificacionPreoperatoriaController(ISender sender) : Contro
     public async Task<IActionResult> Consultar(string folioCirugia, CancellationToken cancelacion) =>
         Responder(await Sender.Send(new ConsultarVerificacionQuery(folioCirugia), cancelacion), TiposRespuesta.VerificacionPreoperatoria);
 
-    /// <summary>QX-06.1: asigna como encargado a una cuenta activa de enfermería o de anestesiología; reemplaza al anterior.</summary>
+    /// <summary>QX-06.1: elige al encargado entre el equipo de la cirugía; reemplaza al anterior.</summary>
     [HttpPut("encargado")]
     [Authorize(Policy = Politicas.AsignarEquipo)]
     [ProducesResponseType<DataResponse<EncargadoVerificacionResponse>>(StatusCodes.Status200OK)]

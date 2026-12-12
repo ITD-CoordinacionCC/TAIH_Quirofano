@@ -15,7 +15,7 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
     [InlineData(IncidenciasWebPrueba.ParaRegistrar, "FALLA_EQUIPO", "2026-12-10T01:30", "Falló el aspirador de la sala")]
     public async Task Registrar_ExpedienteLaRecibe_MuestraElFolio(string folio, string tipo, string fecha, string descripcion)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
         Assert.Contains($"value=\"{folio}\"", await WebCliente.LeerPaginaAsync(cliente, Rutas.IncidenciasDe(folio)));
 
         using var respuesta = await EnviarAsync(cliente, folio, tipo, fecha, descripcion);
@@ -36,7 +36,7 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
     [InlineData("", "OTRA", "Algo pasó", "Falta el folio de la cirugía.")]
     public async Task Registrar_Invalida_MuestraElError(string folio, string tipo, string descripcion, string error)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         using var respuesta = await EnviarAsync(cliente, folio, tipo, "2026-12-10T01:30", descripcion);
 
@@ -50,14 +50,14 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
     /// hay ninguna, o no está en la lista, se escribe su UUID.
     /// </summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "", IncidenciasWebPrueba.AutorUuid, "Circulante web")]
-    [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, "", IncidenciasWebPrueba.CirujanoUuid, "Cirujano web de incidencias")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "&escribir=true", null, null)]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, "", null, null)]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "", null, null)]
-    public async Task Formulario_QuienReporta_SeEligePorNombre(string usuario, string secreto, string extra, string? uuid, string? nombre)
+    [InlineData(CuentasWebPrueba.Circulante, "", IncidenciasWebPrueba.AutorUuid, "Circulante web")]
+    [InlineData(CuentasWebPrueba.Cirujano, "", IncidenciasWebPrueba.CirujanoUuid, "Cirujano web de incidencias")]
+    [InlineData(CuentasWebPrueba.Circulante, "&escribir=true", null, null)]
+    [InlineData(CuentasWebPrueba.Anestesia, "", null, null)]
+    [InlineData(CuentasWebPrueba.Jefe, "", null, null)]
+    public async Task Formulario_QuienReporta_SeEligePorNombre(string usuario, string extra, string? uuid, string? nombre)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.IncidenciasDe(IncidenciasWebPrueba.SinCambios) + extra);
 
@@ -66,10 +66,10 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
     }
 
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe)]
-    public async Task Registrar_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Jefe)]
+    public async Task Registrar_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         using var respuesta = await EnviarAsync(cliente, IncidenciasWebPrueba.SinCambios, "OTRA", "2026-12-10T01:30", "Algo pasó");
 
@@ -81,7 +81,7 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
     [InlineData(IncidenciasWebPrueba.SinCambios)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         using var respuesta = await cliente.PostAsync(Rutas.Incidencias, new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -110,10 +110,10 @@ public class IncidenciasPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
             ["Incidencia.Descripcion"] = descripcion,
         });
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

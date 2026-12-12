@@ -18,7 +18,7 @@ public class AyudaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     public async Task Pagina_ExplicaSusCampos_SinListaDeErroresVacia(string ruta, string ayuda)
     {
         using var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, ruta);
@@ -33,7 +33,7 @@ public class AyudaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     public async Task Formulario_Incompleto_MuestraLaListaDeErrores(string ruta, string error)
     {
         using var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
 
         using var respuesta = await WebCliente.EnviarFormularioAsync(cliente, ruta, ruta, new Dictionary<string, string>());
 

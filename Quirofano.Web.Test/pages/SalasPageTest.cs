@@ -10,10 +10,10 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
 {
     /// <summary>QX-01.4: la página muestra las salas con su tipo y estado.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, "SALA-01|Quirófano 1|GENERAL;SALA-03|Quirófano 3|TRAUMATOLOGIA_ORTOPEDIA;SALA-05|Quirófano 5|URGENCIAS")]
-    public async Task ConsultarSalas_CualquierRol_MuestraTipoYEstado(string usuario, string secreto, string salasEsperadas)
+    [InlineData(CuentasWebPrueba.Limpieza, "SALA-01|Quirófano 1|GENERAL;SALA-03|Quirófano 3|TRAUMATOLOGIA_ORTOPEDIA;SALA-05|Quirófano 5|URGENCIAS")]
+    public async Task ConsultarSalas_CualquierRol_MuestraTipoYEstado(string usuario, string salasEsperadas)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.Salas);
 
@@ -30,7 +30,7 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     [InlineData("SALA-W10|Quirófano web 10|GINECOOBSTETRICIA|EN_LIMPIEZA")]
     public async Task RegistrarSala_DatosValidos_LaMuestra(string sala)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         using var respuesta = await RegistrarAsync(cliente, sala);
 
@@ -51,7 +51,7 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     [InlineData("SALA-W12|Quirófano web 12|QUIMICA|DISPONIBLE", "El tipo de sala debe ser GENERAL, TRAUMATOLOGIA_ORTOPEDIA, GINECOOBSTETRICIA o URGENCIAS.", "SALA-W12")]
     public async Task RegistrarSala_Rechazada_MuestraElErrorSinGuardar(string sala, string mensajeEsperado, string noGuardado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         using var respuesta = await RegistrarAsync(cliente, sala);
 
@@ -65,7 +65,7 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     [InlineData(SalasWebPrueba.ParaEstado, "FUERA_DE_SERVICIO")]
     public async Task CambiarEstado_EstadoValido_LoMuestra(string claveSala, string estado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         using var respuesta = await CambiarEstadoAsync(cliente, claveSala, estado);
 
@@ -81,7 +81,7 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     [InlineData("SALA-99", "EN_USO", "La sala SALA-99 no existe.")]
     public async Task CambiarEstado_Rechazado_MuestraElError(string claveSala, string estado, string mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         using var respuesta = await CambiarEstadoAsync(cliente, claveSala, estado);
 
@@ -91,10 +91,10 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
 
     /// <summary>Un rol que no administra salas no ve los formularios, y la API rechaza lo que envíe.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, "SALA-W13|Quirófano web 13|GENERAL|DISPONIBLE")]
-    public async Task RegistrarSala_RolSinPermiso_MuestraElRechazo(string usuario, string secreto, string sala)
+    [InlineData(CuentasWebPrueba.Limpieza, "SALA-W13|Quirófano web 13|GENERAL|DISPONIBLE")]
+    public async Task RegistrarSala_RolSinPermiso_MuestraElRechazo(string usuario, string sala)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
         Assert.DoesNotContain("registro-sala", await WebCliente.LeerPaginaAsync(cliente, Rutas.Salas));
 
         using var respuesta = await RegistrarAsync(cliente, sala);
@@ -109,7 +109,7 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     [InlineData(Rutas.CambiarEstado)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string ruta)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -121,10 +121,10 @@ public class SalasPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
         Assert.Contains("<td>EN_USO</td>", await WebCliente.LeerPaginaAsync(cliente, Rutas.Salas));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

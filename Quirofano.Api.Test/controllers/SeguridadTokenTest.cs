@@ -44,6 +44,19 @@ public class SeguridadTokenTest(QuirofanoApiFactory factory) : IClassFixture<Qui
         Assert.Equal(esperado, respuesta.StatusCode);
     }
 
+    /// <summary>También las rutas sin endpoint piden token: la política de respaldo.</summary>
+    [Theory]
+    [InlineData(Rutas.InternaSinEndpoint)]
+    [InlineData(Rutas.ExternaSinEndpoint)]
+    public async Task RutaSinEndpoint_SinToken_401(string ruta)
+    {
+        using var cliente = Cliente(null);
+
+        using var respuesta = await cliente.GetAsync(ruta);
+
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
+    }
+
     /// <summary>
     /// Con roles de varios módulos cuentan los de Quirófano. Un rol ajeno, aunque sea largo, se
     /// rechaza con 403 y queda en la bitácora; y los errores salen en el formato que corresponde.

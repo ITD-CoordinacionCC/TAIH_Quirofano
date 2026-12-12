@@ -107,7 +107,7 @@ public class BitacoraPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
     private async Task<HttpClient> ClienteConSesionAsync()
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Limpieza);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

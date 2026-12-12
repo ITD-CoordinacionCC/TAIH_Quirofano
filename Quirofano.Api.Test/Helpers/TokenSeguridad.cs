@@ -17,7 +17,7 @@ namespace Quirofano.Api.Test.Helpers;
 /// </summary>
 public sealed record TokenSeguridad
 {
-    private const string EsquemaDeLaApi = "Seguridad";
+    private const string ClienteDeSeguridad = "Seguridad";
     private const string LlaveHs256 = "llave-hs256-que-la-api-no-debe-aceptar-0123456789";
     private static readonly RsaSecurityKey Llave = new(RSA.Create(2048)) { KeyId = "prueba" };
 
@@ -89,13 +89,13 @@ public sealed record TokenSeguridad
         builder.UseSetting("Seguridad:ClientSecret", SecretoCliente);
         builder.ConfigureTestServices(servicios =>
         {
-            servicios.PostConfigure<JwtBearerOptions>(EsquemaDeLaApi, opciones =>
+            servicios.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, opciones =>
             {
                 opciones.ConfigurationManager = null;
                 opciones.Configuration = new OpenIdConnectConfiguration();
                 opciones.TokenValidationParameters.IssuerSigningKey = Llave;
             });
-            servicios.AddHttpClient(EsquemaDeLaApi).ConfigurePrimaryHttpMessageHandler(() => new SeguridadFalsa());
+            servicios.AddHttpClient(ClienteDeSeguridad).ConfigurePrimaryHttpMessageHandler(() => new SeguridadFalsa());
         });
     }
 

@@ -84,10 +84,10 @@ public class ConsumosPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
 
     /// <summary>Solo enfermería registra consumos: al cirujano la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Imagen, CuentasWebPrueba.SecretoImagen)]
-    public async Task Consumos_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Imagen)]
+    public async Task Consumos_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.ConsumosDe(ConsumosWebPrueba.SinCambios));
 
@@ -115,10 +115,10 @@ public class ConsumosPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
         Assert.DoesNotContain("2026-12-10 02:00 ·", await WebCliente.LeerPaginaAsync(cliente, Rutas.ConsumosDe(folio)));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario = CuentasWebPrueba.Consumos, string secreto = CuentasWebPrueba.SecretoConsumos)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario = CuentasWebPrueba.Consumos)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

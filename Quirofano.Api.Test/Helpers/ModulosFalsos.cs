@@ -21,7 +21,6 @@ namespace Quirofano.Api.Test.Helpers;
 public static class ModulosFalsos
 {
     /// <summary>Llave común falsa, solo de las pruebas.</summary>
-    public const string LlaveComun = "llave-comun-de-prueba-solo-para-las-pruebas-012345";
     public const string PacienteHospitalizado = "00000000-0000-0000-0000-000000000409";
     public const string PacienteBancoCaido = "00000000-0000-0000-0000-000000000503";
     public const string PacienteBancoSinConexion = "00000000-0000-0000-0000-000000000504";

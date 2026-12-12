@@ -33,7 +33,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(CirugiaSeguraWebPrueba.ParaFases)]
     public async Task RegistrarFases_DesdeLaPagina_QuedanEnOrden(string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
         var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.CirugiaSeguraDe(folio));
         Assert.Contains($"{folio} · EN_PREPARACION", antes);
         Assert.Contains("Registrar ENTRADA", antes);
@@ -63,7 +63,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData("ENTRADA", 2, "La fase ENTRADA no está completa; faltan por confirmar: VIA_AEREA_EVALUADA, RIESGO_HEMORRAGIA_EVALUADO.")]
     public async Task RegistrarFase_Rechazada_MuestraElError(string fase, int puntosOmitidos, string mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
         var folio = CirugiaSeguraWebPrueba.SinCambios;
 
         using var respuesta = await RegistrarFaseAsync(cliente, folio, fase, Puntos[fase].SkipLast(puntosOmitidos).ToList());
@@ -81,7 +81,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(CirugiaSeguraWebPrueba.ParaTerminar)]
     public async Task ContarYTerminar_DesdeLaPagina(string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         using var incorrecto = await RegistrarConteoAsync(cliente, folio, "20", "19", "30", "30", "4");
         var conCuentaIncorrecta = await WebCliente.LeerPaginaAsync(cliente, incorrecto.Headers.Location!.OriginalString);
@@ -108,7 +108,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData("1001", "Gasas entregadas debe estar entre 0 y 1000.")]
     public async Task RegistrarConteo_Invalido_MuestraLaValidacion(string gasasEntregadas, string mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
         var folio = CirugiaSeguraWebPrueba.SinCambios;
 
         using var respuesta = await RegistrarConteoAsync(cliente, folio, gasasEntregadas, "10", "5", "5", "0");
@@ -124,7 +124,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(Rutas.CirugiaSegura + "?folio=QX-W-9999", "La cirugía QX-W-9999 no existe.")]
     public async Task Buscar_SinFolioONoExiste(string ruta, string? mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, ruta);
 
@@ -138,10 +138,10 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
 
     /// <summary>Solo enfermería quirúrgica aplica la cirugía segura: al jefe la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe)]
-    public async Task CirugiaSegura_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Jefe)]
+    public async Task CirugiaSegura_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
         var folio = CirugiaSeguraWebPrueba.SinCambios;
 
         using var respuesta = await TerminarAsync(cliente, folio);
@@ -157,7 +157,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(Rutas.Terminar)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string ruta)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
         var folio = CirugiaSeguraWebPrueba.SinCambios;
 
         using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(new Dictionary<string, string>
@@ -172,10 +172,10 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
         Assert.Contains($"{folio} · EN_PREPARACION", await WebCliente.LeerPaginaAsync(cliente, Rutas.CirugiaSeguraDe(folio)));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

@@ -19,7 +19,7 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     public async Task Pedir_FarmaciaLoRecibe_MuestraElFolio(
         string folio, string paciente, string clave, string dosis, string via, string cantidad)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
         var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.MedicamentosDe(folio));
         Assert.Contains($"value=\"{folio}\"", antes);
         Assert.Contains($"<option value=\"{MedicamentosWebPrueba.AnestesiologoUuid}\">Anestesiólogo web</option>", antes);
@@ -45,7 +45,7 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     [InlineData("", "010.000.0242.00", "200 mg", "INTRAVENOSA", "2", "Falta el folio de la cirugía.")]
     public async Task Pedir_Invalido_MuestraElError(string folio, string clave, string dosis, string via, string cantidad, string error)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
 
         using var respuesta = await EnviarAsync(cliente, folio, clave, dosis, via, cantidad);
 
@@ -57,10 +57,10 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     }
 
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe)]
-    public async Task Pedir_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Jefe)]
+    public async Task Pedir_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         using var respuesta = await EnviarAsync(cliente, MedicamentosWebPrueba.SinCambios, "010.000.0242.00", "200 mg", "INTRAVENOSA", "2");
 
@@ -72,7 +72,7 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     [InlineData(MedicamentosWebPrueba.SinCambios)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
 
         using var respuesta = await cliente.PostAsync(Rutas.Medicamentos, new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -100,10 +100,10 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
             ["Pedido.Medicamentos[0].Cantidad"] = cantidad,
         });
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

@@ -86,7 +86,7 @@ public class SsoPageTest(QuirofanoWebFactory factory) : IClassFixture<QuirofanoW
     public async Task CerrarSesion_CierraTambienLaDeSeguridad(string usuario)
     {
         using var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, string.Empty);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
 
         using var salir = await WebCliente.CerrarSesionAsync(cliente);
 

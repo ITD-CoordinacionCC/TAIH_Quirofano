@@ -13,11 +13,7 @@ public class SeguridadPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
     {
         using var cliente = factory.CrearCliente();
 
-        using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["Usuario"] = CuentasWebPrueba.Jefe,
-            ["Contrasena"] = CuentasWebPrueba.SecretoJefe,
-        }));
+        using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(new Dictionary<string, string>()));
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
         Assert.Null(WebCliente.CookieDeSesion(respuesta));

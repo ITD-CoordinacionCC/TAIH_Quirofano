@@ -7,5 +7,5 @@ public sealed class QuirofanoApiTokenServicioFactory : QuirofanoApiFactory
 {
     protected override string NombreBaseDatos => "quirofano_pruebas_token_servicio";
 
-    protected override string DatosSql => CuentasPrueba.Sql + EquipoPrueba.Sql;
+    protected override string DatosSql => EquipoPrueba.Sql;
 }

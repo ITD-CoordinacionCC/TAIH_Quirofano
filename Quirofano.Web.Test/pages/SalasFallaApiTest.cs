@@ -20,7 +20,7 @@ public class SalasFallaApiTest(QuirofanoWebFallaFactory factory) : IClassFixture
     {
         factory.Handler.Falla = null;
         using var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         factory.Handler.Falla = falla;
 

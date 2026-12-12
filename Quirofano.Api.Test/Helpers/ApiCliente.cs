@@ -12,31 +12,12 @@ public static class ApiCliente
 {
     private const string TipoJson = "application/json";
 
-    public static Task<HttpResponseMessage> PedirTokenAsync(HttpClient cliente, string clientId, string clientSecret) =>
-        cliente.PostAsync(Rutas.Token, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["client_id"] = clientId,
-            ["client_secret"] = clientSecret,
-        }));
-
-    /// <summary>Cliente con el token de la cuenta en el encabezado Authorization.</summary>
-    public static async Task<HttpClient> CrearConTokenAsync(
-        WebApplicationFactory<Program> factory, string clientId, string clientSecret)
-    {
-        var cliente = factory.CreateClient();
-        using var respuesta = await PedirTokenAsync(cliente, clientId, clientSecret);
-        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-        var token = json.RootElement.GetProperty("data").GetProperty("attributes").GetProperty("accessToken").GetString();
-        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
-        return cliente;
-    }
-
     /// <summary>Cliente con un token como el que Seguridad le daría a esa cuenta.</summary>
     public static Task<HttpClient> CrearConTokenAsync(WebApplicationFactory<Program> factory, string clientId)
     {
         var cliente = factory.CreateClient();
-        cliente.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue(TiposRespuesta.Bearer, GetToken(clientId, factory.Services.GetRequiredService<TimeProvider>()));
+        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            TiposRespuesta.Bearer, GetToken(clientId, factory.Services.GetRequiredService<TimeProvider>()));
         return Task.FromResult(cliente);
     }
 

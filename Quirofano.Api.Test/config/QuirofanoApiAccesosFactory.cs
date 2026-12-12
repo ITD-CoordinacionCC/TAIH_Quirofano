@@ -8,9 +8,9 @@ namespace Quirofano.Api.Test.config;
 /// <summary>
 /// Factory para la bitácora de accesos (REC-003): cada caso manda sus peticiones desde su propia
 /// IP, con el encabezado X-Prueba-Ip, para leer solo sus filas aunque las demás pruebas escriban
-/// en la misma base a la misma hora. Hereda el límite bajo de POST api/auth/token, para el 429.
+/// en la misma base a la misma hora. Hereda el límite general bajo, para el 429.
 /// </summary>
-public class QuirofanoApiAccesosFactory : QuirofanoApiLimiteFactory
+public class QuirofanoApiAccesosFactory : QuirofanoApiLimiteGeneralFactory
 {
     public const string EncabezadoIp = "X-Prueba-Ip";
 
@@ -22,7 +22,7 @@ public class QuirofanoApiAccesosFactory : QuirofanoApiLimiteFactory
 
     /// <summary>
     /// Si la petición trae el encabezado, pone esa IP como la de quien la hace, antes de todo el
-    /// pipeline. Sin él (como al pedir el token de otra cuenta), queda la IP del servidor de pruebas.
+    /// pipeline. Sin él, queda la IP del servidor de pruebas.
     /// </summary>
     private sealed class IpDePrueba : IStartupFilter
     {

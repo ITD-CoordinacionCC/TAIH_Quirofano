@@ -51,7 +51,7 @@ public class ProgramaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
     private async Task<HttpClient> ClienteConSesionAsync()
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Circulante);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

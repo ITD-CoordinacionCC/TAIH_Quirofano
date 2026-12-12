@@ -16,7 +16,7 @@ public static partial class WebCliente
     }
 
     /// <summary>Entra con el esquema de prueba que sustituye al inicio de sesión de Seguridad.</summary>
-    public static Task<HttpResponseMessage> IniciarSesionAsync(HttpClient cliente, string usuario, string contrasena) =>
+    public static Task<HttpResponseMessage> IniciarSesionAsync(HttpClient cliente, string usuario) =>
         cliente.GetAsync($"{EsquemaPrueba.Ruta}?usuario={Uri.EscapeDataString(usuario)}");
 
     public static async Task<HttpResponseMessage> CerrarSesionAsync(HttpClient cliente)

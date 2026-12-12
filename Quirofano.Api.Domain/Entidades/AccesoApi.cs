@@ -19,7 +19,7 @@ public sealed record AccesoApi
 
     public DateTime Fecha { get; init; }
 
-    /// <summary>El client_id del token; null si la petición no trae un token válido.</summary>
+    /// <summary>El sub del token; null si la petición no trae un token válido.</summary>
     public string? Usuario { get; init; }
 
     /// <summary>El rol del token; null si la petición no trae un token válido.</summary>
