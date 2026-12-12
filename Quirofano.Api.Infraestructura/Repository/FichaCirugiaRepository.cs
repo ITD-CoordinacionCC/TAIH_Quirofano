@@ -61,7 +61,8 @@ public sealed class FichaCirugiaRepository : Repository<Cirugia>, IFichaCirugiaR
         ORDER BY 1
         """;
 
-    private static readonly string Fases = Lista(FaseCirugiaSegura.Tabla, FaseCirugiaSegura.ColumnaFase.Nombre);
+    private static readonly string Fases = Lista(
+        FaseCirugiaSegura.Tabla, FaseCirugiaSegura.ColumnaFase, FaseCirugiaSegura.ColumnaCirugiaId, FaseCirugiaSegura.ColumnaId);
 
     /// <summary>La reserva de la cirugía, la que pidió el módulo de origen y los pedidos urgentes.</summary>
     private static readonly string Sangre =
@@ -71,12 +72,15 @@ public sealed class FichaCirugiaRepository : Repository<Cirugia>, IFichaCirugiaR
         SELECT x.{SangreEstabilizacion.ColumnaFolioBancoSangre.Nombre} FROM {SangreEstabilizacion.Tabla} x
         WHERE x.{SangreEstabilizacion.ColumnaSolicitudId.Nombre} IN (SELECT c.{Cirugia.ColumnaSolicitudId.Nombre} {Cirugias})
         UNION ALL
-        {Lista(PedidoSangreAdicional.Tabla, PedidoSangreAdicional.ColumnaFolioBancoSangre.Nombre)}
+        {Lista(PedidoSangreAdicional.Tabla, PedidoSangreAdicional.ColumnaFolioBancoSangre,
+            PedidoSangreAdicional.ColumnaCirugiaId, PedidoSangreAdicional.ColumnaId)}
         """;
 
-    private static readonly string Despachos = Lista(DespachoFarmacia.Tabla, DespachoFarmacia.ColumnaFolioDespacho.Nombre);
+    private static readonly string Despachos = Lista(
+        DespachoFarmacia.Tabla, DespachoFarmacia.ColumnaFolioDespacho, DespachoFarmacia.ColumnaCirugiaId, DespachoFarmacia.ColumnaId);
 
-    private static readonly string Estudios = Lista(EstudioImagen.Tabla, EstudioImagen.ColumnaFolioImagenologia.Nombre);
+    private static readonly string Estudios = Lista(
+        EstudioImagen.Tabla, EstudioImagen.ColumnaFolioImagenologia, EstudioImagen.ColumnaCirugiaId, EstudioImagen.ColumnaId);
 
     private static readonly string Consulta = string.Join(";\n", Datos, Roles, Fases, Sangre, Despachos, Estudios);
 
@@ -101,10 +105,10 @@ public sealed class FichaCirugiaRepository : Repository<Cirugia>, IFichaCirugiaR
     }
 
     /// <summary>Una columna de los renglones de la cirugía en una tabla hija, en el orden en que se guardaron.</summary>
-    private static string Lista(string tabla, string columna) =>
+    private static string Lista(string tabla, Columna dato, Columna cirugiaId, Columna orden) =>
         $"""
-        (SELECT x.{columna} FROM {tabla} x
-         WHERE x.cirugia_id IN (SELECT c.{Cirugia.ColumnaId.Nombre} {Cirugias})
-         ORDER BY x.id)
+        (SELECT x.{dato.Nombre} FROM {tabla} x
+         WHERE x.{cirugiaId.Nombre} IN (SELECT c.{Cirugia.ColumnaId.Nombre} {Cirugias})
+         ORDER BY x.{orden.Nombre})
         """;
 }
