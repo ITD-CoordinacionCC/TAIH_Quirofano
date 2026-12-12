@@ -103,14 +103,14 @@ public static class Navegacion
     [
         new("Solicitudes y programa", [Solicitudes, Programa]),
         new("Antes de la cirugía", [Equipo, Verificacion]),
-        new("Durante la cirugía", [CirugiaSegura, Anestesia, Sangre, Medicamentos, Imagen, Consumos, Incidencias]),
+        new("Durante la cirugía", [Medicamentos, CirugiaSegura, Imagen, Sangre, Anestesia, Consumos, Incidencias]),
         new("Después de la cirugía", [Nota, Entrega]),
         new("Salas y almacén", [Salas, Acceso, Bitacora, Reposicion, Programacion]),
     ];
 
     /// <summary>Los pasos de una cirugía, en orden, desde que se programa hasta que el paciente sale.</summary>
     public static readonly List<PaginaMenu> Recorrido =
-        [Solicitudes, Equipo, Verificacion, CirugiaSegura, Anestesia, Sangre, Medicamentos, Imagen, Consumos, Incidencias, Nota, Entrega];
+        [Solicitudes, Equipo, Verificacion, Medicamentos, CirugiaSegura, Imagen, Sangre, Anestesia, Consumos, Incidencias, Nota, Entrega];
 
     public static string NombreRol(string rol) => NombresRol.GetValueOrDefault(rol, rol);
 

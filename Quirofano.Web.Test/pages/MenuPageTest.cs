@@ -16,7 +16,7 @@ public partial class MenuPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, "Cirujano",
         "/Solicitudes /Cirugias/Programa /Cirugias/Imagen /Cirugias/Incidencias /Cirugias/NotaPostoperatoria /Salas /Salas/Acceso")]
     [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, "Anestesiólogo",
-        "/Cirugias/Programa /Cirugias/Verificacion /Cirugias/Anestesia /Cirugias/Sangre /Cirugias/Medicamentos /Cirugias/Incidencias /Salas /Salas/Acceso")]
+        "/Cirugias/Programa /Cirugias/Verificacion /Cirugias/Medicamentos /Cirugias/Sangre /Cirugias/Anestesia /Cirugias/Incidencias /Salas /Salas/Acceso")]
     [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "Enfermería quirúrgica",
         "/Cirugias/Programa /Cirugias/Verificacion /Cirugias/CirugiaSegura /Cirugias/Consumos /Cirugias/Incidencias /Cirugias/Entrega /Salas /Salas/Acceso /Salas/Bitacora")]
     [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, "Limpieza",
