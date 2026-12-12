@@ -4,8 +4,6 @@
 # 2. Crea el rol de la api, que solo puede leer y escribir datos (no es superusuario).
 # 3. Ejecuta en orden los scripts numerados del esquema (database/scripts, montado en
 #    ESQUEMA_DIR). La réplica recibe el esquema y los roles por la replicación.
-# 4. Deja al rol de la api solo lectura sobre cuentas: las altas se hacen con
-#    database/cuentas/alta-cuenta.sh.
 # Variables de entorno: REPLICACION_USUARIO, REPLICACION_PASSWORD, API_DB_USUARIO,
 # API_DB_PASSWORD y ESQUEMA_DIR.
 set -euo pipefail
@@ -41,7 +39,3 @@ for script in "$ESQUEMA_DIR"/*.sql; do
     echo "Ejecutando $script"
     ejecutar_psql -f "$script"
 done
-
-ejecutar_psql -v usuario="$API_DB_USUARIO" <<'SQL'
-REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON cuentas FROM :"usuario";
-SQL

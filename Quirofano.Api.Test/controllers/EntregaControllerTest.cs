@@ -33,7 +33,7 @@ public class EntregaControllerTest(QuirofanoApiFactory factory) : IClassFixture<
         Assert.Equal(folioReserva, entrega.GetProperty("folioReserva").ValueKind == JsonValueKind.Null ? null : entrega.GetProperty("folioReserva").GetString());
         Assert.Equal(Indicaciones, entrega.GetProperty("indicacionesPostoperatorias").GetString());
         Assert.Equal(HoraSalida, entrega.GetProperty("horaSalidaSala").GetString());
-        Assert.Equal(CuentasPrueba.Circulante, entrega.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Circulante), entrega.GetProperty("responsable").GetString());
         var ingreso = Assert.Single(ModulosFalsos.Ingresos[folioCirugia]);
         Assert.Equal("QX", ingreso.GetProperty("moduloOrigen").GetString());
         Assert.Equal(JsonValueKind.String, ingreso.GetProperty("claveOrigen").ValueKind);

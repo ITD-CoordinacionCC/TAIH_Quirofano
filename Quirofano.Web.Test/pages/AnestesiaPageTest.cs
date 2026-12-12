@@ -17,7 +17,7 @@ public class AnestesiaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
     [InlineData(AnestesiaWebPrueba.ParaRegistrar, "REGIONAL", "3")]
     public async Task Registrar_DesdeLaPagina_MuestraLaNota(string folio, string tipo, string asa)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
         var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.AnestesiaDe(folio));
         Assert.Contains($"<option value=\"{AnestesiaWebPrueba.AnestesiologoUuid}\">{AnestesiaWebPrueba.NombreAnestesiologo}</option>", antes);
 
@@ -40,7 +40,7 @@ public class AnestesiaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
     [InlineData("MEDICAMENTO", "Cada medicamento lleva nombre")]
     public async Task Registrar_Rechazado_MuestraElError(string caso, string mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
         var folio = AnestesiaWebPrueba.SinCambios;
         var formulario = Formulario(folio, caso == "TIPO" ? "TOTAL" : "GENERAL", "2", caso == "SIN_INICIO" ? "" : "2026-12-10T09:05");
         if (caso == "MEDICAMENTO")
@@ -62,7 +62,7 @@ public class AnestesiaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
     [InlineData(Rutas.Anestesia + "?folio=" + AnestesiaWebPrueba.Programada, "La anestesia se registra con la cirugía en preparación, en curso o terminada.")]
     public async Task Buscar_SinFolioNoExisteOProgramada(string ruta, string? mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, ruta);
 
@@ -76,10 +76,10 @@ public class AnestesiaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
 
     /// <summary>Solo el anestesiólogo registra: a la circulante la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante)]
-    public async Task Anestesia_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Circulante)]
+    public async Task Anestesia_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
         var folio = AnestesiaWebPrueba.SinCambios;
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.AnestesiaDe(folio));
@@ -94,7 +94,7 @@ public class AnestesiaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
     [InlineData(Rutas.Anestesia, AnestesiaWebPrueba.SinCambios)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string ruta, string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Anestesia);
 
         using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(Formulario(folio, "GENERAL", "2", "2026-12-10T09:05")));
 
@@ -102,10 +102,10 @@ public class AnestesiaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
         Assert.Contains("Registrar anestesia", await WebCliente.LeerPaginaAsync(cliente, Rutas.AnestesiaDe(folio)));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

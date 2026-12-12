@@ -42,7 +42,7 @@ public static class VerificacionPrueba
     /// <summary>Programada, con encargado: el jefe cambia al encargado mientras responden los otros módulos.</summary>
     public const string CambiaDuranteLaConsulta = "QX-T-0619";
 
-    public const string Sql = $"""
+    public static readonly string Sql = $"""
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES ('{Sala}', 'Sala de prueba de verificación', 'GENERAL', 'DISPONIBLE');
         INSERT INTO solicitudes_cirugia (folio, modulo_origen, folio_referencia, paciente_uuid, procedimiento_id,
             diagnostico, cie10, tipo_cirugia, requiere_sangre, componente_sangre, unidades_sangre, estado, fecha_solicitud)
@@ -75,7 +75,7 @@ public static class VerificacionPrueba
         SELECT v.folio, sa.id, v.estado, so.id,
                '2026-12-24T00:00:00'::timestamp + make_interval(hours => v.hora),
                '2026-12-24T00:00:00'::timestamp + make_interval(hours => v.hora + 1),
-               CASE WHEN v.con_encargado THEN '{CuentasPrueba.VerificacionEnfermeria}' END
+               CASE WHEN v.con_encargado THEN '{TokenSeguridad.Personal(CuentasPrueba.VerificacionEnfermeria)}' END
         FROM (VALUES
             ('{Apta}', 'PROGRAMADA', 0, true), ('{PuntoFallido}', 'PROGRAMADA', 1, true),
             ('{SinIdentidad}', 'PROGRAMADA', 2, true), ('{SinExpediente}', 'PROGRAMADA', 3, true),
@@ -90,5 +90,14 @@ public static class VerificacionPrueba
         ) AS v (folio, estado, hora, con_encargado)
         JOIN salas sa ON sa.clave_sala = '{Sala}'
         JOIN solicitudes_cirugia so ON so.folio = 'QX-SOL-' || v.folio;
+        INSERT INTO equipo_quirurgico (cirugia_id, personal_uuid, rol, nombre_completo)
+        SELECT c.id, i.persona::uuid, i.rol, i.nombre
+        FROM cirugias c JOIN salas sa ON sa.id = c.sala_id AND sa.clave_sala = '{Sala}'
+        CROSS JOIN (VALUES
+            ('{TokenSeguridad.Personal(CuentasPrueba.Cirujano)}', 'CIRUJANO', 'Cirujano de prueba'),
+            ('{TokenSeguridad.Personal(CuentasPrueba.VerificacionEnfermeria)}', 'CIRCULANTE', 'Circulante de prueba'),
+            ('{TokenSeguridad.Personal(CuentasPrueba.VerificacionAnestesia)}', 'ANESTESIOLOGO', 'Anestesiólogo de prueba'),
+            ('{TokenSeguridad.Personal(CuentasPrueba.SalasEnfermeria)}', 'INSTRUMENTISTA', 'Instrumentista de prueba')
+        ) AS i (persona, rol, nombre);
         """;
 }

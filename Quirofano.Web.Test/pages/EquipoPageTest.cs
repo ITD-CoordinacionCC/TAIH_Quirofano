@@ -15,7 +15,7 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
     [InlineData(EquipoWebPrueba.ParaAsignar, "0193a5b0-0000-7000-8000-0000000005d1", "ANESTESIOLOGO")]
     public async Task Asignar_DesdeLaPagina_QuedaEnElEquipo(string folio, string persona, string rol)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
         var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.EquipoDe(folio));
         Assert.Contains("La cirugía todavía no tiene equipo asignado.", antes);
         Assert.Contains($"<option>{rol}</option>", antes);
@@ -38,7 +38,7 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
     [InlineData("0193a5b0-0000-7000-8000-0000000005d2", "ENFERMERA", "El rol debe ser CIRUJANO, AYUDANTE")]
     public async Task Asignar_Rechazado_MuestraElError(string persona, string rol, string mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
         var folio = EquipoWebPrueba.SinCambios;
 
         using var respuesta = await AsignarAsync(cliente, folio, persona, rol);
@@ -54,7 +54,7 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
     [InlineData(Rutas.Equipo + "?folio=QX-W-9999", "La cirugía QX-W-9999 no existe.")]
     public async Task Buscar_SinFolioONoExiste(string ruta, string? mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, ruta);
 
@@ -68,10 +68,10 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
 
     /// <summary>Solo el jefe asigna el equipo: a la circulante la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante)]
-    public async Task Equipo_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Circulante)]
+    public async Task Equipo_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
         var folio = EquipoWebPrueba.SinCambios;
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.EquipoDe(folio));
@@ -86,7 +86,7 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
     [InlineData(Rutas.Asignar, EquipoWebPrueba.SinCambios)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string ruta, string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -99,10 +99,10 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
         Assert.Contains("La cirugía todavía no tiene equipo asignado.", await WebCliente.LeerPaginaAsync(cliente, Rutas.EquipoDe(folio)));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

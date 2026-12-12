@@ -79,7 +79,7 @@ public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<Qui
     private async Task<HttpClient> ClienteConSesionAsync()
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

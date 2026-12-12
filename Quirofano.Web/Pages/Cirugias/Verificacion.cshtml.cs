@@ -35,7 +35,7 @@ public class VerificacionModel(CirugiasService servicio) : PaginaCirugia(servici
 
         var resultado = await Cirugias.AsignarEncargadoAsync(encargado, cancelacion);
         return await ResponderAsync(
-            resultado.Errores, $"Se asignó a {resultado.Valor?.Encargado} como encargado de la verificación de {encargado.FolioCirugia}.", cancelacion);
+            resultado.Errores, $"Se asignó el encargado de la verificación de {encargado.FolioCirugia}.", cancelacion);
     }
 
     public async Task<IActionResult> OnPostVerificarAsync([Bind(Prefix = nameof(Verificacion))] VerificacionForm verificacion, CancellationToken cancelacion)
@@ -54,6 +54,11 @@ public class VerificacionModel(CirugiasService servicio) : PaginaCirugia(servici
             $"Verificación de {verificacion.FolioCirugia}: {registrada?.Resultado}. La cirugía quedó {registrada?.EstadoCirugia}.",
             cancelacion);
     }
+
+    /// <summary>El nombre del encargado, que la API identifica por su personalUuid.</summary>
+    public static string NombreEncargado(VerificacionCirugiaModel verificacion) =>
+        verificacion.Candidatos.Find(c => c.PersonalUuid == verificacion.Encargado)?.NombreCompleto
+        ?? verificacion.Encargado ?? "sin asignar";
 
     public static string Hora(DateTime hora) => hora.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 

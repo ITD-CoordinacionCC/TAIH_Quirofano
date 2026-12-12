@@ -27,7 +27,7 @@ public sealed class RegistrarAccionBitacoraHandler(
         }
 
         var accion = ReglasBitacora.Accion(command.Datos, command.Usuario, hora.Ahora());
-        var rechazo = ReglasBitacora.ValidarRol(command.Rol, accion.Tipo) ?? await ValidarArticuloAsync(accion, cancelacion);
+        var rechazo = ReglasBitacora.ValidarRol(command.Roles, accion.Tipo) ?? await ValidarArticuloAsync(accion, cancelacion);
         return rechazo ?? await GuardarAsync(command.Datos, accion, cancelacion);
     }
 

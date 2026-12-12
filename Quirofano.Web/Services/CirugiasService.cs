@@ -58,7 +58,7 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
         EnviarAsync<EncargadoModel>(
             new HttpRequestMessage(HttpMethod.Put, $"{Ruta(encargado.FolioCirugia)}/verificacion/encargado")
             {
-                Content = Cuerpo(Constantes.TipoEncargadoVerificacion, new Encargado(encargado.Usuario)),
+                Content = Cuerpo(Constantes.TipoEncargadoVerificacion, new Encargado(encargado.PersonalUuid)),
             },
             cancelacion);
 
@@ -231,7 +231,7 @@ public sealed class CirugiasService(HttpClient cliente) : ClienteApi(cliente)
 
     private sealed record Integrante(Guid? PersonalUuid, string Rol);
 
-    private sealed record Encargado(string Usuario);
+    private sealed record Encargado(string PersonalUuid);
 
     private sealed record Consumo(
         string? Tipo, string? ClaveArticulo, string? Descripcion, int? Cantidad, string? FolioEntrega, Guid? UnidadUid, Guid? CirculanteUuid);

@@ -1,82 +1,38 @@
 # TAIH_Quirofano
 Sistema de gestión y procesos del área de Quirofano
 
-## Alta de cuentas
+## Seguridad Informática
 
-`POST api/auth/token` solo emite tokens a cuentas registradas en la tabla `cuentas`:
-personal del módulo (un rol `QX_*`) y cuentas de servicio de otros módulos (rol `SERVICIO`
-con el código del módulo). La base solo guarda el hash bcrypt del secreto.
+Seguridad Informática es el único emisor de tokens del hospital (estándar v1.3: RS256, emisor
+`hospital-seguridad`, audiencia `hospital-api`). Quirófano no tiene cuentas ni contraseñas
+propias:
 
-Para dar de alta una cuenta, o ponerle un secreto nuevo si ya existe, se ejecuta con la
-base principal levantada:
+- **Web:** el inicio de sesión es el SSO de Seguridad (OpenID Connect, Authorization Code con
+  PKCE). "Cerrar sesión" cierra también la sesión de Seguridad.
+- **API:** solo acepta tokens de Seguridad, con las llaves públicas que descarga de ella.
+- **Llamadas a otros módulos:** Quirófano le pide a Seguridad su token de servicio
+  (`client_credentials`), lo guarda y lo renueva antes de que venza.
+- Los usuarios y sus roles `QX_*` se administran en Seguridad. Una persona necesita el claim
+  `personalUuid`: es lo que queda como responsable de cada registro.
 
-```bash
-docker compose exec db-principal /qx-database/cuentas/alta-cuenta.sh <client_id> <rol> [modulo]
-```
+En Seguridad se registra la aplicación `qx-web` (ENV-018), de tipo confidencial, con estas URIs
+según la dirección donde se sirva la Web:
 
-En **Git Bash en Windows** se antepone `MSYS_NO_PATHCONV=1`, porque si no Git Bash convierte
-la ruta `/qx-database/...` en una ruta de Windows y `docker compose exec` falla:
-
-```bash
-MSYS_NO_PATHCONV=1 docker compose exec db-principal /qx-database/cuentas/alta-cuenta.sh <client_id> <rol> [modulo]
-```
-
-| Argumento | Valores |
+| URI | Ruta |
 |---|---|
-| `client_id` | Minúsculas, números y guiones; máximo 60 caracteres |
-| `rol` | `QX_JEFE`, `QX_CIRUJANO`, `QX_ANESTESIOLOGO`, `QX_ENFERMERIA`, `QX_APOYO`, `QX_LIMPIEZA` o `SERVICIO` |
-| `modulo` | Solo con `SERVICIO`: `CE`, `URG`, `PH`, `FAR`, `ALM`, `TS` o `SEG` |
+| Retorno del inicio de sesión | `<web>/signin-oidc` |
+| Retorno al cerrar sesión | `<web>/signout-callback-oidc` |
 
-Ejemplos:
+| Variable en `.env` | Contenido |
+|---|---|
+| `QX_SEGURIDAD_URL` | Dirección de Seguridad. La usan el navegador y los contenedores, así que debe resolver en los dos |
+| `QX_SEGURIDAD_CLIENT_ID` | Por defecto `qx-web` |
+| `QX_SEGURIDAD_CLIENT_SECRET` | Secreto de la aplicación. No se pega en chats, issues, commits ni en sesiones de asistentes de código |
+| `QX_SEGURIDAD_REQUIERE_HTTPS` | Por defecto `true`; `false` solo en la red de pruebas, por HTTP |
 
-```bash
-MSYS_NO_PATHCONV=1 docker compose exec db-principal /qx-database/cuentas/alta-cuenta.sh jefe-quirofano QX_JEFE
-MSYS_NO_PATHCONV=1 docker compose exec db-principal /qx-database/cuentas/alta-cuenta.sh farmacia SERVICIO FAR
-```
-
-Reglas para los secretos:
-
-- El script genera el secreto al azar y lo muestra **una sola vez**; no se pasa como argumento.
-- Cada integrante lo ejecuta en su propia terminal. El secreto no se pega en chats, issues,
-  commits ni en sesiones de asistentes de código.
-- En el servidor, un integrante lo ejecuta por `ssh` en la ruta del despliegue.
-- El secreto de una cuenta de servicio se entrega al otro equipo por un enlace de un solo uso.
-- Si un secreto se filtra, se vuelve a ejecutar el script con el mismo `client_id`: el secreto
-  anterior deja de servir.
-
-## Llave común (provisional)
-
-Solo para la integración, hasta que Seguridad Informática publique sus tokens RS256. Con
-`QX_LLAVE_COMUN` en `.env`:
-
-- La API externa también acepta los tokens HS256 con emisor `hospital-seguridad` y audiencia
-  `hospital-api` firmados con esa llave, con rol `SERVICIO` y un módulo de la primera lista.
-- Quirófano firma con esa llave, con el mismo emisor y audiencia, su token de servicio
-  (`sub: quirofano`, `modulo: QX`, `rol: SERVICIO`) para los módulos de la segunda lista. Los demás
-  lo siguen recibiendo con emisor `hospital-quirofano`, firmado con `QX_LLAVE_SERVICIO`.
-
-Con `QX_LLAVE_COMUN` vacía, las dos cosas quedan apagadas.
-
-| Variable en `.env` | Valores, separados por comas | Por defecto |
-|---|---|---|
-| `QX_MODULOS_LLAVE_COMUN` | Códigos de módulo que llaman a Quirófano, como `CE` o `URG` | `CE` |
-| `QX_MODULOS_DESTINO_LLAVE_COMUN` | Módulos que Quirófano llama: `Expediente`, `TrabajoSocial`, `BancoSangre`, `Farmacia`, `Almacen`, `Piso`, `Imagenologia` | `Farmacia` |
-
-Después de cambiar `.env`, se aplica con `docker compose up -d api`.
-
-## Programa del día sin token (provisional)
-
-Solo para la integración, hasta que Seguridad Informática emita sus tokens. Con
-`QX_PROGRAMA_SIN_TOKEN=true` en `.env`, `GET /api/externa/v1/cirugias` también responde sin token:
-
-- Cualquiera que llegue a la API puede ver el programa de una fecha, con la clave de cada paciente
-  y su procedimiento. Se enciende solo mientras haga falta.
-- Con token sigue igual: solo Farmacia, Almacén y Trabajo Social, y un token inválido recibe 401.
-- Las peticiones sin token quedan en la bitácora de accesos sin usuario ni rol, y sus errores van en
-  el formato anterior, `{ "errors": [ "texto" ] }`.
-- Ningún otro endpoint cambia.
-
-Por defecto es `false`. Después de cambiar `.env`, se aplica con `docker compose up -d api`.
+Fuera de Docker, con `ASPNETCORE_ENVIRONMENT=Development`, Seguridad se espera en
+`http://localhost:5089`, y el secreto se da con la variable de entorno
+`Seguridad__ClientSecret`.
 
 ## Pruebas
 
@@ -106,10 +62,10 @@ Configuración en *Settings → Secrets and variables → Actions*:
 
 | Tipo | Nombres |
 |---|---|
-| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE`, `QX_MODULOS_LLAVE_COMUN`, `QX_MODULOS_DESTINO_LLAVE_COMUN`, `QX_PROGRAMA_SIN_TOKEN` y las `QX_URL_*` |
-| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`, `QX_JWT_LLAVE`, `QX_LLAVE_SERVICIO` y `QX_LLAVE_COMUN` (opcional; ver "Llave común") |
+| Variables | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `COMPOSE_PROFILES`, `QX_API_PUERTO`, `QX_WEB_PUERTO`, `QX_WEB_COOKIE_SOLO_HTTPS`, `QX_DB_PRINCIPAL_PUERTO`, `QX_DB_REPLICA_PUERTO`, `QX_DB_NOMBRE`, `QX_SEGURIDAD_URL`, `QX_SEGURIDAD_CLIENT_ID`, `QX_SEGURIDAD_REQUIERE_HTTPS` y las `QX_URL_*` |
+| Secrets | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `QX_DB_USUARIO`, `QX_DB_PASSWORD`, `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD` y `QX_SEGURIDAD_CLIENT_SECRET` |
 
 - Una variable vacía toma el valor por defecto de `docker-compose.yml`.
 - Los valores no pueden tener comillas simples ni saltos de línea; el CD se detiene sin imprimirlos.
 - `DEPLOY_KNOWN_HOSTS` es la salida de `ssh-keyscan -p <puerto> <host>`, revisada a mano.
-- Las cuentas (`alta-cuenta.sh`) no se crean en el CD: un integrante las da de alta por `ssh`.
+- Las pruebas no llaman a Seguridad: firman sus tokens con una llave RSA que solo existe mientras corren.

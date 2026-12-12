@@ -25,7 +25,7 @@ public class ElegirCirugiaPageTest(QuirofanoWebFactory factory) : IClassFixture<
     public async Task Pagina_OfreceLasCirugiasDeHoyYEscribirElFolio(string ruta)
     {
         using var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
 
         var sinElegir = await WebCliente.LeerPaginaAsync(cliente, ruta);

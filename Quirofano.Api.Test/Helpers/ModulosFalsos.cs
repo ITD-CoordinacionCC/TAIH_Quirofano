@@ -20,10 +20,7 @@ namespace Quirofano.Api.Test.Helpers;
 /// </summary>
 public static class ModulosFalsos
 {
-    public const string LlaveServicio = "llave-de-servicio-solo-para-las-pruebas-0123456789";
-
     /// <summary>Llave común falsa, solo de las pruebas.</summary>
-    public const string LlaveComun = "llave-comun-de-prueba-solo-para-las-pruebas-012345";
     public const string PacienteHospitalizado = "00000000-0000-0000-0000-000000000409";
     public const string PacienteBancoCaido = "00000000-0000-0000-0000-000000000503";
     public const string PacienteBancoSinConexion = "00000000-0000-0000-0000-000000000504";
@@ -150,7 +147,6 @@ public static class ModulosFalsos
 
     public static void Configurar(IWebHostBuilder builder)
     {
-        builder.UseSetting("TokenServicio:Llave", LlaveServicio);
         builder.UseSetting("Modulos:BancoSangre:Url", "http://banco-sangre.pruebas");
         builder.UseSetting("Modulos:Piso:Url", "http://piso.pruebas");
         builder.UseSetting("Modulos:TrabajoSocial:Url", "http://trabajo-social.pruebas");
@@ -177,23 +173,19 @@ public static class ModulosFalsos
         });
     }
 
-    /// <summary>
-    /// El token de servicio de Quirófano: con su llave y emisor hospital-quirofano o, para los módulos
-    /// que la aceptan, con la llave común y emisor hospital-seguridad.
-    /// </summary>
-    private static async Task<bool> TokenValidoAsync(HttpRequestMessage peticion) =>
-        peticion.Headers.Authorization is { Scheme: "Bearer", Parameter: { } token }
-        && (await TokenDeQuirofanoAsync(token, "hospital-quirofano", LlaveServicio)
-            || await TokenDeQuirofanoAsync(token, "hospital-seguridad", LlaveComun));
-
-    /// <summary>Firmado con esa llave y ese emisor, audiencia hospital-api, modulo QX y rol SERVICIO.</summary>
-    public static async Task<bool> TokenDeQuirofanoAsync(string token, string emisor, string llave)
+    /// <summary>El token de servicio que dio Seguridad: su firma, audiencia hospital-api, modulo QX y rol SERVICIO.</summary>
+    private static async Task<bool> TokenValidoAsync(HttpRequestMessage peticion)
     {
+        if (peticion.Headers.Authorization is not { Scheme: "Bearer", Parameter: { } token })
+        {
+            return false;
+        }
+
         var validacion = await new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
         {
-            ValidIssuer = emisor,
+            ValidIssuer = "hospital-seguridad",
             ValidAudience = "hospital-api",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(llave)),
+            IssuerSigningKey = TokenSeguridad.LlavePublica,
             ValidateLifetime = false,
         });
         return validacion.IsValid

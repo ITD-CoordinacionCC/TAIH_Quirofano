@@ -28,7 +28,7 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
         var clave = pedido.GetProperty("clave").GetString();
         Assert.Equal($"ALM-REQ-{clave}", pedido.GetProperty("folioRequisicion").GetString());
         Assert.Equal("RECIBIDA", pedido.GetProperty("estadoAlmacen").GetString());
-        Assert.Equal(CuentasPrueba.RequisicionJefe, pedido.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.RequisicionJefe), pedido.GetProperty("responsable").GetString());
         var enviada = ModulosFalsos.RequisicionesAlmacen[solicitante];
         Assert.Equal(clave, enviada.GetProperty("claveOrigen").GetString());
         Assert.Equal(JsonValueKind.Null, enviada.GetProperty("folioReferencia").ValueKind);

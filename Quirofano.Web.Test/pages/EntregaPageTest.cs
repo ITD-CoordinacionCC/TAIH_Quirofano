@@ -1,3 +1,4 @@
+using Quirofano.Api.Test.Helpers;
 using System.Net;
 using Quirofano.Web.Test.BaseDatos;
 using Quirofano.Web.Test.config;
@@ -16,7 +17,7 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
     [InlineData(EntregaWebPrueba.ParaEntregar, "SEDACION")]
     public async Task Entregar_DesdeLaPagina_MuestraElIngreso(string folio, string tipoAnestesia)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
         var antes = await WebCliente.LeerPaginaAsync(cliente, Rutas.EntregaDe(folio));
         Assert.Contains($"<option value=\"{EntregaWebPrueba.CirculanteUuid}\">{EntregaWebPrueba.NombreCirculante}</option>", antes);
         Assert.Contains($"<option>{tipoAnestesia}</option>", antes);
@@ -28,7 +29,7 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
         Assert.Contains($"El paciente de la cirugía {folio} se entregó a Piso con el ingreso PH-ING-", html);
         Assert.Contains($"<dd class=\"col-sm-8\">PH-RC-{folio}</dd>", html);
         Assert.Contains($"<dd class=\"col-sm-8\">{tipoAnestesia}</dd>", html);
-        Assert.Contains($"2026-12-10 02:00 · {CuentasWebPrueba.Circulante}", html);
+        Assert.Contains($"2026-12-10 02:00 · {TokenSeguridad.Personal(CuentasWebPrueba.Circulante)}", html);
         Assert.DoesNotContain("Entregar a Piso", html);
     }
 
@@ -40,7 +41,7 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
     [InlineData(EntregaWebPrueba.EnCurso, "GENERAL", Indicaciones, EntregaWebPrueba.CirculanteUuid, "La cirugía QX-W-1303 está EN_CURSO")]
     public async Task Entregar_Rechazada_MuestraElError(string folio, string tipoAnestesia, string indicaciones, string persona, string mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         using var respuesta = await EntregarAsync(cliente, folio, tipoAnestesia, indicaciones, persona);
 
@@ -56,7 +57,7 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
     [InlineData(Rutas.Entrega + "?folio=" + EntregaWebPrueba.EnCurso, "La cirugía debe estar terminada para entregar al paciente.")]
     public async Task Buscar_SinFolioNoExisteOEnCurso(string ruta, string? mensajeEsperado)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, ruta);
 
@@ -70,10 +71,10 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
 
     /// <summary>Solo la circulante entrega: al jefe la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe)]
-    public async Task Entrega_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Jefe)]
+    public async Task Entrega_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
         var folio = EntregaWebPrueba.SinCambios;
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.EntregaDe(folio));
@@ -88,7 +89,7 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
     [InlineData(Rutas.Entrega, EntregaWebPrueba.SinCambios)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string ruta, string folio)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Circulante);
 
         using var respuesta = await cliente.PostAsync(ruta, new FormUrlEncodedContent(Formulario(folio, "GENERAL", Indicaciones, EntregaWebPrueba.CirculanteUuid)));
 
@@ -96,10 +97,10 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
         Assert.DoesNotContain("Ingreso en Piso", await WebCliente.LeerPaginaAsync(cliente, Rutas.EntregaDe(folio)));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

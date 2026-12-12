@@ -34,7 +34,7 @@ public class AnestesiaControllerTest(QuirofanoApiFactory factory) : IClassFixtur
         Assert.Equal("EXP-DOC-" + folioReferencia, registro.GetProperty("folioDocumento").GetString());
         Assert.Equal(asa, registro.GetProperty("clasificacionAsa").GetInt32());
         Assert.Equal(completo ? HoraFin : null, Texto(registro.GetProperty("horaFin")));
-        Assert.Equal(CuentasPrueba.Anestesia, registro.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Anestesia), registro.GetProperty("responsable").GetString());
         Assert.Equal(HoraRegistro, registro.GetProperty("registradaEn").GetString());
         var documento = Assert.Single(ModulosFalsos.Documentos[folioReferencia]);
         Assert.Equal(Anestesia.TipoDocumento, documento.GetProperty("tipoDocumento").GetString());

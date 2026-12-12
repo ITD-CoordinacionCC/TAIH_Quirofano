@@ -40,7 +40,7 @@ public sealed class ConsumosController(ISender sender) : ControladorBase(sender)
     public async Task<IActionResult> Registrar(
         string folioCirugia, [FromBody] DataRequest<RegistrarConsumoRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new RegistrarConsumoCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new RegistrarConsumoCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.Consumo,
             StatusCodes.Status201Created);
 }

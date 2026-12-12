@@ -58,6 +58,9 @@ public class IncidenciasPageModel(CirugiasService servicio) : PaginaCirugia(serv
         return Page();
     }
 
+    private static readonly List<string> RolesConCompaneros =
+        [Constantes.RolCirujano, Constantes.RolAnestesiologo, Constantes.RolEnfermeria];
+
     /// <summary>
     /// La API solo deja consultar el equipo completo al jefe, así que cada rol lo toma de la consulta
     /// que ya puede hacer: la nota (cirujanos), la anestesia (anestesiólogos) o los consumos
@@ -70,7 +73,7 @@ public class IncidenciasPageModel(CirugiasService servicio) : PaginaCirugia(serv
             return [];
         }
 
-        var (personas, errores) = User.FindFirst(Constantes.ClaimRol)!.Value switch
+        var (personas, errores) = RolesConCompaneros.Find(User.IsInRole) switch
         {
             Constantes.RolCirujano => Personas(await Cirugias.ConsultarNotaAsync(Folio, cancelacion), nota => nota.Cirujanos),
             Constantes.RolAnestesiologo => Personas(await Cirugias.ConsultarAnestesiaAsync(Folio, cancelacion), a => a.Anestesiologos),

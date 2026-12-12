@@ -109,10 +109,10 @@ public class ProgramacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
 
     /// <summary>Solo el jefe reprograma, suspende o cancela: a la circulante la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante)]
-    public async Task Programacion_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Circulante)]
+    public async Task Programacion_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.ProgramacionCirugiaDe(ProgramacionWebPrueba.SinCambios));
 
@@ -139,10 +139,10 @@ public class ProgramacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     }
 
     private async Task<HttpClient> ClienteConSesionAsync(
-        string usuario = CuentasWebPrueba.ProgramacionJefe, string secreto = CuentasWebPrueba.SecretoProgramacionJefe)
+        string usuario = CuentasWebPrueba.ProgramacionJefe)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

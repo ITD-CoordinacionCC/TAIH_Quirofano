@@ -27,8 +27,9 @@ public static class Verificacion
         "ALERGIAS_REVISADAS", "MEDICAMENTOS_REVISADOS", "ESTUDIOS_PREOPERATORIOS_REVISADOS", "SITIO_QUIRURGICO_MARCADO",
     ];
 
-    /// <summary>Roles de las cuentas que pueden ser encargadas de la verificación (equipo.md, "Roles").</summary>
-    public static readonly List<string> RolesEncargado = [Roles.Enfermeria, Roles.Anestesiologo];
+    /// <summary>Roles del equipo de la cirugía que pueden ser el encargado de la verificación (QX-06.1).</summary>
+    public static readonly List<string> RolesEncargado =
+        [RolesEquipo.Anestesiologo, RolesEquipo.Circulante, RolesEquipo.Instrumentista];
 
     public const string TrabajoSocial = "Trabajo Social";
     public const string Expediente = "Expediente Clínico";

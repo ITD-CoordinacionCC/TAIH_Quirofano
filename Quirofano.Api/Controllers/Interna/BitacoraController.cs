@@ -43,7 +43,7 @@ public sealed class BitacoraController(ISender sender) : ControladorBase(sender)
     public async Task<IActionResult> Registrar([FromBody] DataRequest<RegistrarAccionBitacoraRequest> peticion, CancellationToken cancelacion) =>
         Responder(
             await Sender.Send(
-                new RegistrarAccionBitacoraCommand(peticion.Data.Attributes, User.Identity!.Name!, User.FindFirst(Claims.Rol)!.Value), cancelacion),
+                new RegistrarAccionBitacoraCommand(peticion.Data.Attributes, User.PersonalUuid(), User.RolesDeQuirofano()), cancelacion),
             TiposRespuesta.AccionBitacora,
             StatusCodes.Status201Created);
 }

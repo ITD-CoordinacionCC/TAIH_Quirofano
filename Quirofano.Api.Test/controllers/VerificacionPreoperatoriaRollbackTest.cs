@@ -41,7 +41,7 @@ public class VerificacionPreoperatoriaRollbackTest(QuirofanoApiFallaGuardadoFact
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Forbidden, CodigosError.NoEsEncargado);
         var verificacion = await ApiCliente.VerificacionAsync(factory, folioCirugia);
-        Assert.Equal(nuevoEncargado, verificacion.GetProperty("encargado").GetString());
+        Assert.Equal(TokenSeguridad.Personal(nuevoEncargado), verificacion.GetProperty("encargado").GetString());
         Assert.Equal(EstadosCirugia.Programada, verificacion.GetProperty("estadoCirugia").GetString());
         Assert.Equal(JsonValueKind.Null, verificacion.GetProperty("ultimaVerificacion").ValueKind);
     }

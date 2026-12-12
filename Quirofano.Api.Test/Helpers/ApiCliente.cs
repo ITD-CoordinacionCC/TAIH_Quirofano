@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Test.BaseDatos;
 
@@ -11,27 +12,31 @@ public static class ApiCliente
 {
     private const string TipoJson = "application/json";
 
-    public static Task<HttpResponseMessage> PedirTokenAsync(HttpClient cliente, string clientId, string clientSecret) =>
-        cliente.PostAsync(Rutas.Token, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["client_id"] = clientId,
-            ["client_secret"] = clientSecret,
-        }));
-
-    /// <summary>Cliente con el token de la cuenta en el encabezado Authorization.</summary>
-    public static async Task<HttpClient> CrearConTokenAsync(
-        WebApplicationFactory<Program> factory, string clientId, string clientSecret)
+    /// <summary>Cliente con un token como el que Seguridad le daría a esa cuenta.</summary>
+    public static Task<HttpClient> CrearConTokenAsync(WebApplicationFactory<Program> factory, string clientId)
     {
         var cliente = factory.CreateClient();
-        using var respuesta = await PedirTokenAsync(cliente, clientId, clientSecret);
-        using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-        var token = json.RootElement.GetProperty("data").GetProperty("attributes").GetProperty("accessToken").GetString();
-        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TiposRespuesta.Bearer, token);
-        return cliente;
+        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            TiposRespuesta.Bearer, GetToken(clientId, factory.Services.GetRequiredService<TimeProvider>()));
+        return Task.FromResult(cliente);
     }
 
-    public static Task<HttpClient> CrearConTokenAsync(WebApplicationFactory<Program> factory, string clientId) =>
-        CrearConTokenAsync(factory, clientId, CuentasPrueba.Secretos[clientId]);
+    /// <summary>
+    /// Emitido a la hora que tenga la API de pruebas. Las personas llevan personalUuid; las
+    /// cuentas de servicio, no.
+    /// </summary>
+    public static string GetToken(string cuenta, TimeProvider reloj)
+    {
+        var (rol, modulo) = CuentasPrueba.Roles[cuenta];
+        return new TokenSeguridad
+        {
+            Sujeto = cuenta,
+            Rol = rol,
+            Modulo = modulo,
+            EmitidoHaceSegundos = (int)(Reloj.Inicio - reloj.GetUtcNow()).TotalSeconds,
+            PersonalUuid = rol == Domain.Constantes.Roles.Servicio ? null : TokenSeguridad.Personal(cuenta),
+        }.Firmar();
+    }
 
     /// <summary>Cuerpo JSON tal cual, para probar también cuerpos mal formados.</summary>
     public static StringContent Json(string cuerpo) => new(cuerpo, Encoding.UTF8, TipoJson);
@@ -137,8 +142,8 @@ public static class ApiCliente
             },
         }));
 
-    public static StringContent CuerpoEncargado(string? usuario) =>
-        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.EncargadoVerificacion, attributes = new { usuario } } }));
+    public static StringContent CuerpoEncargado(string? personalUuid) =>
+        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.EncargadoVerificacion, attributes = new { personalUuid } } }));
 
     /// <summary>La verificación de la cirugía como la ve el jefe.</summary>
     public static async Task<JsonElement> VerificacionAsync(WebApplicationFactory<Program> factory, string folioCirugia)

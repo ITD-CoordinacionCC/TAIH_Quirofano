@@ -14,43 +14,39 @@ namespace Quirofano.Api.Test.controllers;
 public class FormatoErroresTest(QuirofanoApiLimiteGeneralFactory factory) : IClassFixture<QuirofanoApiLimiteGeneralFactory>
 {
     [Theory]
-    [InlineData(CuentasPrueba.Farmacia, CuentasPrueba.SecretoFarmacia)]
-    public async Task Errores_ModuloConFormatoAnterior_RespondeListaDeTextos(string clientId, string secreto)
+    [InlineData(CuentasPrueba.Farmacia, Rutas.ProgramaExterno + "?fecha=2026-13-01", HttpStatusCode.BadRequest)]
+    public async Task Errores_ModuloConFormatoAnterior_RespondeListaDeTextos(string cuenta, string ruta, HttpStatusCode esperado)
     {
-        var (enController, en429) = await ProvocarErroresAsync(clientId, secreto);
+        var (enController, en429) = await ProvocarErroresAsync(cuenta, ruta);
         using (enController)
         using (en429)
         {
-            Assert.Equal(HttpStatusCode.Unauthorized, enController.StatusCode);
-            Assert.Equal(Mensajes.CredencialesInvalidas, await PrimerErrorAsync(enController));
+            Assert.Equal(esperado, enController.StatusCode);
+            Assert.NotEmpty((await PrimerErrorAsync(enController))!);
             Assert.Equal(HttpStatusCode.TooManyRequests, en429.StatusCode);
             Assert.Equal(Mensajes.DemasiadasPeticiones, await PrimerErrorAsync(en429));
         }
     }
 
     [Theory]
-    [InlineData(CuentasPrueba.PisoHos, CuentasPrueba.SecretoPisoHos)]
-    public async Task Errores_OtroModulo_RespondeFormatoNuevo(string clientId, string secreto)
+    [InlineData(CuentasPrueba.ServicioCe, Rutas.SolicitudesExterna + "/QX-SOL-NO-EXISTE", CodigosError.SolicitudNoEncontrada)]
+    public async Task Errores_OtroModulo_RespondeFormatoNuevo(string cuenta, string ruta, string codigoError)
     {
-        var (enController, en429) = await ProvocarErroresAsync(clientId, secreto);
+        var (enController, en429) = await ProvocarErroresAsync(cuenta, ruta);
         using (enController)
         using (en429)
         {
-            await ErroresEsperados.AfirmarAsync(enController, HttpStatusCode.Unauthorized, CodigosError.CredencialesInvalidas);
+            await ErroresEsperados.AfirmarAsync(enController, HttpStatusCode.NotFound, codigoError);
             await ErroresEsperados.AfirmarAsync(en429, HttpStatusCode.TooManyRequests, CodigosError.DemasiadasPeticiones);
         }
     }
 
-    /// <summary>
-    /// Con el token del módulo: un error del controller (credenciales inválidas) y, al agotar el
-    /// límite general de ese usuario, un 429.
-    /// </summary>
-    private async Task<(HttpResponseMessage EnController, HttpResponseMessage En429)> ProvocarErroresAsync(
-        string clientId, string secreto)
+    /// <summary>Con el token del módulo: un error del controller y, al agotar el límite general, un 429.</summary>
+    private async Task<(HttpResponseMessage EnController, HttpResponseMessage En429)> ProvocarErroresAsync(string cuenta, string ruta)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, clientId, secreto);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, cuenta);
 
-        var enController = await ApiCliente.PedirTokenAsync(cliente, clientId, "secreto-incorrecto");
+        var enController = await cliente.GetAsync(ruta);
         for (var intento = 1; intento < QuirofanoApiLimiteGeneralFactory.Limite; intento++)
         {
             using var permitida = await cliente.GetAsync(Rutas.ExternaSinEndpoint);

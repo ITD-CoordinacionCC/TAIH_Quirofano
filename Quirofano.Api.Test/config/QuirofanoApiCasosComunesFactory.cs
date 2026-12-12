@@ -7,5 +7,5 @@ public sealed class QuirofanoApiCasosComunesFactory : QuirofanoApiFactory
 {
     protected override string NombreBaseDatos => CasosComunesPrueba.BaseDatos;
 
-    protected override string DatosSql => CuentasPrueba.Sql + CasosComunesPrueba.Sql;
+    protected override string DatosSql => CasosComunesPrueba.Sql;
 }

@@ -11,7 +11,7 @@ public sealed record AccesoApi
     public static readonly Columna ColumnaId = new("id", DbType.Int64, 8);
     public static readonly Columna ColumnaFecha = new("fecha", DbType.DateTime2, 8);
     public static readonly Columna ColumnaUsuario = new("usuario", DbType.String, 60);
-    public static readonly Columna ColumnaRol = new("rol", DbType.String, 20);
+    public static readonly Columna ColumnaRol = new("rol", DbType.String, 40);
     public static readonly Columna ColumnaMetodo = new("metodo", DbType.String, 10);
     public static readonly Columna ColumnaRuta = new("ruta", DbType.String, 200);
     public static readonly Columna ColumnaCodigoRespuesta = new("codigo_respuesta", DbType.Int32, 4);
@@ -19,10 +19,13 @@ public sealed record AccesoApi
 
     public DateTime Fecha { get; init; }
 
-    /// <summary>El client_id del token; null si la petición no trae un token válido.</summary>
+    /// <summary>El sub del token; null si la petición no trae un token válido.</summary>
     public string? Usuario { get; init; }
 
-    /// <summary>El rol del token; null si la petición no trae un token válido.</summary>
+    /// <summary>
+    /// Los roles de Quirófano del token separados por coma, o SERVICIO; null si no trae ninguno o
+    /// no es válido.
+    /// </summary>
     public string? Rol { get; init; }
 
     public string Metodo { get; init; } = string.Empty;

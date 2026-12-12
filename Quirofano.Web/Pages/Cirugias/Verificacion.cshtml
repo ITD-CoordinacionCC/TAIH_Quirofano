@@ -23,7 +23,7 @@
 @if (Model.Verificacion is { } verificacion)
 {
     <h2 class="h5">@verificacion.FolioCirugia <span class="badge text-bg-secondary">@verificacion.EstadoCirugia</span></h2>
-    <p>Encargado: <strong>@(verificacion.Encargado ?? "sin asignar")</strong></p>
+    <p>Encargado: <strong>@VerificacionModel.NombreEncargado(verificacion)</strong></p>
 
     @if (verificacion.UltimaVerificacion is { } ultima)
     {
@@ -41,9 +41,16 @@
         <form method="post" asp-page-handler="Encargado" class="row g-2 align-items-start mb-4">
             <input type="hidden" name="Encargado.FolioCirugia" value="@verificacion.FolioCirugia" />
             <div class="col-12 col-md-6">
-                <label class="form-label" asp-for="Encargado.Usuario"></label>
-                <input class="form-control" asp-for="Encargado.Usuario" maxlength="60" />
-                <div class="form-text">Usuario de la enfermera o del anestesiólogo, como qx-enfermeria-01.</div>
+                <label class="form-label" asp-for="Encargado.PersonalUuid"></label>
+                <select class="form-select" asp-for="Encargado.PersonalUuid">
+                    <option value="">Elige a una persona del equipo</option>
+                    @foreach (var candidato in verificacion.Candidatos)
+                    {
+                        <option value="@candidato.PersonalUuid">@candidato.NombreCompleto (@candidato.Rol)</option>
+                    }
+                </select>
+                <div class="form-text">Anestesiólogo, circulante o instrumentista del equipo de esta cirugía.</div>
+                <span class="text-danger" asp-validation-for="Encargado.PersonalUuid"></span>
             </div>
             <div class="col-12 col-md-3">
                 <button type="submit" class="btn btn-outline-primary w-100 mt-md-4">Asignar encargado</button>

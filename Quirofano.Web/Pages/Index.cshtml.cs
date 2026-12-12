@@ -14,7 +14,7 @@ public class IndexModel : PageModel
 
     public void OnGet()
     {
-        Usuario = User.FindFirst(Constantes.ClaimUsuario)!.Value;
-        Rol = Navegacion.NombreRol(User.FindFirst(Constantes.ClaimRol)!.Value);
+        Usuario = User.Identity!.Name!;
+        Rol = Navegacion.NombreRoles(User);
     }
 }

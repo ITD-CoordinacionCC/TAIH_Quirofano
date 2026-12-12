@@ -25,7 +25,6 @@ app.UseWhen(
     rama => rama.UseBitacoraAccesos());
 app.UseRouting();
 app.UseAuthentication();
-app.UseLecturaFormularioToken();
 app.UseRateLimiter();
 app.UseAuthorization();
 

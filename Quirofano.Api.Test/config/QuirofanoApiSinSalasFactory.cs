@@ -10,5 +10,5 @@ public class QuirofanoApiSinSalasFactory : QuirofanoApiFactory
 {
     protected override string NombreBaseDatos => SalasOcupadasPrueba.BaseDatos;
 
-    protected override string DatosSql => CuentasPrueba.Sql + PrioridadPrueba.Sql + SalasOcupadasPrueba.Sql;
+    protected override string DatosSql => PrioridadPrueba.Sql + SalasOcupadasPrueba.Sql;
 }

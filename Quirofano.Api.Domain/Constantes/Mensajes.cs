@@ -2,8 +2,6 @@ namespace Quirofano.Api.Domain.Constantes;
 
 public static class Mensajes
 {
-    public const string FaltanCredenciales = "Faltan client_id o client_secret.";
-    public const string CredencialesInvalidas = "Las credenciales no son válidas.";
     public const string SinToken = "La petición necesita un token válido.";
     public const string DemasiadasPeticiones = "Se superó el límite de peticiones. Intenta más tarde.";
     public const string SinPermiso = "Tu rol no tiene permiso para esta acción.";
@@ -102,9 +100,8 @@ public static class Mensajes
 
     public const string TrabajoSocialNoDisponible = "Trabajo Social no respondió; no se asignó a la persona. Intenta más tarde.";
 
-    /// <summary>{0}: el usuario.</summary>
     public const string EncargadoInvalido =
-        "El usuario {0} no es una cuenta activa de enfermería quirúrgica o de anestesiología.";
+        "El encargado debe ser del equipo de la cirugía como anestesiólogo, circulante o instrumentista.";
 
     /// <summary>{0}: el folio de la cirugía.</summary>
     public const string EncargadoNoAsignado = "La cirugía {0} no tiene encargado de la verificación preoperatoria.";

@@ -15,7 +15,7 @@ public class EmergenciaPageTest(QuirofanoWebSinSalasFactory factory) : IClassFix
     public async Task Programar_EmergenciaSinSalaLibre_MuestraLosRetrasos(string folio, string claveSala, string inicio, string mensajeEsperado)
     {
         using var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Cirujano);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
 
         using var respuesta = await WebCliente.EnviarFormularioAsync(cliente, Rutas.Solicitudes, Rutas.Programar, new Dictionary<string, string>

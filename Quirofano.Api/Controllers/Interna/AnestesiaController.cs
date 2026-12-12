@@ -39,7 +39,7 @@ public sealed class AnestesiaController(ISender sender) : ControladorBase(sender
     public async Task<IActionResult> Registrar(
         string folioCirugia, [FromBody] DataRequest<RegistrarAnestesiaRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new RegistrarAnestesiaCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new RegistrarAnestesiaCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.RegistroAnestesico,
             StatusCodes.Status201Created);
 }

@@ -3,6 +3,7 @@ using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Infraestructura.services;
 using Quirofano.Api.Presenters.Interfaces;
 using Quirofano.Api.Test.BaseDatos;
+using Quirofano.Api.Test.Helpers;
 
 namespace Quirofano.Api.Test.Fallas;
 
@@ -26,7 +27,7 @@ public sealed class AntecedentesQueCambianLaCirugia(AntecedentesPreoperatoriosSe
             await using var conexion = await conexiones.AbrirEscrituraAsync(cancelacion);
             await conexion.ExecuteAsync(new CommandDefinition(
                 CambiarEncargado,
-                new { encargado = CuentasPrueba.VerificacionAnestesia, folio = cirugia.Folio },
+                new { encargado = TokenSeguridad.Personal(CuentasPrueba.VerificacionAnestesia), folio = cirugia.Folio },
                 cancellationToken: cancelacion));
         }
 

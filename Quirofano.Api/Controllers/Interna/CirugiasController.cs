@@ -40,7 +40,7 @@ public sealed class CirugiasController(ISender sender) : ControladorBase(sender)
         string folioCirugia, string fase, [FromBody] DataRequest<RegistrarFaseRequest> peticion, CancellationToken cancelacion) =>
         Responder(
             await Sender.Send(
-                new RegistrarFaseCommand(folioCirugia, fase, peticion.Data.Attributes.PuntosConfirmados, User.Identity!.Name!),
+                new RegistrarFaseCommand(folioCirugia, fase, peticion.Data.Attributes.PuntosConfirmados, User.PersonalUuid()),
                 cancelacion),
             TiposRespuesta.FaseCirugiaSegura,
             StatusCodes.Status201Created);
@@ -53,7 +53,7 @@ public sealed class CirugiasController(ISender sender) : ControladorBase(sender)
     public async Task<IActionResult> RegistrarConteo(
         string folioCirugia, [FromBody] DataRequest<RegistrarConteoRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new RegistrarConteoCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new RegistrarConteoCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.ConteoQuirurgico);
 
     /// <summary>QX-07.6: termina la cirugía en curso si la salida está registrada y la cuenta de gasas e instrumental es correcta.</summary>

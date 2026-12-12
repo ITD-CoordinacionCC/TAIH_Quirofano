@@ -29,7 +29,7 @@ public sealed class RequisicionesController(ISender sender) : ControladorBase(se
     [ProducesResponseType<ErroresResponse>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Pedir([FromBody] DataRequest<RegistrarRequisicionRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new PedirReposicionCommand(peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new PedirReposicionCommand(peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.Requisicion,
             StatusCodes.Status201Created);
 }

@@ -81,10 +81,10 @@ public class ImagenPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
 
     /// <summary>Solo el cirujano pide estudios: a la circulante la página le muestra el rechazo de la API.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante)]
-    public async Task Imagen_RolSinPermiso_MuestraElRechazo(string usuario, string secreto)
+    [InlineData(CuentasWebPrueba.Circulante)]
+    public async Task Imagen_RolSinPermiso_MuestraElRechazo(string usuario)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.ImagenDe(ImagenWebPrueba.SinCambios));
 
@@ -111,10 +111,10 @@ public class ImagenPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
         Assert.DoesNotContain("folio IMG-", await WebCliente.LeerPaginaAsync(cliente, Rutas.ImagenDe(folio)));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario = CuentasWebPrueba.Imagen, string secreto = CuentasWebPrueba.SecretoImagen)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario = CuentasWebPrueba.Imagen)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

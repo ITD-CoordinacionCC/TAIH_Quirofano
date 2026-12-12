@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using Quirofano.Api.Domain.Constantes;
 using Quirofano.Api.Test.BaseDatos;
@@ -41,6 +42,30 @@ public class BitacoraAccesosControllerTest(QuirofanoApiFactory factory) : IClass
             && a.GetProperty("metodo").GetString() == "GET"
             && a.GetProperty("ruta").GetString() == RutaPrevia
             && a.GetProperty("codigoRespuesta").GetInt32() == 404));
+    }
+
+    /// <summary>
+    /// Quien tiene varios roles queda con todos los de Quirófano separados por coma, sin los de otros
+    /// módulos y sin cortar un nombre si no caben.
+    /// </summary>
+    [Theory]
+    [InlineData("varios", "QX_APOYO,QX_LIMPIEZA", "QX_APOYO,QX_LIMPIEZA")]
+    [InlineData("ajenos", "EXP_MEDICO,QX_APOYO", "QX_APOYO")]
+    [InlineData("largos", "QX_JEFE,QX_CIRUJANO,QX_ANESTESIOLOGO,QX_ENFERMERIA", "QX_JEFE,QX_CIRUJANO,QX_ANESTESIOLOGO")]
+    [InlineData("ninguno", "EXP_MEDICO", null)]
+    public async Task ConsultarAccesos_ConVariosRoles(string usuario, string roles, string? guardado)
+    {
+        using var persona = factory.CreateClient();
+        persona.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            TiposRespuesta.Bearer, new TokenSeguridad { Sujeto = usuario, Rol = roles }.Firmar());
+        using var previa = await persona.GetAsync(RutaPrevia);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.ServicioSeg);
+
+        using var respuesta = await cliente.GetAsync(Ruta("2026-12-10T00:00:00", "2026-12-10T23:59:59"));
+
+        var accesos = (await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.Accesos)).EnumerateArray();
+        var acceso = Assert.Single(accesos, a => a.GetProperty("usuario").GetString() == usuario);
+        Assert.Equal(guardado, acceso.GetProperty("rol").GetString());
     }
 
     /// <summary>400 si falta una fecha, no va como yyyy-MM-ddTHH:mm:ss o desde es posterior a hasta. Seguridad recibe el formato anterior.</summary>

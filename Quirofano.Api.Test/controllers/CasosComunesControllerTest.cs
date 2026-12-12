@@ -85,7 +85,14 @@ public class CasosComunesControllerTest(QuirofanoApiCasosComunesFactory factory)
     [InlineData("POST", "/api/externa/v1/solicitudes-cirugia")]
     public async Task Peticion_SinTokenValido_401(string metodo, string ruta)
     {
-        var tokens = Enum.GetValues<TokenPrueba>().Select(TokensPrueba.Crear).Append("esto-no-es-un-token").ToList();
+        var tokens = new List<string?>
+        {
+            null,
+            new TokenSeguridad { EmitidoHaceSegundos = 7200 }.Firmar(),
+            new TokenSeguridad { EmitidoHaceSegundos = -3600 }.Firmar(),
+            new TokenSeguridad { ConHs256 = true }.Firmar(),
+            "esto-no-es-un-token",
+        };
         var antes = await FotoBaseDatos.TomarAsync(factory.Conexion);
 
         foreach (var token in tokens)

@@ -37,7 +37,7 @@ public class SangreControllerTest(QuirofanoApiFactory factory) : IClassFixture<Q
         Assert.Equal(unidades, enBanco[^1].GetProperty("cantidad").GetInt32());
         Assert.Equal(SangreTransoperatoria.Prioridad, enBanco[^1].GetProperty("prioridad").GetString());
         Assert.Equal("SOL-ADIC-" + enBanco[^1].GetProperty("uidSolicitudOrigen").GetString(), pedido.GetProperty("folioBancoSangre").GetString());
-        Assert.Equal(CuentasPrueba.Sangre, pedido.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Sangre), pedido.GetProperty("responsable").GetString());
         Assert.Equal("2026-12-10T02:00:00", pedido.GetProperty("solicitadoEn").GetString());
         var consulta = await SangreAsync(anestesia, folio);
         Assert.True(consulta.GetProperty("tieneReserva").GetBoolean());

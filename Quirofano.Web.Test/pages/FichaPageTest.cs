@@ -14,19 +14,19 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
 {
     /// <summary>Si el siguiente paso es del usuario, hay un botón a esa página con el folio.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.SinEquipo, Rutas.Equipo, "Asignar el equipo")]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.SinEncargado, Rutas.Verificacion, "Asignar al encargado de la verificación")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.PorVerificar, Rutas.Verificacion, "Verificación preoperatoria")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinEntrada, Rutas.CirugiaSegura, "Fase de entrada")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinPausa, Rutas.CirugiaSegura, "Pausa quirúrgica")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinConteo, Rutas.CirugiaSegura, "Conteo de gasas e instrumental")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinSalida, Rutas.CirugiaSegura, "Fase de salida")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinTerminar, Rutas.CirugiaSegura, "Terminar la cirugía")]
-    [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, GuiaWebPrueba.SinNota, Rutas.Nota, "Nota postoperatoria")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinEntrega, Rutas.Entrega, "Entrega a recuperación")]
-    public async Task SiguientePaso_DeSuRol_TieneBoton(string usuario, string secreto, string folio, string pagina, string paso)
+    [InlineData(CuentasWebPrueba.Jefe, GuiaWebPrueba.SinEquipo, Rutas.Equipo, "Asignar el equipo")]
+    [InlineData(CuentasWebPrueba.Jefe, GuiaWebPrueba.SinEncargado, Rutas.Verificacion, "Asignar al encargado de la verificación")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.PorVerificar, Rutas.Verificacion, "Verificación preoperatoria")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinEntrada, Rutas.CirugiaSegura, "Fase de entrada")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinPausa, Rutas.CirugiaSegura, "Pausa quirúrgica")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinConteo, Rutas.CirugiaSegura, "Conteo de gasas e instrumental")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinSalida, Rutas.CirugiaSegura, "Fase de salida")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinTerminar, Rutas.CirugiaSegura, "Terminar la cirugía")]
+    [InlineData(CuentasWebPrueba.Cirujano, GuiaWebPrueba.SinNota, Rutas.Nota, "Nota postoperatoria")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinEntrega, Rutas.Entrega, "Entrega a recuperación")]
+    public async Task SiguientePaso_DeSuRol_TieneBoton(string usuario, string folio, string pagina, string paso)
     {
-        var html = await LeerFichaAsync(usuario, secreto, folio);
+        var html = await LeerFichaAsync(usuario, folio);
 
         Assert.Contains($"href=\"{pagina}?folio={folio}\">Siguiente paso: {paso}</a>", html);
         Assert.DoesNotContain("Sigue: ", html);
@@ -34,14 +34,14 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
 
     /// <summary>Si el paso es de otro, no hay botón: solo se dice qué sigue, sin quién lo hace ni la cuenta del encargado.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinEquipo, "Asignar el equipo")]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.PorVerificar, "Verificación preoperatoria")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.SinEntrada, "Fase de entrada")]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.SinNota, "Nota postoperatoria")]
-    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, GuiaWebPrueba.SinEntrega, "Entrega a recuperación")]
-    public async Task SiguientePaso_DeOtroRol_SoloAvisa(string usuario, string secreto, string folio, string paso)
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinEquipo, "Asignar el equipo")]
+    [InlineData(CuentasWebPrueba.Jefe, GuiaWebPrueba.PorVerificar, "Verificación preoperatoria")]
+    [InlineData(CuentasWebPrueba.Anestesia, GuiaWebPrueba.SinEntrada, "Fase de entrada")]
+    [InlineData(CuentasWebPrueba.Jefe, GuiaWebPrueba.SinNota, "Nota postoperatoria")]
+    [InlineData(CuentasWebPrueba.Limpieza, GuiaWebPrueba.SinEntrega, "Entrega a recuperación")]
+    public async Task SiguientePaso_DeOtroRol_SoloAvisa(string usuario, string folio, string paso)
     {
-        var html = await LeerFichaAsync(usuario, secreto, folio);
+        var html = await LeerFichaAsync(usuario, folio);
 
         Assert.Contains($"Sigue: {paso}.</div>", html);
         Assert.DoesNotContain("Siguiente paso:", html);
@@ -57,7 +57,7 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(GuiaWebPrueba.Completa, "Recorrido terminado: la cirugía tiene su nota y su entrega.")]
     public async Task SinSiguientePaso_DiceElEstado(string folio, string aviso)
     {
-        var html = await LeerFichaAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, folio);
+        var html = await LeerFichaAsync(CuentasWebPrueba.Jefe, folio);
 
         Assert.Contains(aviso, html);
         Assert.DoesNotContain("Puntos no cumplidos", html);
@@ -68,17 +68,17 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
 
     /// <summary>"También puedes ahora": las acciones opcionales que permiten el estado y el rol.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.PorVerificar, "Incidencias")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.ProgramadaApta, "Medicamentos,Incidencias")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.SinEntrada, "Medicamentos,Incidencias")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.SinConteo, "Medicamentos,Sangre urgente,Registro anestésico,Incidencias")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.SinSalida, "Medicamentos,Sangre urgente,Incidencias")]
-    [InlineData(CuentasWebPrueba.Cirujano, CuentasWebPrueba.SecretoCirujano, GuiaWebPrueba.SinConteo, "Estudios de imagen,Incidencias")]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinNota, "Consumos,Incidencias")]
-    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, GuiaWebPrueba.SinConteo, "")]
-    public async Task AccionesOpcionales_SegunEstadoYRol(string usuario, string secreto, string folio, string acciones)
+    [InlineData(CuentasWebPrueba.Anestesia, GuiaWebPrueba.PorVerificar, "Incidencias")]
+    [InlineData(CuentasWebPrueba.Anestesia, GuiaWebPrueba.ProgramadaApta, "Medicamentos,Incidencias")]
+    [InlineData(CuentasWebPrueba.Anestesia, GuiaWebPrueba.SinEntrada, "Medicamentos,Incidencias")]
+    [InlineData(CuentasWebPrueba.Anestesia, GuiaWebPrueba.SinConteo, "Medicamentos,Sangre urgente,Registro anestésico,Incidencias")]
+    [InlineData(CuentasWebPrueba.Anestesia, GuiaWebPrueba.SinSalida, "Medicamentos,Sangre urgente,Incidencias")]
+    [InlineData(CuentasWebPrueba.Cirujano, GuiaWebPrueba.SinConteo, "Estudios de imagen,Incidencias")]
+    [InlineData(CuentasWebPrueba.Circulante, GuiaWebPrueba.SinNota, "Consumos,Incidencias")]
+    [InlineData(CuentasWebPrueba.Limpieza, GuiaWebPrueba.SinConteo, "")]
+    public async Task AccionesOpcionales_SegunEstadoYRol(string usuario, string folio, string acciones)
     {
-        var html = await LeerFichaAsync(usuario, secreto, folio);
+        var html = await LeerFichaAsync(usuario, folio);
 
         Assert.Equal(acciones, string.Join(',', Opcional().Matches(html).Select(m => m.Groups[1].Value)));
     }
@@ -90,7 +90,7 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(GuiaWebPrueba.Completa, "Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|PH-ING-7212", "Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho")]
     public async Task Ficha_PasosYFolios(string folio, string folios, string primerosPasos)
     {
-        var html = await LeerFichaAsync(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, folio);
+        var html = await LeerFichaAsync(CuentasWebPrueba.Limpieza, folio);
 
         Assert.Contains(GuiaWebPrueba.Sala, html);
         Assert.DoesNotContain(">Ficha de la cirugía</a>", html);
@@ -116,7 +116,7 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData(Rutas.ProgramacionCirugia, GuiaWebPrueba.Cancelada, "danger", "CANCELADA", "2027-03-15 08:00 a 09:00")]
     public async Task PaginaDeCirugia_MuestraElEstadoArriba(string ruta, string folio, string color, string estado, string horario)
     {
-        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe);
+        using var cliente = await ClienteConSesionAsync(CuentasWebPrueba.Jefe);
 
         var html = await WebCliente.LeerPaginaAsync(cliente, $"{ruta}?folio={folio}");
 
@@ -130,22 +130,22 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
     [InlineData("QX-2026-999999")]
     public async Task Ficha_FolioInexistente_MuestraElError(string folio)
     {
-        var html = await LeerFichaAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, folio);
+        var html = await LeerFichaAsync(CuentasWebPrueba.Jefe, folio);
 
         Assert.Contains("class=\"alert alert-danger\" role=\"alert\"", html);
         Assert.DoesNotContain("Folios de otros módulos", html);
     }
 
-    private async Task<string> LeerFichaAsync(string usuario, string secreto, string folio)
+    private async Task<string> LeerFichaAsync(string usuario, string folio)
     {
-        using var cliente = await ClienteConSesionAsync(usuario, secreto);
+        using var cliente = await ClienteConSesionAsync(usuario);
         return await WebCliente.LeerPaginaAsync(cliente, Rutas.FichaDe(folio));
     }
 
-    private async Task<HttpClient> ClienteConSesionAsync(string usuario, string secreto)
+    private async Task<HttpClient> ClienteConSesionAsync(string usuario)
     {
         var cliente = factory.CrearCliente();
-        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario, secreto);
+        using var login = await WebCliente.IniciarSesionAsync(cliente, usuario);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         return cliente;
     }

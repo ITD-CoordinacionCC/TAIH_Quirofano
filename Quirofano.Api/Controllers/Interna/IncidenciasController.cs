@@ -31,7 +31,7 @@ public sealed class IncidenciasController(ISender sender) : ControladorBase(send
     public async Task<IActionResult> Registrar(
         string folioCirugia, [FromBody] DataRequest<RegistrarIncidenciaRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new RegistrarIncidenciaCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new RegistrarIncidenciaCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.Incidencia,
             StatusCodes.Status201Created);
 }

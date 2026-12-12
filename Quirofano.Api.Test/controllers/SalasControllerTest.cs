@@ -10,15 +10,13 @@ namespace Quirofano.Api.Test.controllers;
 public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<QuirofanoApiFactory>
 {
     private const string Personal = CuentasPrueba.SalasEnfermeria;
-    private const string SecretoPersonal = CuentasPrueba.SecretoSalasEnfermeria;
-
     /// <summary>QX-01.1: registrar una sala con clave, nombre, tipo y estado.</summary>
     [Theory]
-    [InlineData(CuentasPrueba.SalasJefe, CuentasPrueba.SecretoSalasJefe, "SALA-T10|Quirófano de prueba 10|GENERAL|DISPONIBLE")]
-    [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.SecretoCirujano, "SALA-T11|Quirófano de prueba 11|URGENCIAS|EN_MANTENIMIENTO")]
-    public async Task RegistrarSala_DatosValidos_LaGuarda(string usuario, string secreto, string sala)
+    [InlineData(CuentasPrueba.SalasJefe, "SALA-T10|Quirófano de prueba 10|GENERAL|DISPONIBLE")]
+    [InlineData(CuentasPrueba.Cirujano, "SALA-T11|Quirófano de prueba 11|URGENCIAS|EN_MANTENIMIENTO")]
+    public async Task RegistrarSala_DatosValidos_LaGuarda(string usuario, string sala)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, usuario, secreto);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, usuario);
         var clave = sala.Split('|')[0];
 
         using var respuesta = await cliente.PostAsync(Rutas.Salas, ApiCliente.CuerpoSala(sala));
@@ -36,7 +34,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData("SALA-01|Otro quirófano|URGENCIAS|EN_USO", "Quirófano 1|GENERAL|DISPONIBLE")]
     public async Task RegistrarSala_ClaveExistente_Responde409(string sala, string guardadaEsperada)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe, CuentasPrueba.SecretoSalasJefe);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe);
 
         using var respuesta = await cliente.PostAsync(Rutas.Salas, ApiCliente.CuerpoSala(sala));
 
@@ -58,7 +56,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData("""{"data":{"type":"sala","attributes":{"claveSala":"SALA-T28",""", CodigosError.SolicitudInvalida, "SALA-T28")]
     public async Task RegistrarSala_DatosInvalidos_Responde400SinGuardar(string cuerpo, string codigoError, string clave)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe, CuentasPrueba.SecretoSalasJefe);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe);
 
         using var respuesta = await cliente.PostAsync(Rutas.Salas, ApiCliente.Json(cuerpo));
 
@@ -68,11 +66,11 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
 
     /// <summary>QX-01.4: consultar las salas con su tipo y estado; lo puede hacer cualquier rol.</summary>
     [Theory]
-    [InlineData(CuentasPrueba.SalasLimpieza, CuentasPrueba.SecretoSalasLimpieza,
+    [InlineData(CuentasPrueba.SalasLimpieza,
         "SALA-01|Quirófano 1|GENERAL|DISPONIBLE;SALA-02|Quirófano 2|GENERAL|DISPONIBLE;SALA-03|Quirófano 3|TRAUMATOLOGIA_ORTOPEDIA|DISPONIBLE;SALA-04|Quirófano 4|GINECOOBSTETRICIA|DISPONIBLE;SALA-05|Quirófano 5|URGENCIAS|DISPONIBLE")]
-    public async Task ConsultarSalas_CualquierRol_RegresaTipoYEstado(string usuario, string secreto, string salasEsperadas)
+    public async Task ConsultarSalas_CualquierRol_RegresaTipoYEstado(string usuario, string salasEsperadas)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, usuario, secreto);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, usuario);
 
         var guardadas = await ApiCliente.ConsultarSalasAsync(cliente);
 
@@ -92,7 +90,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData(SalasPrueba.ParaEstado, EstadosSala.Disponible)]
     public async Task CambiarEstado_EstadoValido_LoGuarda(string claveSala, string estado)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe, CuentasPrueba.SecretoSalasJefe);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe);
 
         using var respuesta = await ApiCliente.CambiarEstadoAsync(cliente, claveSala, estado);
 
@@ -110,7 +108,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData(SalasPrueba.SinCambios + "-LARGA", EstadosSala.EnUso, HttpStatusCode.NotFound, CodigosError.SalaNoEncontrada)]
     public async Task CambiarEstado_Rechazado_NoCambiaNada(string claveSala, string estado, HttpStatusCode status, string codigoError)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe, CuentasPrueba.SecretoSalasJefe);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe);
 
         using var respuesta = await ApiCliente.CambiarEstadoAsync(cliente, claveSala, estado);
 
@@ -126,7 +124,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData(SalasPrueba.SinCambios, SalasPrueba.PersonalEnPreparacion, SalasPrueba.FolioEnPreparacion)]
     public async Task AccesoSala_PersonalAsignado_LoAutoriza(string claveSala, string personalUuid, string folioEsperado)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, Personal, SecretoPersonal);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, Personal);
 
         using var respuesta = await cliente.GetAsync(Rutas.AccesoSala(claveSala, personalUuid));
 
@@ -148,7 +146,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData(SalasPrueba.ConCirugia, SalasPrueba.PersonalEnPreparacion)]
     public async Task AccesoSala_PersonalNoAsignado_LoNiega(string claveSala, string personalUuid)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, Personal, SecretoPersonal);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, Personal);
 
         using var respuesta = await cliente.GetAsync(Rutas.AccesoSala(claveSala, personalUuid));
 
@@ -164,7 +162,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
     [InlineData(SalasPrueba.ConCirugia + "-LARGA", SalasPrueba.PersonalEnCurso)]
     public async Task AccesoSala_SalaNoExiste_Responde404(string claveSala, string personalUuid)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, Personal, SecretoPersonal);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, Personal);
 
         using var respuesta = await cliente.GetAsync(Rutas.AccesoSala(claveSala, personalUuid));
 
@@ -173,12 +171,12 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
 
     /// <summary>Solo jefe, cirujano y anestesiólogo administran salas; las cuentas de servicio no usan la API interna.</summary>
     [Theory]
-    [InlineData(CuentasPrueba.SalasLimpieza, CuentasPrueba.SecretoSalasLimpieza, "POST")]
-    [InlineData(CuentasPrueba.SalasEnfermeria, CuentasPrueba.SecretoSalasEnfermeria, "PATCH")]
-    [InlineData(CuentasPrueba.PisoHos, CuentasPrueba.SecretoPisoHos, "GET")]
-    public async Task Salas_RolSinPermiso_Responde403SinCambios(string usuario, string secreto, string metodo)
+    [InlineData(CuentasPrueba.SalasLimpieza, "POST")]
+    [InlineData(CuentasPrueba.SalasEnfermeria, "PATCH")]
+    [InlineData(CuentasPrueba.PisoHos, "GET")]
+    public async Task Salas_RolSinPermiso_Responde403SinCambios(string usuario, string metodo)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, usuario, secreto);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, usuario);
         using var peticion = new HttpRequestMessage(new HttpMethod(metodo), metodo == "PATCH" ? Rutas.EstadoSala(SalasPrueba.SinCambios) : Rutas.Salas)
         {
             Content = metodo == "PATCH"
@@ -189,7 +187,7 @@ public class SalasControllerTest(QuirofanoApiFactory factory) : IClassFixture<Qu
         using var respuesta = await cliente.SendAsync(peticion);
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Forbidden, CodigosError.SinPermiso);
-        using var jefe = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe, CuentasPrueba.SecretoSalasJefe);
+        using var jefe = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.SalasJefe);
         var guardadas = await ApiCliente.ConsultarSalasAsync(jefe);
         Assert.DoesNotContain("SALA-T30", guardadas.Keys);
         Assert.EndsWith($"|{SalasPrueba.EstadoSinCambios}", guardadas[SalasPrueba.SinCambios]);
