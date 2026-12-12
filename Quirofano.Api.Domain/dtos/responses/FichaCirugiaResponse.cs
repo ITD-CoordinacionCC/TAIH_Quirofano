@@ -2,7 +2,7 @@ namespace Quirofano.Api.Domain.dtos.responses;
 
 /// <summary>
 /// QX-19: el detalle de una cirugía del programa. Solo datos de avance y folios, sin contenido
-/// clínico. motivo va en null si la cirugía no está suspendida ni cancelada.
+/// clínico. motivo es un código, nunca un texto, y va en null si la cirugía no está suspendida ni cancelada.
 /// </summary>
 public sealed record FichaCirugiaResponse(
     string FolioCirugia,

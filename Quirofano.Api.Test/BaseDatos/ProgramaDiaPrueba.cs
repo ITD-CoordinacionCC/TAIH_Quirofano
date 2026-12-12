@@ -29,9 +29,14 @@ public static class ProgramaDiaPrueba
     public const string EnPreparacion = "QX-T-1907";
     public const string EnCurso = "QX-T-1908";
     public const string Terminada = "QX-T-1909";
+    public const string SuspendidaNoApta = "QX-T-1910";
 
     /// <summary>Va en todos los textos clínicos de estas cirugías: la ficha nunca lo devuelve.</summary>
     public const string Clinico = "CONTENIDO-CLINICO";
+
+    /// <summary>Como lo guarda la verificación no apta: con los puntos que fallaron.</summary>
+    private const string MotivoNoApta =
+        "Verificación preoperatoria no apta. Puntos no cumplidos: ALERGIAS_REVISADAS, AYUNO_CUMPLIDO.";
 
     public const string Sql = $"""
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES
@@ -125,5 +130,22 @@ public static class ProgramaDiaPrueba
             hora_salida_sala, responsable)
         SELECT id, 'PH-ING-1909', 'GENERAL', '{Clinico}', '0193a5b0-0000-7000-8000-000000001913', '2027-02-15T13:10:00', 'enfermera-ficha'
         FROM cirugias WHERE folio = '{Terminada}';
+
+        INSERT INTO solicitudes_cirugia (folio, modulo_origen, folio_referencia, paciente_uuid, procedimiento_id,
+            diagnostico, cie10, tipo_cirugia, requiere_sangre, estado, fecha_solicitud)
+        SELECT 'QX-SOL-{SuspendidaNoApta}', 'URG', 'REF-{SuspendidaNoApta}', '0193a5b0-0000-7000-8000-000000001910', p.id,
+               '{Clinico}', 'K35.8', 'URGENTE', false, 'PROGRAMADA', '2027-02-10T10:00:00'
+        FROM procedimientos p WHERE p.clave_procedimiento = 'PRC-001';
+        INSERT INTO cirugias (folio, sala_id, estado, solicitud_id, inicio_programado, fin_programado)
+        SELECT '{SuspendidaNoApta}', sa.id, 'SUSPENDIDA', so.id, '2027-02-15T14:00:00', '2027-02-15T15:00:00'
+        FROM salas sa, solicitudes_cirugia so
+        WHERE sa.clave_sala = '{SalaA}' AND so.folio = 'QX-SOL-{SuspendidaNoApta}';
+        INSERT INTO verificaciones_preoperatorias (cirugia_id, resultado, identidad, resumen_clinico, sangre, motivo,
+            responsable, registrada_en)
+        SELECT id, 'NO_APTA', 'CONFIRMADO', 'CONFIRMADO', 'NO_REQUERIDO', '{MotivoNoApta}', 'enfermera-ficha',
+               '2027-02-15T13:30:00'
+        FROM cirugias WHERE folio = '{SuspendidaNoApta}';
+        INSERT INTO movimientos_cirugia (cirugia_id, tipo, motivo, fecha)
+        SELECT id, 'SUSPENSION', '{MotivoNoApta}', '2027-02-15T13:30:00' FROM cirugias WHERE folio = '{SuspendidaNoApta}';
         """;
 }

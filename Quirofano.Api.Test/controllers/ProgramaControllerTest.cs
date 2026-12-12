@@ -50,7 +50,7 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
 
     /// <summary>
     /// QX-19: todo el personal abre la ficha de una cirugía por su folio, en cualquier estado, con su
-    /// avance y los folios que ya existan, sin contenido clínico. avance:
+    /// avance y los folios que ya existan, sin contenido clínico; el motivo va como código. avance:
     /// roles|encargado|verificación|fases|conteo,anestesia,nota,entrega. folios:
     /// reserva|ingreso|sangre|despachos|estudios.
     /// </summary>
@@ -59,6 +59,8 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
         "|||| ", "||||")]
     [InlineData(CuentasPrueba.Apoyo, ProgramaDiaPrueba.Suspendida, EstadosCirugia.Suspendida, "FALTA_DE_PERSONAL",
         "|||| ", "||||")]
+    [InlineData(CuentasPrueba.SalasLimpieza, ProgramaDiaPrueba.SuspendidaNoApta, EstadosCirugia.Suspendida,
+        MovimientosCirugia.MotivoVerificacionNoApta, "||NO_APTA|| ", "||||")]
     [InlineData(CuentasPrueba.ProgramacionJefe, ProgramaDiaPrueba.Cancelada, EstadosCirugia.Cancelada, "DECISION_MEDICA",
         "|||| ", "||||")]
     [InlineData(CuentasPrueba.Cirujano, ProgramaDiaPrueba.EnPreparacion, EstadosCirugia.EnPreparacion, null,
@@ -78,7 +80,10 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
         using var respuesta = await cliente.GetAsync(Rutas.Ficha(folio));
 
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
-        Assert.DoesNotContain(ProgramaDiaPrueba.Clinico, await respuesta.Content.ReadAsStringAsync());
+        var cuerpo = await respuesta.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(ProgramaDiaPrueba.Clinico, cuerpo);
+        Assert.DoesNotContain("Puntos no cumplidos", cuerpo);
+        Assert.All(Verificacion.Puntos, punto => Assert.DoesNotContain(punto, cuerpo));
         var ficha = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.FichaCirugia);
         Assert.Equal(folio, ficha.GetProperty("folioCirugia").GetString());
         Assert.Equal(estado, ficha.GetProperty("estado").GetString());

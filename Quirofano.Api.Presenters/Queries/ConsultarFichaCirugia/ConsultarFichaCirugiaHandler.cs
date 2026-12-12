@@ -51,7 +51,17 @@ public sealed class ConsultarFichaCirugiaHandler(IConexiones conexiones, IFichaC
             ficha.Despachos,
             ficha.EstudiosImagen));
 
-    /// <summary>El de la cancelación o el de la última suspensión; una cirugía reactivada no muestra el anterior.</summary>
+    /// <summary>
+    /// El código de la cancelación o de la última suspensión; una cirugía reactivada no muestra el
+    /// anterior.
+    /// </summary>
     private static string? Motivo(FichaDeCirugia ficha) =>
-        ficha.Estado == EstadosCirugia.Suspendida ? ficha.MotivoSuspension : ficha.MotivoCancelacion;
+        ficha.Estado == EstadosCirugia.Suspendida ? CodigoSuspension(ficha.MotivoSuspension) : ficha.MotivoCancelacion;
+
+    /// <summary>
+    /// Lo que no es del catálogo lo escribió la verificación: la ficha la ve todo el personal y los
+    /// puntos que fallaron solo quien puede consultar la verificación.
+    /// </summary>
+    private static string? CodigoSuspension(string? motivo) =>
+        motivo is null || MovimientosCirugia.Motivos.Contains(motivo) ? motivo : MovimientosCirugia.MotivoVerificacionNoApta;
 }
