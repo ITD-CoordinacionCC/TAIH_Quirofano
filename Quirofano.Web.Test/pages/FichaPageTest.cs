@@ -51,14 +51,17 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
 
     /// <summary>Suspendida, cancelada o completa: no hay siguiente paso.</summary>
     [Theory]
-    [InlineData(GuiaWebPrueba.Suspendida, "La cirugía está <strong>SUSPENDIDA</strong>, motivo: FALTA_DE_PERSONAL. No tiene siguiente paso.")]
-    [InlineData(GuiaWebPrueba.Cancelada, "La cirugía está <strong>CANCELADA</strong>, motivo: DECISION_MEDICA. No tiene siguiente paso.")]
+    [InlineData(GuiaWebPrueba.Suspendida, "La cirugía está <strong>SUSPENDIDA</strong>, motivo: Falta de personal. No tiene siguiente paso.")]
+    [InlineData(GuiaWebPrueba.Cancelada, "La cirugía está <strong>CANCELADA</strong>, motivo: Decisión médica. No tiene siguiente paso.")]
+    [InlineData(GuiaWebPrueba.SuspendidaNoApta, "La cirugía está <strong>SUSPENDIDA</strong>, motivo: Verificación preoperatoria no apta. No tiene siguiente paso.")]
     [InlineData(GuiaWebPrueba.Completa, "Recorrido terminado: la cirugía tiene su nota y su entrega.")]
     public async Task SinSiguientePaso_DiceElEstado(string folio, string aviso)
     {
         var html = await LeerFichaAsync(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, folio);
 
         Assert.Contains(aviso, html);
+        Assert.DoesNotContain("Puntos no cumplidos", html);
+        Assert.DoesNotContain("ALERGIAS_REVISADAS", html);
         Assert.DoesNotContain("Siguiente paso:", html);
         Assert.DoesNotContain("Sigue: ", html);
     }

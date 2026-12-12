@@ -17,6 +17,9 @@ public sealed record FichaCirugiaModel(
     /// <summary>El color de Bootstrap de la etiqueta del estado.</summary>
     public string Color => Constantes.ColoresEstado.GetValueOrDefault(Estado, "secondary");
 
+    /// <summary>El motivo para leerse; null si la cirugía no está suspendida ni cancelada.</summary>
+    public string? TextoMotivo => Motivo is null ? null : Constantes.TextosMotivo.GetValueOrDefault(Motivo, Motivo);
+
     /// <summary>"2026-12-10 22:00 a 23:00".</summary>
     public string Horario => FormattableString.Invariant($"{InicioProgramado:yyyy-MM-dd HH:mm} a {FinProgramado:HH:mm}");
 }

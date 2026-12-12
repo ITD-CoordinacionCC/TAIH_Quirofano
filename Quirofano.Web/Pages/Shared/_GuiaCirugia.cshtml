@@ -2,7 +2,7 @@
 
 @if (Model.Detenida)
 {
-    <div class="mt-2">La cirugía está <strong>@Model.Ficha.Estado</strong>@(Model.Ficha.Motivo is { } motivo ? $", motivo: {motivo}" : string.Empty). No tiene siguiente paso.</div>
+    <div class="mt-2">La cirugía está <strong>@Model.Ficha.Estado</strong>@(Model.Ficha.TextoMotivo is { } motivo ? $", motivo: {motivo}" : string.Empty). No tiene siguiente paso.</div>
 }
 else if (Model.Siguiente is { } paso)
 {

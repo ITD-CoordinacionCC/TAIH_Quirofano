@@ -92,6 +92,21 @@ public static class Constantes
     public static readonly List<string> ComponentesSangre = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
 
     /// <summary>Catálogo de motivos para reprogramar, suspender o cancelar (QX-04.4); la API lo vuelve a validar.</summary>
+    /// <summary>Cómo se lee el código de motivo que da la ficha (QX-19).</summary>
+    public static readonly Dictionary<string, string> TextosMotivo = new()
+    {
+        ["PACIENTE_NO_APTO"] = "Paciente no apto",
+        ["PACIENTE_NO_SE_PRESENTO"] = "El paciente no se presentó",
+        ["SOLICITUD_DEL_PACIENTE"] = "Solicitud del paciente",
+        ["DECISION_MEDICA"] = "Decisión médica",
+        ["FALTA_DE_SANGRE"] = "Falta de sangre",
+        ["FALTA_DE_INSUMOS"] = "Falta de insumos",
+        ["FALTA_DE_PERSONAL"] = "Falta de personal",
+        ["SALA_NO_DISPONIBLE"] = "Sala no disponible",
+        ["EMERGENCIA"] = "Emergencia",
+        ["VERIFICACION_NO_APTA"] = "Verificación preoperatoria no apta",
+    };
+
     public static readonly List<string> MotivosMovimiento =
     [
         "PACIENTE_NO_APTO", "PACIENTE_NO_SE_PRESENTO", "SOLICITUD_DEL_PACIENTE", "DECISION_MEDICA", "FALTA_DE_SANGRE",

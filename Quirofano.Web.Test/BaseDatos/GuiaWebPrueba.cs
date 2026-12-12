@@ -18,6 +18,11 @@ public static class GuiaWebPrueba
     public const string Completa = "QX-W-7212";
     public const string Suspendida = "QX-W-7213";
     public const string Cancelada = "QX-W-7214";
+    public const string SuspendidaNoApta = "QX-W-7215";
+
+    /// <summary>Como lo guarda la verificación no apta: con los puntos que fallaron.</summary>
+    private const string MotivoNoApta =
+        "Verificación preoperatoria no apta. Puntos no cumplidos: ALERGIAS_REVISADAS, AYUNO_CUMPLIDO.";
 
     public const string Sql = $"""
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES ('{Sala}', 'Sala web de la guía', 'GENERAL', 'DISPONIBLE');
@@ -36,7 +41,8 @@ public static class GuiaWebPrueba
             ('{SinEntrega}', 'TERMINADA', 11, true, true, true, 3),
             ('{Completa}', 'TERMINADA', 12, true, true, true, 3),
             ('{Suspendida}', 'SUSPENDIDA', 13, true, true, false, 0),
-            ('{Cancelada}', 'CANCELADA', 14, false, false, false, 0);
+            ('{Cancelada}', 'CANCELADA', 14, false, false, false, 0),
+            ('{SuspendidaNoApta}', 'SUSPENDIDA', 15, true, true, false, 0);
         INSERT INTO solicitudes_cirugia (folio, modulo_origen, folio_referencia, paciente_uuid, procedimiento_id,
             diagnostico, cie10, tipo_cirugia, requiere_sangre, estado, fecha_solicitud)
         SELECT 'QX-SOL-' || g.folio, 'CE', 'REF-' || g.folio, gen_random_uuid(), p.id, 'Apendicitis aguda', 'K35.8',
@@ -69,6 +75,8 @@ public static class GuiaWebPrueba
         WHERE folio IN ('{SinSalida}', '{SinTerminar}', '{SinNota}', '{SinEntrega}', '{Completa}');
         INSERT INTO movimientos_cirugia (cirugia_id, tipo, motivo, fecha)
         SELECT id, 'SUSPENSION', 'FALTA_DE_PERSONAL', '2027-03-01T09:00:00' FROM cirugias WHERE folio = '{Suspendida}';
+        INSERT INTO movimientos_cirugia (cirugia_id, tipo, motivo, fecha)
+        SELECT id, 'SUSPENSION', '{MotivoNoApta}', '2027-03-01T09:00:00' FROM cirugias WHERE folio = '{SuspendidaNoApta}';
 
         UPDATE cirugias SET folio_banco_sangre = 'BS-WEB-7208', folio_reserva_cama = 'PH-RES-7208' WHERE folio = '{SinSalida}';
         INSERT INTO anestesias (cirugia_id, tipo_anestesia, clasificacion_asa, hora_inicio, anestesiologo_uuid,
