@@ -11,6 +11,7 @@ public static class Constantes
     public const string RutaSolicitudes = "api/interna/solicitudes-cirugia";
     public const string TipoSolicitud = "solicitudCirugia";
     public const string TipoCirugia = "cirugia";
+    public const string RolJefe = "QX_JEFE";
     public const string RolCirujano = "QX_CIRUJANO";
     public const string RolAnestesiologo = "QX_ANESTESIOLOGO";
     public const string RolEnfermeria = "QX_ENFERMERIA";
@@ -24,8 +25,28 @@ public static class Constantes
     public const string TipoEncargadoVerificacion = "encargadoVerificacion";
     public const string TipoVerificacionPreoperatoria = "verificacionPreoperatoria";
     public const string EstadoProgramada = "PROGRAMADA";
-    public const string ResultadoNoApta = "NO_APTA";
     public const string EstadoTerminada = "TERMINADA";
+    public const string EstadoEnPreparacion = "EN_PREPARACION";
+    public const string EstadoEnCurso = "EN_CURSO";
+    public const string ResultadoApta = "APTA";
+
+    /// <summary>Lo que el equipo debe tener antes de la verificación (QX-05).</summary>
+    public static readonly List<string> RolesEquipoNecesarios = ["CIRUJANO", "ANESTESIOLOGO", "CIRCULANTE"];
+
+    /// <summary>Con estos estados se piden medicamentos; programada, solo con la verificación apta.</summary>
+    public static readonly List<string> EstadosDeMedicamentos = ["EN_PREPARACION", "EN_CURSO"];
+
+    public static readonly List<string> EstadosDetenidos = ["SUSPENDIDA", "CANCELADA"];
+
+    public static readonly Dictionary<string, string> ColoresEstado = new()
+    {
+        ["PROGRAMADA"] = "primary",
+        ["EN_PREPARACION"] = "info",
+        ["EN_CURSO"] = "warning",
+        ["TERMINADA"] = "success",
+        ["SUSPENDIDA"] = "secondary",
+        ["CANCELADA"] = "danger",
+    };
     public const string TipoEntregaRecuperacion = "entregaRecuperacion";
     public const string TipoRegistroAnestesico = "registroAnestesico";
     public const string TipoNotaPostoperatoria = "notaPostoperatoria";
@@ -71,6 +92,21 @@ public static class Constantes
     public static readonly List<string> ComponentesSangre = ["ERITROCITOS", "PLASMA_FRESCO_CONGELADO", "PLAQUETAS", "CRIOPRECIPITADO"];
 
     /// <summary>Catálogo de motivos para reprogramar, suspender o cancelar (QX-04.4); la API lo vuelve a validar.</summary>
+    /// <summary>Cómo se lee el código de motivo que da la ficha (QX-19).</summary>
+    public static readonly Dictionary<string, string> TextosMotivo = new()
+    {
+        ["PACIENTE_NO_APTO"] = "Paciente no apto",
+        ["PACIENTE_NO_SE_PRESENTO"] = "El paciente no se presentó",
+        ["SOLICITUD_DEL_PACIENTE"] = "Solicitud del paciente",
+        ["DECISION_MEDICA"] = "Decisión médica",
+        ["FALTA_DE_SANGRE"] = "Falta de sangre",
+        ["FALTA_DE_INSUMOS"] = "Falta de insumos",
+        ["FALTA_DE_PERSONAL"] = "Falta de personal",
+        ["SALA_NO_DISPONIBLE"] = "Sala no disponible",
+        ["EMERGENCIA"] = "Emergencia",
+        ["VERIFICACION_NO_APTA"] = "Verificación preoperatoria no apta",
+    };
+
     public static readonly List<string> MotivosMovimiento =
     [
         "PACIENTE_NO_APTO", "PACIENTE_NO_SE_PRESENTO", "SOLICITUD_DEL_PACIENTE", "DECISION_MEDICA", "FALTA_DE_SANGRE",

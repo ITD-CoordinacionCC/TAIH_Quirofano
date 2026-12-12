@@ -8,7 +8,7 @@ namespace Quirofano.Web.Pages.Cirugias;
 
 /// <summary>
 /// Base de las páginas que trabajan sobre una cirugía: su folio, la lista de las cirugías de hoy
-/// para elegirla y, después de una acción, el aviso con el siguiente paso del recorrido.
+/// para elegirla, su ficha para mostrar el estado y, después de una acción, el aviso con lo que sigue.
 /// </summary>
 public abstract class PaginaCirugia(CirugiasService cirugias) : PageModel
 {
@@ -24,14 +24,16 @@ public abstract class PaginaCirugia(CirugiasService cirugias) : PageModel
     [TempData]
     public string? Mensaje { get; set; }
 
-    /// <summary>El folio con que se abre el siguiente paso; null si la cirugía no sigue su recorrido.</summary>
-    protected virtual string? FolioSiguiente => Folio;
+    /// <summary>La cirugía del folio; null sin folio o si la API no la dio.</summary>
+    public FichaCirugiaModel? Ficha { get; private set; }
+
+    public List<string> ErroresFicha { get; private set; } = [];
 
     public AvisoExito? Aviso => Mensaje is null
         ? null
-        : Navegacion.Aviso(Mensaje, PageContext.ActionDescriptor.ViewEnginePath, FolioSiguiente, User);
+        : new AvisoExito(Mensaje, Folio, Ficha is null ? null : new GuiaCirugia(Ficha, User));
 
-    /// <summary>El programa se consulta solo cuando la página se va a mostrar, no antes de redirigir.</summary>
+    /// <summary>El programa y la ficha se consultan solo cuando la página se va a mostrar, no antes de redirigir.</summary>
     public override async Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
     {
         var ejecutado = await next();
@@ -39,6 +41,19 @@ public abstract class PaginaCirugia(CirugiasService cirugias) : PageModel
         {
             var programa = await Cirugias.ConsultarProgramaAsync(null, null, null, HttpContext.RequestAborted);
             CirugiasDelDia = programa.Valor?.Cirugias ?? [];
+            await CargarFichaAsync();
         }
+    }
+
+    private async Task CargarFichaAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Folio))
+        {
+            return;
+        }
+
+        var resultado = await Cirugias.ConsultarFichaAsync(Folio, HttpContext.RequestAborted);
+        Ficha = resultado.Valor;
+        ErroresFicha = resultado.Errores;
     }
 }

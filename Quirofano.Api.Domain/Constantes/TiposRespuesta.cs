@@ -30,6 +30,7 @@ public static class TiposRespuesta
     public const string Consumo = "consumo";
     public const string ConsumosCirugia = "consumosCirugia";
     public const string ProgramaQuirurgico = "programaQuirurgico";
+    public const string FichaCirugia = "fichaCirugia";
     public const string AccionBitacora = "accionBitacora";
     public const string Bitacora = "bitacora";
     public const string Requisicion = "requisicion";

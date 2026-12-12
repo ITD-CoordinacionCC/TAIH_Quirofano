@@ -34,8 +34,8 @@ public class MedicamentosPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         var folioDespacho = $"FAR-DSP-{enviado.GetProperty("folioReferencia").GetString()}";
         Assert.Contains($"Farmacia recibió el pedido de la cirugía {folio} con el folio {folioDespacho} (PREPARANDO).", html);
         Assert.Contains("Se envió sin las alergias validadas", html);
-        Assert.Contains("En el recorrido sigue Estudios de imagen, que hace: Cirujano.", html);
-        Assert.Contains($"href=\"/Cirugias/Incidencias?folio={folio}\">Siguiente paso: Incidencias</a>", html);
+        Assert.Contains($"href=\"/Cirugias/Ficha?folio={folio}\">Ver la ficha de la cirugía</a>", html);
+        Assert.Contains("También puedes ahora:", html);
     }
 
     /// <summary>QX-22.2: sin medicamentos, con cantidad no mayor a 0 o sin folio, la página muestra el error y Farmacia no recibe nada.</summary>

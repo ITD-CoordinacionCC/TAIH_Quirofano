@@ -27,7 +27,7 @@ public class EquipoPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofa
         var nombre = ModulosFalsos.NombrePersona(persona);
         Assert.Contains($"Se asignó a {nombre} como {rol} en la cirugía {folio}.", html);
         Assert.Contains($"<td>{rol}</td><td>{nombre}</td>", html);
-        Assert.Contains($"href=\"/Cirugias/Verificacion?folio={folio}\">Siguiente paso: Verificación preoperatoria</a>", html);
+        Assert.Contains($"href=\"/Cirugias/Equipo?folio={folio}\">Siguiente paso: Asignar el equipo</a>", html);
     }
 
     /// <summary>QX-05.2 y validaciones: una persona que Trabajo Social no conoce, o un formulario incompleto, muestra el error.</summary>

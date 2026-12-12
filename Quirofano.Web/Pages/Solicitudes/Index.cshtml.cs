@@ -11,7 +11,7 @@ namespace Quirofano.Web.Pages.Solicitudes;
 /// (QX-02.5) y el cirujano la programa en una sala (QX-03). La lista llega ordenada por prioridad
 /// (QX-21.1); al programar una emergencia, el mensaje dice qué cirugías se recorrieron (QX-21.2).
 /// </summary>
-public class IndexModel(SolicitudesService solicitudes, SalasService salas) : PageModel
+public class IndexModel(SolicitudesService solicitudes, SalasService salas, CirugiasService cirugias) : PageModel
 {
     private const string FormatoHora = "yyyy-MM-dd HH:mm";
 
@@ -32,14 +32,24 @@ public class IndexModel(SolicitudesService solicitudes, SalasService salas) : Pa
     [TempData]
     public string? FolioProgramado { get; set; }
 
+    /// <summary>La ficha de la cirugía recién programada.</summary>
+    private FichaCirugiaModel? Ficha { get; set; }
+
     public AvisoExito? Aviso => Mensaje is null
         ? null
-        : Navegacion.Aviso(Mensaje, PageContext.ActionDescriptor.ViewEnginePath, FolioProgramado, User);
+        : new AvisoExito(Mensaje, FolioProgramado, Ficha is null ? null : new GuiaCirugia(Ficha, User));
 
     /// <summary>Solo el cirujano ve el formulario de programación; la API lo vuelve a revisar.</summary>
     public bool PuedeProgramar => User.IsInRole(Constantes.RolCirujano);
 
-    public async Task OnGetAsync(CancellationToken cancelacion) => await CargarAsync(cancelacion);
+    public async Task OnGetAsync(CancellationToken cancelacion)
+    {
+        await CargarAsync(cancelacion);
+        if (FolioProgramado is { } folio)
+        {
+            Ficha = (await cirugias.ConsultarFichaAsync(folio, cancelacion)).Valor;
+        }
+    }
 
     public async Task<IActionResult> OnPostRechazarAsync(
         [Bind(Prefix = nameof(Rechazo))] RechazoSolicitudForm rechazo, CancellationToken cancelacion)

@@ -1,0 +1,12 @@
+@model Quirofano.Web.Models.FichaCirugiaModel
+
+<div class="d-flex flex-wrap align-items-center gap-2 border rounded p-2 mb-3">
+    <strong>@Model.FolioCirugia</strong>
+    <span>@Model.ClaveSala</span>
+    <span>@Model.Horario</span>
+    <span class="badge text-bg-@Model.Color">@Model.Estado</span>
+    @if (!Equals(ViewContext.RouteData.Values["page"], "/Cirugias/Ficha"))
+    {
+        <a class="ms-auto" asp-page="/Cirugias/Ficha" asp-route-folio="@Model.FolioCirugia">Ficha de la cirugía</a>
+    }
+</div>

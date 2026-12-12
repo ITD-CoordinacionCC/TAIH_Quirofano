@@ -1,0 +1,61 @@
+@page
+@model Quirofano.Web.Pages.Cirugias.FichaModel
+@using Quirofano.Web.Models
+@{
+    ViewData["Title"] = "Ficha de la cirugía";
+}
+
+<h1 class="h3 mb-3">Ficha de la cirugía</h1>
+
+<partial name="_ElegirCirugia" model="Model" />
+
+@foreach (var error in Model.ErroresFicha)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (Model.Guia is { } guia)
+{
+    var ficha = guia.Ficha;
+    <dl class="row">
+        <dt class="col-sm-3">Procedimiento</dt>
+        <dd class="col-sm-9">@ficha.Procedimiento (@ficha.TipoCirugia)</dd>
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@ficha.PacienteUuid</dd>
+    </dl>
+
+    <div class="card card-body mb-3">
+        <partial name="_GuiaCirugia" model="guia" />
+    </div>
+
+    <h2 class="h5">Pasos</h2>
+    <ol class="list-group list-group-numbered mb-3">
+        @foreach (var paso in guia.Pasos)
+        {
+            <li class="list-group-item">
+                <span class="fw-semibold">@paso.Nombre</span>
+                <span class="badge text-bg-@(FichaModel.Color(paso.Situacion)) ms-2">@paso.Situacion</span>
+                @if (paso.Pagina.Permite(User))
+                {
+                    <a class="small ms-2" asp-page="@paso.Pagina.Pagina" asp-route-folio="@ficha.FolioCirugia">Abrir @paso.Pagina.Titulo</a>
+                }
+            </li>
+        }
+    </ol>
+
+    <h2 class="h5">Folios de otros módulos</h2>
+    <dl class="row">
+        <dt class="col-sm-3">Solicitud de origen</dt>
+        <dd class="col-sm-9">@ficha.Folios.FolioSolicitud · @ficha.Folios.ModuloOrigen @ficha.Folios.FolioReferencia</dd>
+        <dt class="col-sm-3">Reserva de Piso</dt>
+        <dd class="col-sm-9">@FichaModel.Lista(ficha.Folios.FolioReservaCama)</dd>
+        <dt class="col-sm-3">Despachos de Farmacia</dt>
+        <dd class="col-sm-9">@FichaModel.Lista(ficha.Folios.Despachos)</dd>
+        <dt class="col-sm-3">Estudios de Imagenología</dt>
+        <dd class="col-sm-9">@FichaModel.Lista(ficha.Folios.EstudiosImagen)</dd>
+        <dt class="col-sm-3">Banco de Sangre</dt>
+        <dd class="col-sm-9">@FichaModel.Lista(ficha.Folios.Sangre)</dd>
+        <dt class="col-sm-3">Ingreso de Piso</dt>
+        <dd class="col-sm-9">@FichaModel.Lista(ficha.Folios.FolioIngreso)</dd>
+    </dl>
+}

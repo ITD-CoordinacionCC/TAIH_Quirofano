@@ -2,9 +2,16 @@
 
 <div class="alert alert-success" role="status">
     <div>@Model.Mensaje</div>
-    @if (Model.DeOtro is { } paso)
+    @if (Model.Guia is { } guia)
     {
-        <div class="small mt-1">En el recorrido sigue @paso.Titulo, que hace: @paso.Quien.</div>
+        <partial name="_GuiaCirugia" model="guia" />
     }
-    <a class="btn btn-success btn-sm mt-2" asp-page="@Model.Siguiente.Pagina" asp-route-folio="@Model.Folio">Siguiente paso: @Model.Siguiente.Titulo</a>
+    @if (Model.Folio is { } folio)
+    {
+        <a class="alert-link d-inline-block mt-2" asp-page="/Cirugias/Ficha" asp-route-folio="@folio">Ver la ficha de la cirugía</a>
+    }
+    else
+    {
+        <a class="alert-link d-inline-block mt-2" asp-page="/Cirugias/Programa">Ver el programa del día</a>
+    }
 </div>

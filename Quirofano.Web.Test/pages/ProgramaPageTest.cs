@@ -24,6 +24,7 @@ public class ProgramaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
 
         var posiciones = folios.Select(f => html.IndexOf(f, StringComparison.Ordinal)).ToList();
         Assert.All(posiciones, p => Assert.True(p >= 0));
+        Assert.All(folios, f => Assert.Contains($"<a href=\"/Cirugias/Ficha?folio={f}\">{f}</a>", html));
         Assert.Equal(posiciones.Order().ToList(), posiciones);
         if (ausente is not null)
         {
