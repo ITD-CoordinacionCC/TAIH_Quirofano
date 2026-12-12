@@ -43,6 +43,11 @@ public sealed record TokenSeguridad
     /// <summary>Segundos desde la hora de las pruebas en que se emitió; vale una hora.</summary>
     public int EmitidoHaceSegundos { get; init; }
 
+    public const string ClientId = "qx-web";
+
+    /// <summary>Secreto falso, solo de las pruebas.</summary>
+    public const string SecretoCliente = "secreto-de-prueba-de-la-aplicacion";
+
     public static SecurityKey LlavePublica => Llave;
 
     public string Firmar()
@@ -77,12 +82,18 @@ public sealed record TokenSeguridad
     public static void Configurar(IWebHostBuilder builder)
     {
         builder.UseSetting("Seguridad:Url", "https://seguridad.pruebas");
-        builder.ConfigureTestServices(servicios => servicios.PostConfigure<JwtBearerOptions>(EsquemaDeLaApi, opciones =>
+        builder.UseSetting("Seguridad:ClientId", ClientId);
+        builder.UseSetting("Seguridad:ClientSecret", SecretoCliente);
+        builder.ConfigureTestServices(servicios =>
         {
-            opciones.ConfigurationManager = null;
-            opciones.Configuration = new OpenIdConnectConfiguration();
-            opciones.TokenValidationParameters.IssuerSigningKey = Llave;
-        }));
+            servicios.PostConfigure<JwtBearerOptions>(EsquemaDeLaApi, opciones =>
+            {
+                opciones.ConfigurationManager = null;
+                opciones.Configuration = new OpenIdConnectConfiguration();
+                opciones.TokenValidationParameters.IssuerSigningKey = Llave;
+            });
+            servicios.AddHttpClient(EsquemaDeLaApi).ConfigurePrimaryHttpMessageHandler(() => new SeguridadFalsa());
+        });
     }
 
     private static object UnoOVarios(string valores) => valores.Split(',') is [var unico] ? unico : valores.Split(',');

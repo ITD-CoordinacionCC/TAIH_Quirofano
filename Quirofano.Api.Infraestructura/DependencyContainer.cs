@@ -51,6 +51,8 @@ public static class DependencyContainer
         services.AddOptions<OpcionesSeguridad>()
             .Bind(configuracion.GetSection(OpcionesSeguridad.Seccion))
             .Validate(o => Uri.TryCreate(o.Url, UriKind.Absolute, out _), "Seguridad:Url (QX_SEGURIDAD_URL) debe ser una URL absoluta.")
+            .Validate(o => o.ClientId.Length > 0 && o.ClientSecret.Length > 0,
+                "Faltan Seguridad:ClientId (QX_SEGURIDAD_CLIENT_ID) o Seguridad:ClientSecret (QX_SEGURIDAD_CLIENT_SECRET).")
             .ValidateOnStart();
         services.AddOptions<OpcionesJwt>()
             .Bind(configuracion.GetSection(OpcionesJwt.Seccion))
@@ -69,18 +71,17 @@ public static class DependencyContainer
             {
                 opciones.Llave = valores[OpcionesLlaveComun.VariableLlave] ?? string.Empty;
                 opciones.Modulos = Lista(valores, OpcionesLlaveComun.VariableModulos, OpcionesLlaveComun.SeccionModulos);
-                opciones.ModulosDestino =
-                    Lista(valores, OpcionesLlaveComun.VariableModulosDestino, OpcionesLlaveComun.SeccionModulosDestino);
             })
             .Validate(o => !o.Activa || o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,
                 $"{OpcionesLlaveComun.VariableLlave} debe estar vacía o tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
             .ValidateOnStart();
-        services.AddOptions<OpcionesTokenServicio>()
-            .Bind(configuracion.GetSection(OpcionesTokenServicio.Seccion))
-            .Validate(o => o.Llave.Length >= OpcionesJwt.LlaveLongitudMinima,
-                $"TokenServicio:Llave (QX_LLAVE_SERVICIO) debe tener al menos {OpcionesJwt.LlaveLongitudMinima} caracteres.")
-            .ValidateOnStart();
-        services.AddSingleton<GeneradorTokenServicio>();
+        services.AddHttpClient(TokensDeServicio.ClienteHttp, (proveedor, cliente) =>
+        {
+            var seguridad = proveedor.GetRequiredService<IOptions<OpcionesSeguridad>>().Value;
+            cliente.BaseAddress = new Uri(seguridad.Url.EndsWith('/') ? seguridad.Url : seguridad.Url + "/");
+            cliente.Timeout = TimeSpan.FromSeconds(seguridad.TimeoutSegundos);
+        });
+        services.AddSingleton<TokensDeServicio>();
         services.AddClienteModulo<IBancoSangreCliente, BancoSangreCliente>(configuracion, OpcionesModulo.BancoSangre);
         services.AddClienteModulo<IPisoCliente, PisoCliente>(configuracion, OpcionesModulo.Piso);
         services.AddClienteModulo<ITrabajoSocialCliente, TrabajoSocialCliente>(configuracion, OpcionesModulo.TrabajoSocial);
@@ -107,7 +108,7 @@ public static class DependencyContainer
                 cliente.Timeout = TimeSpan.FromSeconds(opciones.TimeoutSegundos);
             })
             .AddHttpMessageHandler(proveedor =>
-                new TokenServicioHandler(proveedor.GetRequiredService<GeneradorTokenServicio>(), modulo));
+                new TokenServicioHandler(proveedor.GetRequiredService<TokensDeServicio>()));
     }
 
     /// <summary>La lista de la variable de entorno, separada por comas; si está vacía, la de appsettings.</summary>
