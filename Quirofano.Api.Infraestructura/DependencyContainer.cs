@@ -33,6 +33,7 @@ public static class DependencyContainer
         services.AddScoped<IEstudiosImagenRepository, EstudiosImagenRepository>();
         services.AddScoped<IConsumosRepository, ConsumosRepository>();
         services.AddScoped<IProgramaRepository, ProgramaRepository>();
+        services.AddScoped<IFichaCirugiaRepository, FichaCirugiaRepository>();
         services.AddScoped<IBitacoraRepository, BitacoraRepository>();
         services.AddScoped<IRequisicionesRepository, RequisicionesRepository>();
         services.AddScoped<IAccesosRepository, AccesosRepository>();

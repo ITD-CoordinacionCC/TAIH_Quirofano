@@ -48,6 +48,64 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
         }
     }
 
+    /// <summary>
+    /// QX-19: todo el personal abre la ficha de una cirugía por su folio, en cualquier estado, con su
+    /// avance y los folios que ya existan, sin contenido clínico. avance:
+    /// roles|encargado|verificación|fases|conteo,anestesia,nota,entrega. folios:
+    /// reserva|ingreso|sangre|despachos|estudios.
+    /// </summary>
+    [Theory]
+    [InlineData(CuentasPrueba.SalasLimpieza, ProgramaDiaPrueba.Primera, EstadosCirugia.Programada, null,
+        "|||| ", "||||")]
+    [InlineData(CuentasPrueba.Apoyo, ProgramaDiaPrueba.Suspendida, EstadosCirugia.Suspendida, "FALTA_DE_PERSONAL",
+        "|||| ", "||||")]
+    [InlineData(CuentasPrueba.ProgramacionJefe, ProgramaDiaPrueba.Cancelada, EstadosCirugia.Cancelada, "DECISION_MEDICA",
+        "|||| ", "||||")]
+    [InlineData(CuentasPrueba.Cirujano, ProgramaDiaPrueba.EnPreparacion, EstadosCirugia.EnPreparacion, null,
+        "ANESTESIOLOGO,CIRCULANTE,CIRUJANO|enfermera-ficha|APTA|ENTRADA| ",
+        "PH-RES-QX-T-1907||BS-QX-T-1907||")]
+    [InlineData(CuentasPrueba.Anestesia, ProgramaDiaPrueba.EnCurso, EstadosCirugia.EnCurso, null,
+        "ANESTESIOLOGO,CIRCULANTE,CIRUJANO|enfermera-ficha|APTA|ENTRADA,PAUSA_QUIRURGICA|anestesia",
+        "PH-RES-QX-T-1908||BS-QX-T-1908,BS-ESTABLE-1908,BS-URGENTE-1908|FAR-DES-1908|IMG-1908")]
+    [InlineData(CuentasPrueba.Circulante, ProgramaDiaPrueba.Terminada, EstadosCirugia.Terminada, null,
+        "ANESTESIOLOGO,CIRCULANTE,CIRUJANO|enfermera-ficha|APTA|ENTRADA,PAUSA_QUIRURGICA,SALIDA|conteo,anestesia,nota,entrega",
+        "PH-RES-QX-T-1909|PH-ING-1909|BS-QX-T-1909||")]
+    public async Task ConsultarFicha_PorFolio_AvanceYFolios(
+        string cuenta, string folio, string estado, string? motivo, string avance, string folios)
+    {
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, cuenta);
+
+        using var respuesta = await cliente.GetAsync(Rutas.Ficha(folio));
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.DoesNotContain(ProgramaDiaPrueba.Clinico, await respuesta.Content.ReadAsStringAsync());
+        var ficha = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.FichaCirugia);
+        Assert.Equal(folio, ficha.GetProperty("folioCirugia").GetString());
+        Assert.Equal(estado, ficha.GetProperty("estado").GetString());
+        Assert.Equal(motivo, ficha.GetProperty("motivo").GetString());
+        Assert.StartsWith("0193a5b0", ficha.GetProperty("pacienteUuid").GetString());
+        Assert.StartsWith("SALA-T", ficha.GetProperty("claveSala").GetString());
+        Assert.Equal(avance.TrimEnd(), Resumir(ficha.GetProperty("avance")));
+        var externos = ficha.GetProperty("folios");
+        Assert.Equal($"QX-SOL-{folio}", externos.GetProperty("folioSolicitud").GetString());
+        Assert.Equal($"REF-{folio}", externos.GetProperty("folioReferencia").GetString());
+        Assert.Equal(folios, string.Join('|', new[] { "folioReservaCama", "folioIngreso", "sangre", "despachos", "estudiosImagen" }
+            .Select(campo => Texto(externos.GetProperty(campo)))));
+    }
+
+    /// <summary>QX-19 y QX-C.1: un folio que no existe, o más largo que la columna, responde 404.</summary>
+    [Theory]
+    [InlineData("QX-2026-999999")]
+    [InlineData("QX-2026-99999999999999999999")]
+    public async Task ConsultarFicha_FolioInexistente_404(string folio)
+    {
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.Circulante);
+
+        using var respuesta = await cliente.GetAsync(Rutas.Ficha(folio));
+
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.NotFound, CodigosError.CirugiaNoEncontrada);
+    }
+
     /// <summary>QX-19.1: sin fecha se consulta el día de hoy (2026-12-10 en el reloj de las pruebas).</summary>
     [Theory]
     [InlineData("2026-12-10")]
@@ -122,6 +180,7 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
     [InlineData(CuentasPrueba.ServicioCe, Rutas.Programa)]
     [InlineData(CuentasPrueba.ServicioCe, Rutas.ProgramaExterno + "?fecha=" + ProgramaDiaPrueba.Fecha)]
     [InlineData(CuentasPrueba.Circulante, Rutas.ProgramaExterno + "?fecha=" + ProgramaDiaPrueba.Fecha)]
+    [InlineData(CuentasPrueba.ServicioCe, Rutas.Cirugias + "/" + ProgramaDiaPrueba.Primera + "/ficha")]
     public async Task Programa_RolSinPermiso_403(string cuenta, string ruta)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, cuenta);
@@ -134,6 +193,7 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
     [Theory]
     [InlineData(Rutas.Programa)]
     [InlineData(Rutas.ProgramaExterno + "?fecha=" + ProgramaDiaPrueba.Fecha)]
+    [InlineData(Rutas.Cirugias + "/" + ProgramaDiaPrueba.Primera + "/ficha")]
     public async Task Programa_SinToken_401(string ruta)
     {
         using var cliente = factory.CreateClient();
@@ -142,6 +202,19 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
     }
+
+    private static string Resumir(JsonElement avance)
+    {
+        var registrado = new[] { "conteo", "anestesia", "nota", "entrega" }
+            .Where(dato => avance.GetProperty(dato + (dato == "conteo" ? "Registrado" : "Registrada")).GetBoolean());
+        return string.Join('|', Texto(avance.GetProperty("rolesEquipo")), Texto(avance.GetProperty("encargado")),
+            Texto(avance.GetProperty("resultadoVerificacion")), Texto(avance.GetProperty("fases")), string.Join(',', registrado)).TrimEnd();
+    }
+
+    /// <summary>Una lista, separada por comas; un texto, o "" si va en null.</summary>
+    private static string Texto(JsonElement valor) => valor.ValueKind == JsonValueKind.Array
+        ? string.Join(',', valor.EnumerateArray().Select(v => v.GetString()))
+        : valor.GetString() ?? string.Empty;
 
     private static string RutaInterna(string fecha, string? claveSala, string? estado)
     {
