@@ -43,7 +43,7 @@ public class CirugiaSeguraControllerTest(QuirofanoApiFactory factory) : IClassFi
             Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
             var registrada = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.FaseCirugiaSegura);
             Assert.Equal(fase, registrada.GetProperty("fase").GetString());
-            Assert.Equal(CuentasPrueba.Circulante, registrada.GetProperty("responsable").GetString());
+            Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Circulante), registrada.GetProperty("responsable").GetString());
             Assert.Equal(HoraRegistro, registrada.GetProperty("registradaEn").GetString());
             estados.Add(registrada.GetProperty("estadoCirugia").GetString()!);
         }
@@ -53,7 +53,7 @@ public class CirugiaSeguraControllerTest(QuirofanoApiFactory factory) : IClassFi
         Assert.Equal(System.Text.Json.JsonValueKind.Null, final.GetProperty("siguienteFase").ValueKind);
         Assert.Equal(CirugiaSegura.Fases, await ApiCliente.FasesRegistradasAsync(factory, folioCirugia));
         Assert.All(final.GetProperty("fases").EnumerateArray(), fase =>
-            Assert.Equal(CuentasPrueba.Circulante, fase.GetProperty("responsable").GetString()));
+            Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Circulante), fase.GetProperty("responsable").GetString()));
     }
 
     /// <summary>QX-07.1: una fase solo se registra con todos sus puntos confirmados; tampoco se aceptan puntos de otra fase ni fases que no existen.</summary>
@@ -166,7 +166,7 @@ public class CirugiaSeguraControllerTest(QuirofanoApiFactory factory) : IClassFi
         Assert.Equal(cantidades[3], guardado.GetProperty("instrumentalContado").GetInt32());
         Assert.Equal(cantidades[4], guardado.GetProperty("instrumentalNoUtilizado").GetInt32());
         Assert.Equal(recuentoCorrecto, guardado.GetProperty("cuentaCorrecta").GetBoolean());
-        Assert.Equal(CuentasPrueba.Circulante, guardado.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Circulante), guardado.GetProperty("responsable").GetString());
         Assert.Equal(HoraRegistro, guardado.GetProperty("registradoEn").GetString());
     }
 

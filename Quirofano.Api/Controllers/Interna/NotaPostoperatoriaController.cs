@@ -39,7 +39,7 @@ public sealed class NotaPostoperatoriaController(ISender sender) : ControladorBa
     public async Task<IActionResult> Registrar(
         string folioCirugia, [FromBody] DataRequest<RegistrarNotaRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new RegistrarNotaCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new RegistrarNotaCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.NotaPostoperatoria,
             StatusCodes.Status201Created);
 }

@@ -5,6 +5,9 @@ namespace Quirofano.Api.Domain.dtos.responses;
 /// <summary>Encargado asignado a la verificación (QX-06.1).</summary>
 public sealed record EncargadoVerificacionResponse(string FolioCirugia, string Encargado);
 
+/// <summary>Integrante del equipo que puede ser el encargado.</summary>
+public sealed record CandidatoEncargadoResponse(Guid PersonalUuid, string NombreCompleto, string Rol);
+
 /// <summary>
 /// La verificación de una cirugía: su encargado, los puntos a contestar, lo que respondieron los
 /// otros módulos (solo mientras está programada; si no, null) y la última verificación registrada.
@@ -13,6 +16,7 @@ public sealed record VerificacionPreoperatoriaResponse(
     string FolioCirugia,
     string EstadoCirugia,
     string? Encargado,
+    List<CandidatoEncargadoResponse> Candidatos,
     List<string> Puntos,
     Antecedentes? Antecedentes,
     VerificacionRegistradaResponse? UltimaVerificacion);

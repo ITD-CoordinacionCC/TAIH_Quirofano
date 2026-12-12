@@ -225,26 +225,26 @@ public static class DependencyContainer
     private static void AddAutorizacion(this IServiceCollection services) =>
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
-            .AddPolicy(Politicas.Interna, politica => politica.RequireRole(Roles.Personal))
+            .AddPolicy(Politicas.Interna, politica => Persona(politica, Roles.Personal))
             .AddPolicy(Politicas.Externa, politica => politica.RequireRole(Roles.Servicio))
-            .AddPolicy(Politicas.AdministrarSalas, politica => politica.RequireRole(Roles.AdministranSalas))
-            .AddPolicy(Politicas.GestionarSolicitudes, politica => politica.RequireRole(Roles.GestionanSolicitudes))
-            .AddPolicy(Politicas.ProgramarCirugias, politica => politica.RequireRole(Roles.ProgramanCirugias))
-            .AddPolicy(Politicas.AplicarCirugiaSegura, politica => politica.RequireRole(Roles.AplicanCirugiaSegura))
-            .AddPolicy(Politicas.AsignarEquipo, politica => politica.RequireRole(Roles.AsignanEquipo))
-            .AddPolicy(Politicas.ConsultarVerificacion, politica => politica.RequireRole(Roles.ConsultanVerificacion))
-            .AddPolicy(Politicas.RealizarVerificacion, politica => politica.RequireRole(Roles.RealizanVerificacion))
-            .AddPolicy(Politicas.EntregarPaciente, politica => politica.RequireRole(Roles.EntreganPaciente))
-            .AddPolicy(Politicas.RegistrarAnestesia, politica => politica.RequireRole(Roles.RegistranAnestesia))
-            .AddPolicy(Politicas.RegistrarNotaPostoperatoria, politica => politica.RequireRole(Roles.RegistranNotaPostoperatoria))
-            .AddPolicy(Politicas.ModificarProgramacion, politica => politica.RequireRole(Roles.ModificanProgramacion))
-            .AddPolicy(Politicas.PedirSangre, politica => politica.RequireRole(Roles.PidenSangre))
-            .AddPolicy(Politicas.PedirEstudiosImagen, politica => politica.RequireRole(Roles.PidenEstudiosImagen))
-            .AddPolicy(Politicas.RegistrarConsumos, politica => politica.RequireRole(Roles.RegistranConsumos))
-            .AddPolicy(Politicas.RegistrarBitacora, politica => politica.RequireRole(Roles.RegistranBitacora))
-            .AddPolicy(Politicas.PedirReposicion, politica => politica.RequireRole(Roles.PidenReposicion))
-            .AddPolicy(Politicas.PedirMedicamentos, politica => politica.RequireRole(Roles.PidenMedicamentos))
-            .AddPolicy(Politicas.RegistrarIncidencias, politica => politica.RequireRole(Roles.RegistranIncidencias))
+            .AddPolicy(Politicas.AdministrarSalas, politica => Persona(politica, Roles.AdministranSalas))
+            .AddPolicy(Politicas.GestionarSolicitudes, politica => Persona(politica, Roles.GestionanSolicitudes))
+            .AddPolicy(Politicas.ProgramarCirugias, politica => Persona(politica, Roles.ProgramanCirugias))
+            .AddPolicy(Politicas.AplicarCirugiaSegura, politica => Persona(politica, Roles.AplicanCirugiaSegura))
+            .AddPolicy(Politicas.AsignarEquipo, politica => Persona(politica, Roles.AsignanEquipo))
+            .AddPolicy(Politicas.ConsultarVerificacion, politica => Persona(politica, Roles.ConsultanVerificacion))
+            .AddPolicy(Politicas.RealizarVerificacion, politica => Persona(politica, Roles.RealizanVerificacion))
+            .AddPolicy(Politicas.EntregarPaciente, politica => Persona(politica, Roles.EntreganPaciente))
+            .AddPolicy(Politicas.RegistrarAnestesia, politica => Persona(politica, Roles.RegistranAnestesia))
+            .AddPolicy(Politicas.RegistrarNotaPostoperatoria, politica => Persona(politica, Roles.RegistranNotaPostoperatoria))
+            .AddPolicy(Politicas.ModificarProgramacion, politica => Persona(politica, Roles.ModificanProgramacion))
+            .AddPolicy(Politicas.PedirSangre, politica => Persona(politica, Roles.PidenSangre))
+            .AddPolicy(Politicas.PedirEstudiosImagen, politica => Persona(politica, Roles.PidenEstudiosImagen))
+            .AddPolicy(Politicas.RegistrarConsumos, politica => Persona(politica, Roles.RegistranConsumos))
+            .AddPolicy(Politicas.RegistrarBitacora, politica => Persona(politica, Roles.RegistranBitacora))
+            .AddPolicy(Politicas.PedirReposicion, politica => Persona(politica, Roles.PidenReposicion))
+            .AddPolicy(Politicas.PedirMedicamentos, politica => Persona(politica, Roles.PidenMedicamentos))
+            .AddPolicy(Politicas.RegistrarIncidencias, politica => Persona(politica, Roles.RegistranIncidencias))
             .AddPolicy(Politicas.ConsultarPrograma, politica => politica.RequireAssertion(PuedeConsultarPrograma))
             .AddPolicy(Politicas.EnviarSolicitudes, politica =>
                 politica.RequireRole(Roles.Servicio).RequireClaim(Claims.Modulo, Solicitudes.ModulosOrigen))
@@ -255,6 +255,10 @@ public static class DependencyContainer
     /// Las cuentas de servicio de los módulos que consultan el programa y, mientras esté encendido
     /// <see cref="ProgramaSinToken"/>, las peticiones sin token.
     /// </summary>
+    /// <summary>El personal entra con su rol y su personalUuid, que queda como responsable.</summary>
+    private static void Persona(AuthorizationPolicyBuilder politica, IEnumerable<string> roles) =>
+        politica.RequireRole(roles).RequireAssertion(contexto => contexto.User.TienePersonalUuid());
+
     private static bool PuedeConsultarPrograma(AuthorizationHandlerContext contexto) =>
         EsModuloQueConsultaElPrograma(contexto.User)
         || (contexto.Resource is HttpContext peticion && ProgramaSinToken.Aplica(peticion));

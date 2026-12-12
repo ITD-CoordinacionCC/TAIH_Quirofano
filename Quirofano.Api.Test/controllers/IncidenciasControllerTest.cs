@@ -31,7 +31,7 @@ public class IncidenciasControllerTest(QuirofanoApiFactory factory) : IClassFixt
         var incidencia = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.Incidencia);
         var referencia = $"{folioCirugia}-INC-001";
         Assert.Equal($"EXP-DOC-{referencia}", incidencia.GetProperty("folioDocumento").GetString());
-        Assert.Equal(cuenta, incidencia.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(cuenta), incidencia.GetProperty("responsable").GetString());
         var documento = Assert.Single(ModulosFalsos.Documentos[referencia]);
         Assert.Equal("INCIDENCIA_QUIRURGICA", documento.GetProperty("tipoDocumento").GetString());
         Assert.Equal(autor, documento.GetProperty("autorPersonalUuid").GetString());

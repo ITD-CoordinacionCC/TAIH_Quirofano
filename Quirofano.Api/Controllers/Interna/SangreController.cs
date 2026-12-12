@@ -38,7 +38,7 @@ public sealed class SangreController(ISender sender) : ControladorBase(sender)
     public async Task<IActionResult> Pedir(
         string folioCirugia, [FromBody] DataRequest<PedirSangreRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new PedirSangreCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new PedirSangreCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.PedidoSangre,
             StatusCodes.Status201Created);
 }

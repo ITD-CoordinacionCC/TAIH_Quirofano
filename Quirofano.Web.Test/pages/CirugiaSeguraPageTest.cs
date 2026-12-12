@@ -1,3 +1,4 @@
+using Quirofano.Api.Test.Helpers;
 using System.Net;
 using Quirofano.Web.Test.BaseDatos;
 using Quirofano.Web.Test.config;
@@ -50,7 +51,7 @@ public class CirugiaSeguraPageTest(QuirofanoWebFactory factory) : IClassFixture<
         Assert.Contains($"{folio} · EN_CURSO", despues);
         Assert.DoesNotContain("Registrar fase", despues);
         Assert.DoesNotContain("Pendiente", despues);
-        Assert.Contains($"{CuentasWebPrueba.Circulante} · 2026-12-10 02:00", despues);
+        Assert.Contains($"{TokenSeguridad.Personal(CuentasWebPrueba.Circulante)} · 2026-12-10 02:00", despues);
     }
 
     /// <summary>

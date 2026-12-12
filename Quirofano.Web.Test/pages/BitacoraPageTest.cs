@@ -1,3 +1,4 @@
+using Quirofano.Api.Test.Helpers;
 using System.Net;
 using System.Text.RegularExpressions;
 using Quirofano.Web.Test.BaseDatos;
@@ -26,7 +27,7 @@ public class BitacoraPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
         var html = await WebCliente.LeerPaginaAsync(cliente, $"{Rutas.Bitacora}?claveSala={claveSala}");
         Assert.Contains($"Se registró {tipo} a las 02:00; quedó EN_LIMPIEZA.", html);
         Assert.Contains(observaciones, html);
-        Assert.Contains(CuentasWebPrueba.Limpieza, html);
+        Assert.Contains(TokenSeguridad.Personal(CuentasWebPrueba.Limpieza), html);
     }
 
     /// <summary>QX-15.3 y QX-15.5: sin tipo, sin sala o con la sala en uso, la página muestra el error y no registra nada.</summary>

@@ -5,6 +5,7 @@ public sealed record VerificacionCirugiaModel(
     string FolioCirugia,
     string EstadoCirugia,
     string? Encargado,
+    List<CandidatoModel> Candidatos,
     List<string> Puntos,
     AntecedentesModel? Antecedentes,
     VerificacionRegistradaModel? UltimaVerificacion);
@@ -40,6 +41,9 @@ public sealed record VerificacionRegistradaModel(
 
 /// <summary>Respuesta del registro: la verificación guardada.</summary>
 public sealed record VerificacionResultadoModel(VerificacionRegistradaModel Verificacion);
+
+/// <summary>Integrante del equipo que puede ser el encargado.</summary>
+public sealed record CandidatoModel(string PersonalUuid, string NombreCompleto, string Rol);
 
 /// <summary>Encargado asignado (QX-06.1).</summary>
 public sealed record EncargadoModel(string FolioCirugia, string Encargado);

@@ -19,6 +19,13 @@ public static class ReglasVerificacion
             : ReglasCirugiaSegura.Falla<T>(
                 TipoFalla.Conflicto, CodigosError.EstadoCirugiaInvalido, Mensajes.EstadoCirugiaInvalido, cirugia.Folio, cirugia.Estado);
 
+    /// <summary>Los integrantes del equipo que pueden ser el encargado (QX-06.1), una vez cada uno.</summary>
+    public static List<CandidatoEncargadoResponse> Candidatos(List<EquipoQuirurgico> equipo) => equipo
+        .Where(integrante => Verificacion.RolesEncargado.Contains(integrante.Rol))
+        .DistinctBy(integrante => integrante.PersonalUuid)
+        .Select(integrante => new CandidatoEncargadoResponse(integrante.PersonalUuid, integrante.NombreCompleto, integrante.Rol))
+        .ToList();
+
     /// <summary>Para registrar: la cirugía programada (QX-06.8) y quien registra, su encargado.</summary>
     public static Resultado<VerificacionResultadoResponse>? ValidarCirugia(CirugiaParaVerificar cirugia, string usuario) =>
         ValidarEstado<VerificacionResultadoResponse>(cirugia) ?? ValidarEncargado(cirugia, usuario);
@@ -29,7 +36,7 @@ public static class ReglasVerificacion
         {
             null => ReglasCirugiaSegura.Falla<VerificacionResultadoResponse>(
                 TipoFalla.Conflicto, CodigosError.EncargadoNoAsignado, Mensajes.EncargadoNoAsignado, cirugia.Folio),
-            _ when cirugia.Encargado != usuario => ReglasCirugiaSegura.Falla<VerificacionResultadoResponse>(
+            _ when !string.Equals(cirugia.Encargado, usuario, StringComparison.OrdinalIgnoreCase) => ReglasCirugiaSegura.Falla<VerificacionResultadoResponse>(
                 TipoFalla.Prohibido, CodigosError.NoEsEncargado, Mensajes.NoEsEncargado, cirugia.Folio),
             _ => null,
         };

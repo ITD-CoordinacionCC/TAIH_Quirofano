@@ -34,7 +34,7 @@ public class EstudiosImagenControllerTest(QuirofanoApiFactory factory) : IClassF
         Assert.Equal(EstudiosImagenPrueba.CirujanoUuid, enImagenologia.GetProperty("medicoSolicitanteUuid").GetString());
         Assert.Equal($"Sala {EstudiosImagenPrueba.Sala}. {indicaciones.Trim()}", enImagenologia.GetProperty("indicaciones").GetString());
         Assert.Equal(indicaciones.Trim(), pedido.GetProperty("indicaciones").GetString());
-        Assert.Equal(CuentasPrueba.Imagen, pedido.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Imagen), pedido.GetProperty("responsable").GetString());
         Assert.Equal("2026-12-10T02:00:00", pedido.GetProperty("solicitadoEn").GetString());
         var consulta = await EstudiosAsync(cirujano, folio);
         var guardado = Assert.Single(consulta.GetProperty("estudios").EnumerateArray());

@@ -31,7 +31,7 @@ public class NotaPostoperatoriaControllerTest(QuirofanoApiFactory factory) : ICl
         var folioReferencia = folioCirugia + NotaPostoperatoria.SufijoFolio;
         Assert.Equal("EXP-DOC-" + folioReferencia, nota.GetProperty("folioDocumento").GetString());
         Assert.True(nota.GetProperty("cuentaGasasCorrecta").GetBoolean());
-        Assert.Equal(CuentasPrueba.Nota, nota.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Nota), nota.GetProperty("responsable").GetString());
         Assert.Equal(HoraRegistro, nota.GetProperty("registradaEn").GetString());
         var documento = Assert.Single(ModulosFalsos.Documentos[folioReferencia]);
         Assert.Equal(NotaPostoperatoria.TipoDocumento, documento.GetProperty("tipoDocumento").GetString());

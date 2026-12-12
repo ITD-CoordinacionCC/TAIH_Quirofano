@@ -27,7 +27,7 @@ public class BitacoraControllerTest(QuirofanoApiFactory factory) : IClassFixture
 
         Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
         var accion = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.AccionBitacora);
-        Assert.Equal(cuenta, accion.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(cuenta), accion.GetProperty("responsable").GetString());
         Assert.Equal(estado, accion.GetProperty("estadoResultante").GetString());
         Assert.Equal("Turno matutino", accion.GetProperty("observaciones").GetString());
         var registrada = accion.GetProperty("registradaEn").GetDateTime();
@@ -36,7 +36,7 @@ public class BitacoraControllerTest(QuirofanoApiFactory factory) : IClassFixture
         Assert.Equal(tipo, guardada.GetProperty("tipo").GetString());
         Assert.Equal(claveSala, guardada.GetProperty("claveSala").GetString());
         Assert.Equal(inventario, guardada.GetProperty("numeroInventario").GetString());
-        Assert.Equal(cuenta, guardada.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(cuenta), guardada.GetProperty("responsable").GetString());
         if (claveSala is not null)
         {
             Assert.EndsWith($"|{estado}", (await ApiCliente.ConsultarSalasAsync(cliente))[claveSala]);

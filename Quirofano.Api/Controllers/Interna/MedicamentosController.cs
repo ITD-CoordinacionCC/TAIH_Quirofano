@@ -32,7 +32,7 @@ public sealed class MedicamentosController(ISender sender) : ControladorBase(sen
     public async Task<IActionResult> Pedir(
         string folioCirugia, [FromBody] DataRequest<PedirMedicamentosRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new PedirMedicamentosCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new PedirMedicamentosCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.DespachoFarmacia,
             StatusCodes.Status201Created);
 }

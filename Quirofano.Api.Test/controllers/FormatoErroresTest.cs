@@ -48,7 +48,7 @@ public class FormatoErroresTest(QuirofanoApiLimiteGeneralFactory factory) : ICla
     private async Task<(HttpResponseMessage EnController, HttpResponseMessage En429)> ProvocarErroresAsync(
         string clientId, string secreto)
     {
-        using var cliente = await ApiCliente.CrearConTokenAsync(factory, clientId, secreto);
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, clientId);
 
         var enController = await ApiCliente.PedirTokenAsync(cliente, clientId, "secreto-incorrecto");
         for (var intento = 1; intento < QuirofanoApiLimiteGeneralFactory.Limite; intento++)

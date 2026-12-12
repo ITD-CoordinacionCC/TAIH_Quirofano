@@ -46,7 +46,7 @@ public static class Acciones
             new { personalUuid = Guid.Parse("0193a5b0-0000-7000-8000-000000002909"), rol = RolesEquipo.Ayudante }),
         ["ver-verificacion"] = new(CuentasPrueba.EquipoJefe, HttpMethod.Get, Cirugia + "verificacion"),
         ["asignar-encargado"] = new(CuentasPrueba.EquipoJefe, HttpMethod.Put, Cirugia + "verificacion/encargado",
-            new { usuario = CuentasPrueba.VerificacionEnfermeria }),
+            new { personalUuid = TokenSeguridad.Personal(CuentasPrueba.VerificacionEnfermeria) }),
         ["verificar"] = new(CuentasPrueba.VerificacionEnfermeria, HttpMethod.Post, Cirugia + "verificacion",
             new { respuestas = Verificacion.Puntos.Select(punto => new { punto, cumplido = true }) }),
         ["ver-cirugia-segura"] = new(CuentasPrueba.Circulante, HttpMethod.Get, Cirugia + "cirugia-segura"),

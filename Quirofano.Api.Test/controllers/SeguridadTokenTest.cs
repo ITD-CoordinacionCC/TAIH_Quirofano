@@ -72,6 +72,20 @@ public class SeguridadTokenTest(QuirofanoApiFactory factory) : IClassFixture<Qui
         Assert.Equal(rolRegistrado, await RolRegistradoAsync(sujeto));
     }
 
+    /// <summary>Una persona sin personalUuid no entra: no habría a quién poner como responsable.</summary>
+    [Theory]
+    [InlineData(null, HttpStatusCode.Forbidden)]
+    [InlineData("no-es-un-uuid", HttpStatusCode.Forbidden)]
+    [InlineData("0193a5b0-0000-7000-8000-000000007403", HttpStatusCode.OK)]
+    public async Task Persona_SinPersonalUuid_403(string? personalUuid, HttpStatusCode esperado)
+    {
+        using var cliente = Cliente(new TokenSeguridad { PersonalUuid = personalUuid }.Firmar());
+
+        using var respuesta = await cliente.GetAsync(Rutas.Salas);
+
+        Assert.Equal(esperado, respuesta.StatusCode);
+    }
+
     private HttpClient Cliente(string? token)
     {
         var cliente = factory.CreateClient();

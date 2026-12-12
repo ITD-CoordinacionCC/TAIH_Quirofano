@@ -34,7 +34,7 @@ public class ConsumosControllerTest(QuirofanoApiFactory factory) : IClassFixture
         Assert.Equal(tipo, consumo.GetProperty("tipo").GetString());
         Assert.Equal(descripcion?.Trim(), consumo.GetProperty("descripcion").GetString());
         Assert.Equal(cantidad ?? 1, consumo.GetProperty("cantidad").GetInt32());
-        Assert.Equal(CuentasPrueba.Consumos, consumo.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Consumos), consumo.GetProperty("responsable").GetString());
         Assert.Equal("2026-12-10T02:00:00", consumo.GetProperty("registradoEn").GetString());
         var almacen = ModulosFalsos.ConsumosAlmacen.Values.Where(c => c.GetProperty("folioReferencia").GetString() == folio).ToList();
         Assert.Equal(tipo == Consumos.Material, almacen.Count == 1);

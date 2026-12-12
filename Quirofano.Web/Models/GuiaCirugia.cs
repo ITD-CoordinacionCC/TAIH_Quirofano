@@ -81,7 +81,8 @@ public sealed class GuiaCirugia
 
     private static bool Puede(Definicion definicion, FichaCirugiaModel ficha, ClaimsPrincipal usuario) => definicion.Rol is { } rol
         ? usuario.IsInRole(rol)
-        : usuario.Identity!.Name == ficha.Avance.Encargado;
+        : string.Equals(
+            usuario.FindFirst(Constantes.ClaimPersonal)?.Value, ficha.Avance.Encargado, StringComparison.OrdinalIgnoreCase);
 
     private static SituacionPaso Situacion(Definicion definicion, FichaCirugiaModel ficha, Definicion? actual)
     {

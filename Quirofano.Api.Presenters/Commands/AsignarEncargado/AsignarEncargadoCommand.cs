@@ -4,5 +4,5 @@ using Quirofano.Api.Presenters.Resultados;
 
 namespace Quirofano.Api.Presenters.Commands.AsignarEncargado;
 
-/// <summary>QX-06.1: el jefe asigna como encargado de la verificación a una cuenta de enfermería o de anestesiología.</summary>
-public sealed record AsignarEncargadoCommand(string FolioCirugia, string? Usuario) : IRequest<Resultado<EncargadoVerificacionResponse>>;
+/// <summary>QX-06.1: el jefe elige al encargado de la verificación entre los integrantes del equipo.</summary>
+public sealed record AsignarEncargadoCommand(string FolioCirugia, string? PersonalUuid) : IRequest<Resultado<EncargadoVerificacionResponse>>;

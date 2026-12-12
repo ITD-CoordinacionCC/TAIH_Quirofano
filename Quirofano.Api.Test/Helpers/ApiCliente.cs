@@ -161,8 +161,8 @@ public static class ApiCliente
             },
         }));
 
-    public static StringContent CuerpoEncargado(string? usuario) =>
-        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.EncargadoVerificacion, attributes = new { usuario } } }));
+    public static StringContent CuerpoEncargado(string? personalUuid) =>
+        Json(JsonSerializer.Serialize(new { data = new { type = TiposRespuesta.EncargadoVerificacion, attributes = new { personalUuid } } }));
 
     /// <summary>La verificación de la cirugía como la ve el jefe.</summary>
     public static async Task<JsonElement> VerificacionAsync(WebApplicationFactory<Program> factory, string folioCirugia)

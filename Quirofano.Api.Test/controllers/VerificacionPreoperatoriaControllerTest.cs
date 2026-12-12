@@ -20,39 +20,40 @@ public class VerificacionPreoperatoriaControllerTest(QuirofanoApiFactory factory
         using var jefe = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.EquipoJefe);
         Assert.Equal(JsonValueKind.Null, (await ApiCliente.VerificacionAsync(factory, folioCirugia)).GetProperty("encargado").ValueKind);
 
-        using var asignacion = await jefe.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(primero));
-        using var reemplazo = await jefe.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(segundo));
+        using var asignacion = await jefe.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(TokenSeguridad.Personal(primero)));
+        using var reemplazo = await jefe.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(TokenSeguridad.Personal(segundo)));
 
         Assert.Equal(HttpStatusCode.OK, asignacion.StatusCode);
-        Assert.Equal(primero, (await ApiCliente.AtributosAsync(asignacion, TiposRespuesta.EncargadoVerificacion)).GetProperty("encargado").GetString());
+        Assert.Equal(TokenSeguridad.Personal(primero), (await ApiCliente.AtributosAsync(asignacion, TiposRespuesta.EncargadoVerificacion)).GetProperty("encargado").GetString());
         var final = await ApiCliente.AtributosAsync(reemplazo, TiposRespuesta.EncargadoVerificacion);
         Assert.Equal(folioCirugia, final.GetProperty("folioCirugia").GetString());
-        Assert.Equal(segundo, (await ApiCliente.VerificacionAsync(factory, folioCirugia)).GetProperty("encargado").GetString());
+        Assert.Equal(TokenSeguridad.Personal(segundo), (await ApiCliente.VerificacionAsync(factory, folioCirugia)).GetProperty("encargado").GetString());
     }
 
-    /// <summary>QX-06.1: el encargado debe ser una cuenta activa de enfermería o anestesiología, de una cirugía programada.</summary>
+    /// <summary>
+    /// QX-06.1: el encargado debe ser del equipo como anestesiólogo, circulante o instrumentista,
+    /// en una cirugía programada. "otra-persona" no está en el equipo.
+    /// </summary>
     [Theory]
     [InlineData(VerificacionPrueba.EncargadoInvalido, CuentasPrueba.Cirujano, HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
-    [InlineData(VerificacionPrueba.EncargadoInvalido, CuentasPrueba.Inactiva, HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
-    [InlineData(VerificacionPrueba.EncargadoInvalido, CuentasPrueba.NoExiste, HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
-    [InlineData(VerificacionPrueba.EncargadoInvalido, CuentasPrueba.ServicioCe, HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
-    [InlineData(VerificacionPrueba.EncargadoInvalido, CuentasPrueba.ClientIdMuyLargo, HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
+    [InlineData(VerificacionPrueba.EncargadoInvalido, "otra-persona", HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
     [InlineData(VerificacionPrueba.EncargadoInvalido, "", HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
     [InlineData(VerificacionPrueba.EncargadoInvalido, null, HttpStatusCode.BadRequest, CodigosError.EncargadoInvalido)]
     [InlineData(VerificacionPrueba.EnCurso, CuentasPrueba.VerificacionAnestesia, HttpStatusCode.Conflict, CodigosError.EstadoCirugiaInvalido)]
     [InlineData("QX-2026-999999", CuentasPrueba.VerificacionAnestesia, HttpStatusCode.NotFound, CodigosError.CirugiaNoEncontrada)]
     [InlineData("QX-2026-999999-FOLIO-LARGO", CuentasPrueba.VerificacionAnestesia, HttpStatusCode.NotFound, CodigosError.CirugiaNoEncontrada)]
-    public async Task AsignarEncargado_Invalido_SeRechaza(string folioCirugia, string? usuario, HttpStatusCode status, string codigoError)
+    public async Task AsignarEncargado_Invalido_SeRechaza(string folioCirugia, string? persona, HttpStatusCode status, string codigoError)
     {
         using var jefe = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.EquipoJefe);
 
-        using var respuesta = await jefe.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(usuario));
+        using var respuesta = await jefe.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(
+            string.IsNullOrEmpty(persona) ? persona : TokenSeguridad.Personal(persona)));
 
         await ErroresEsperados.AfirmarAsync(respuesta, status, codigoError);
         if (status != HttpStatusCode.NotFound)
         {
             var encargado = (await ApiCliente.VerificacionAsync(factory, folioCirugia)).GetProperty("encargado");
-            Assert.NotEqual(CuentasPrueba.VerificacionAnestesia, encargado.ValueKind == JsonValueKind.String ? encargado.GetString() : null);
+            Assert.NotEqual(TokenSeguridad.Personal(CuentasPrueba.VerificacionAnestesia), encargado.ValueKind == JsonValueKind.String ? encargado.GetString() : null);
         }
     }
 
@@ -71,7 +72,7 @@ public class VerificacionPreoperatoriaControllerTest(QuirofanoApiFactory factory
 
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         var verificacion = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.VerificacionPreoperatoria);
-        Assert.Equal(CuentasPrueba.VerificacionEnfermeria, verificacion.GetProperty("encargado").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.VerificacionEnfermeria), verificacion.GetProperty("encargado").GetString());
         Assert.Equal(Verificacion.Puntos, verificacion.GetProperty("puntos").EnumerateArray().Select(p => p.GetString()!).ToList());
         Assert.Equal(JsonValueKind.Null, verificacion.GetProperty("ultimaVerificacion").ValueKind);
         var antecedentes = verificacion.GetProperty("antecedentes");
@@ -133,7 +134,7 @@ public class VerificacionPreoperatoriaControllerTest(QuirofanoApiFactory factory
         Assert.Equal(Verificacion.Confirmado, verificacion.GetProperty("identidad").GetString());
         Assert.Equal(Verificacion.Confirmado, verificacion.GetProperty("resumenClinico").GetString());
         Assert.All(verificacion.GetProperty("puntos").EnumerateArray(), punto => Assert.True(punto.GetProperty("cumplido").GetBoolean()));
-        Assert.Equal(CuentasPrueba.VerificacionEnfermeria, verificacion.GetProperty("responsable").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.VerificacionEnfermeria), verificacion.GetProperty("responsable").GetString());
         Assert.Equal(HoraRegistro, verificacion.GetProperty("registradaEn").GetString());
         Assert.Equal(ModulosFalsos.NombrePaciente,
             resultado.GetProperty("antecedentes").GetProperty("identidad").GetProperty("paciente").GetProperty("nombreCompleto").GetString());
@@ -272,7 +273,7 @@ public class VerificacionPreoperatoriaControllerTest(QuirofanoApiFactory factory
 
         using var consulta = await cliente.GetAsync(Rutas.Verificacion(folio));
         // Al jefe sí se le permite asignar, pero a una cuenta que no puede ser encargada: nada cambia.
-        using var asignacion = await cliente.PutAsync(Rutas.Encargado(folio), ApiCliente.CuerpoEncargado(CuentasPrueba.Cirujano));
+        using var asignacion = await cliente.PutAsync(Rutas.Encargado(folio), ApiCliente.CuerpoEncargado(TokenSeguridad.Personal(CuentasPrueba.Cirujano)));
         using var registro = await cliente.PostAsync(Rutas.Verificacion(folio), ApiCliente.CuerpoVerificacion(""));
 
         foreach (var (respuesta, prohibida) in new List<(HttpResponseMessage, bool)>
@@ -296,7 +297,7 @@ public class VerificacionPreoperatoriaControllerTest(QuirofanoApiFactory factory
         using var cliente = factory.CreateClient();
 
         using var consulta = await cliente.GetAsync(Rutas.Verificacion(folioCirugia));
-        using var asignacion = await cliente.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(CuentasPrueba.VerificacionAnestesia));
+        using var asignacion = await cliente.PutAsync(Rutas.Encargado(folioCirugia), ApiCliente.CuerpoEncargado(TokenSeguridad.Personal(CuentasPrueba.VerificacionAnestesia)));
         using var registro = await cliente.PostAsync(Rutas.Verificacion(folioCirugia), ApiCliente.CuerpoVerificacion(""));
 
         foreach (var respuesta in new List<HttpResponseMessage> { consulta, asignacion, registro })

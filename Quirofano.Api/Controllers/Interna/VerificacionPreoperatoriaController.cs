@@ -41,7 +41,7 @@ public sealed class VerificacionPreoperatoriaController(ISender sender) : Contro
     public async Task<IActionResult> AsignarEncargado(
         string folioCirugia, [FromBody] DataRequest<AsignarEncargadoRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new AsignarEncargadoCommand(folioCirugia, peticion.Data.Attributes.Usuario), cancelacion),
+            await Sender.Send(new AsignarEncargadoCommand(folioCirugia, peticion.Data.Attributes.PersonalUuid), cancelacion),
             TiposRespuesta.EncargadoVerificacion);
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed class VerificacionPreoperatoriaController(ISender sender) : Contro
         string folioCirugia, [FromBody] DataRequest<RegistrarVerificacionRequest> peticion, CancellationToken cancelacion) =>
         Responder(
             await Sender.Send(
-                new RegistrarVerificacionCommand(folioCirugia, peticion.Data.Attributes.Respuestas, User.Identity!.Name!), cancelacion),
+                new RegistrarVerificacionCommand(folioCirugia, peticion.Data.Attributes.Respuestas, User.PersonalUuid()), cancelacion),
             TiposRespuesta.VerificacionPreoperatoria,
             StatusCodes.Status201Created);
 }

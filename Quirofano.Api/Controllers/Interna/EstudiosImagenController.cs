@@ -39,7 +39,7 @@ public sealed class EstudiosImagenController(ISender sender) : ControladorBase(s
     public async Task<IActionResult> Pedir(
         string folioCirugia, [FromBody] DataRequest<PedirEstudioImagenRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new PedirEstudioImagenCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new PedirEstudioImagenCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.EstudioImagen,
             StatusCodes.Status201Created);
 

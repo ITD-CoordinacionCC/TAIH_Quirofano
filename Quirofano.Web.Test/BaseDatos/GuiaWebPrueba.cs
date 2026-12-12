@@ -1,3 +1,5 @@
+using Quirofano.Api.Test.Helpers;
+
 namespace Quirofano.Web.Test.BaseDatos;
 
 /// <summary>Una cirugía por cada estado y avance, para la guía del siguiente paso y la ficha (QX-19).</summary>
@@ -24,7 +26,7 @@ public static class GuiaWebPrueba
     private const string MotivoNoApta =
         "Verificación preoperatoria no apta. Puntos no cumplidos: ALERGIAS_REVISADAS, AYUNO_CUMPLIDO.";
 
-    public const string Sql = $"""
+    public static readonly string Sql = $"""
         INSERT INTO salas (clave_sala, nombre, tipo, estado) VALUES ('{Sala}', 'Sala web de la guía', 'GENERAL', 'DISPONIBLE');
         CREATE TEMPORARY TABLE guia (folio text, estado text, dia int, equipo boolean, encargado boolean, apta boolean, fases int);
         INSERT INTO guia VALUES
@@ -52,7 +54,7 @@ public static class GuiaWebPrueba
             encargado_verificacion, motivo_cancelacion)
         SELECT g.folio, sa.id, g.estado, so.id, timestamp '2027-03-01 08:00' + g.dia * interval '1 day',
                timestamp '2027-03-01 09:00' + g.dia * interval '1 day',
-               CASE WHEN g.encargado THEN '{CuentasWebPrueba.Circulante}' END,
+               CASE WHEN g.encargado THEN '{TokenSeguridad.Personal(CuentasWebPrueba.Circulante)}' END,
                CASE WHEN g.estado = 'CANCELADA' THEN 'DECISION_MEDICA' END
         FROM guia g
         JOIN salas sa ON sa.clave_sala = '{Sala}'
@@ -63,7 +65,7 @@ public static class GuiaWebPrueba
         CROSS JOIN (VALUES ('CIRUJANO'), ('ANESTESIOLOGO'), ('CIRCULANTE')) AS r (rol)
         WHERE g.equipo;
         INSERT INTO verificaciones_preoperatorias (cirugia_id, resultado, identidad, resumen_clinico, sangre, responsable, registrada_en)
-        SELECT c.id, 'APTA', 'CONFIRMADO', 'CONFIRMADO', 'NO_REQUERIDO', '{CuentasWebPrueba.Circulante}', '2027-03-01T07:00:00'
+        SELECT c.id, 'APTA', 'CONFIRMADO', 'CONFIRMADO', 'NO_REQUERIDO', '{TokenSeguridad.Personal(CuentasWebPrueba.Circulante)}', '2027-03-01T07:00:00'
         FROM guia g JOIN cirugias c ON c.folio = g.folio WHERE g.apta;
         INSERT INTO fases_cirugia_segura (cirugia_id, fase, responsable, registrada_en)
         SELECT c.id, f.fase, 'circulante', '2027-03-01T07:30:00'

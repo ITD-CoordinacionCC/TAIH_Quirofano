@@ -39,7 +39,7 @@ public sealed class EntregaController(ISender sender) : ControladorBase(sender)
     public async Task<IActionResult> Entregar(
         string folioCirugia, [FromBody] DataRequest<EntregarPacienteRequest> peticion, CancellationToken cancelacion) =>
         Responder(
-            await Sender.Send(new EntregarPacienteCommand(folioCirugia, peticion.Data.Attributes, User.Identity!.Name!), cancelacion),
+            await Sender.Send(new EntregarPacienteCommand(folioCirugia, peticion.Data.Attributes, User.PersonalUuid()), cancelacion),
             TiposRespuesta.EntregaRecuperacion,
             StatusCodes.Status201Created);
 }

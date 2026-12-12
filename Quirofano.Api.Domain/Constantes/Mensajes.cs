@@ -102,9 +102,8 @@ public static class Mensajes
 
     public const string TrabajoSocialNoDisponible = "Trabajo Social no respondió; no se asignó a la persona. Intenta más tarde.";
 
-    /// <summary>{0}: el usuario.</summary>
     public const string EncargadoInvalido =
-        "El usuario {0} no es una cuenta activa de enfermería quirúrgica o de anestesiología.";
+        "El encargado debe ser del equipo de la cirugía como anestesiólogo, circulante o instrumentista.";
 
     /// <summary>{0}: el folio de la cirugía.</summary>
     public const string EncargadoNoAsignado = "La cirugía {0} no tiene encargado de la verificación preoperatoria.";

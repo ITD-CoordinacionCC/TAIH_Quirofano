@@ -25,12 +25,12 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.Contains("sin asignar", await WebCliente.LeerPaginaAsync(cliente, Rutas.VerificacionDe(folio)));
 
         using var respuesta = await WebCliente.EnviarFormularioAsync(
-            cliente, Rutas.VerificacionDe(folio), Rutas.AsignarEncargado, Encargado(folio, usuario));
+            cliente, Rutas.VerificacionDe(folio), Rutas.AsignarEncargado, Encargado(folio, TokenSeguridad.Personal(usuario)));
 
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var html = await WebCliente.LeerPaginaAsync(cliente, respuesta.Headers.Location!.OriginalString);
-        Assert.Contains($"Se asignó a {usuario} como encargado de la verificación de {folio}.", html);
-        Assert.Contains($"Encargado: <strong>{usuario}</strong>", html);
+        Assert.Contains($"Se asignó el encargado de la verificación de {folio}.", html);
+        Assert.Contains($"Encargado: <strong>{VerificacionWebPrueba.NombreCirculante}</strong>", html);
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var html = await WebCliente.LeerPaginaAsync(cliente, respuesta.Headers.Location!.OriginalString);
         Assert.Contains($"Verificación de {folio}: {resultado}. La cirugía quedó {estado}.", html);
-        Assert.Contains($"Última verificación: <strong>{resultado}</strong>, por {CuentasWebPrueba.Circulante} el 2026-12-10 02:00.", html);
+        Assert.Contains($"Última verificación: <strong>{resultado}</strong>, por {TokenSeguridad.Personal(CuentasWebPrueba.Circulante)} el 2026-12-10 02:00.", html);
         Assert.DoesNotContain("handler=Verificar", html);
         var siguiente = resultado == "APTA"
             ? $"href=\"/Cirugias/CirugiaSegura?folio={folio}\">Siguiente paso: Fase de entrada</a>"
@@ -70,8 +70,8 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
 
     /// <summary>QX-06.1 y QX-06.9: un encargado inválido o puntos sin contestar muestran el error y no cambian nada.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "Encargado", "prueba-web-no-existe", "no es una cuenta activa de enfermería quirúrgica o de anestesiología.")]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "Encargado", "", "El usuario del encargado es obligatorio.")]
+    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "Encargado", "0193a5b0-0000-7000-8000-000000007499", "El encargado debe ser del equipo de la cirugía")]
+    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, "Encargado", "", "Elige al encargado.")]
     [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "Verificar", "1", "SITIO_QUIRURGICO_MARCADO")]
     [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, "Verificar", "", "Falta la cirugía.")]
     public async Task Formulario_Rechazado_MuestraElError(string usuario, string secreto, string accion, string valor, string mensajeEsperado)
@@ -88,7 +88,7 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         Assert.Contains(mensajeEsperado, await WebCliente.LeerAsync(respuesta));
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.VerificacionDe(folio));
-        Assert.Contains($"Encargado: <strong>{CuentasWebPrueba.Circulante}</strong>", html);
+        Assert.Contains($"Encargado: <strong>{VerificacionWebPrueba.NombreCirculante}</strong>", html);
         Assert.DoesNotContain("Última verificación", html);
     }
 
@@ -119,7 +119,7 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
         var folio = VerificacionWebPrueba.SinCambios;
 
         using var respuesta = await WebCliente.EnviarFormularioAsync(
-            cliente, Rutas.VerificacionDe(folio), Rutas.AsignarEncargado, Encargado(folio, CuentasWebPrueba.Circulante));
+            cliente, Rutas.VerificacionDe(folio), Rutas.AsignarEncargado, Encargado(folio, TokenSeguridad.Personal(CuentasWebPrueba.Circulante)));
 
         Assert.Contains("Tu rol no tiene permiso para esta acción.", await WebCliente.LeerAsync(respuesta));
     }
@@ -150,7 +150,7 @@ public class VerificacionPageTest(QuirofanoWebFactory factory) : IClassFixture<Q
     private static Dictionary<string, string> Encargado(string folio, string usuario) => new()
     {
         ["Encargado.FolioCirugia"] = folio,
-        ["Encargado.Usuario"] = usuario,
+        ["Encargado.PersonalUuid"] = usuario,
     };
 
     /// <summary>Los primeros <paramref name="contestados"/> puntos, con Sí salvo el no cumplido.</summary>

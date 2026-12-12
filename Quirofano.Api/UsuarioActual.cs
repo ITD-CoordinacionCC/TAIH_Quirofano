@@ -13,6 +13,15 @@ public static class UsuarioActual
     public static string? ModuloEntre(this ClaimsPrincipal usuario, IReadOnlyCollection<string> aceptados) =>
         usuario.FindAll(Claims.Modulo).Select(claim => claim.Value).FirstOrDefault(aceptados.Contains);
 
+    /// <summary>
+    /// Quien registra, como lo conocen los demás módulos. Las políticas de personas ya
+    /// garantizan que venga.
+    /// </summary>
+    public static string PersonalUuid(this ClaimsPrincipal usuario) => usuario.FindFirst(Claims.PersonalUuid)!.Value;
+
+    public static bool TienePersonalUuid(this ClaimsPrincipal usuario) =>
+        Guid.TryParse(usuario.FindFirst(Claims.PersonalUuid)?.Value, out _);
+
     /// <summary>El rol de Quirófano o el de servicio; si no trae ninguno, el primero que traiga.</summary>
     public static string? RolPropio(this ClaimsPrincipal usuario)
     {

@@ -1,3 +1,4 @@
+using Quirofano.Api.Test.Helpers;
 using System.Net;
 using Quirofano.Web.Test.BaseDatos;
 using Quirofano.Web.Test.config;
@@ -28,7 +29,7 @@ public class EntregaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirof
         Assert.Contains($"El paciente de la cirugía {folio} se entregó a Piso con el ingreso PH-ING-", html);
         Assert.Contains($"<dd class=\"col-sm-8\">PH-RC-{folio}</dd>", html);
         Assert.Contains($"<dd class=\"col-sm-8\">{tipoAnestesia}</dd>", html);
-        Assert.Contains($"2026-12-10 02:00 · {CuentasWebPrueba.Circulante}", html);
+        Assert.Contains($"2026-12-10 02:00 · {TokenSeguridad.Personal(CuentasWebPrueba.Circulante)}", html);
         Assert.DoesNotContain("Entregar a Piso", html);
     }
 

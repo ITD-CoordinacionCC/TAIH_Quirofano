@@ -15,12 +15,11 @@ public class LimiteGeneralTest(QuirofanoApiLimiteGeneralFactory factory) : IClas
     /// consumen los usuarios autenticados.
     /// </summary>
     [Theory]
-    [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.SecretoCirujano, CuentasPrueba.Farmacia, CuentasPrueba.SecretoFarmacia)]
-    public async Task General_UnUsuarioSuperaElLimite_ElOtroYLaIpSiguen(
-        string usuarioAgotado, string secretoAgotado, string usuarioOtro, string secretoOtro)
+    [InlineData(CuentasPrueba.Cirujano, CuentasPrueba.Farmacia)]
+    public async Task General_UnUsuarioSuperaElLimite_ElOtroYLaIpSiguen(string usuarioAgotado, string usuarioOtro)
     {
-        using var agotado = await ApiCliente.CrearConTokenAsync(factory, usuarioAgotado, secretoAgotado);
-        using var otro = await ApiCliente.CrearConTokenAsync(factory, usuarioOtro, secretoOtro);
+        using var agotado = await ApiCliente.CrearConTokenAsync(factory, usuarioAgotado);
+        using var otro = await ApiCliente.CrearConTokenAsync(factory, usuarioOtro);
         using var anonimo = factory.CreateClient();
         for (var intento = 0; intento < QuirofanoApiLimiteGeneralFactory.Limite; intento++)
         {
@@ -30,12 +29,16 @@ public class LimiteGeneralTest(QuirofanoApiLimiteGeneralFactory factory) : IClas
 
         using var rechazada = await agotado.GetAsync(Rutas.InternaSinEndpoint);
         using var delOtro = await otro.GetAsync(Rutas.InternaSinEndpoint);
-        using var sinToken = await anonimo.GetAsync(Rutas.InternaSinEndpoint);
+        for (var intento = 0; intento < QuirofanoApiLimiteGeneralFactory.Limite; intento++)
+        {
+            using var sinToken = await anonimo.GetAsync(Rutas.InternaSinEndpoint);
+            Assert.Equal(HttpStatusCode.Unauthorized, sinToken.StatusCode);
+        }
+
         using var sinTokenExcedido = await anonimo.GetAsync(Rutas.InternaSinEndpoint);
 
         await ErroresEsperados.AfirmarAsync(rechazada, HttpStatusCode.TooManyRequests, CodigosError.DemasiadasPeticiones);
         Assert.Equal(HttpStatusCode.NotFound, delOtro.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, sinToken.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, sinTokenExcedido.StatusCode);
     }
 }

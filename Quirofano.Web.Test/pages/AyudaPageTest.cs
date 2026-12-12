@@ -10,7 +10,7 @@ public class AyudaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
 {
     [Theory]
     [InlineData(Rutas.Equipo + "?folio=" + RecorridoWebPrueba.DeHoy, "El UUID que Trabajo Social le dio a la persona, como ")]
-    [InlineData(Rutas.Verificacion + "?folio=" + RecorridoWebPrueba.DeHoy, "Usuario de la enfermera o del anestesiólogo, como qx-enfermeria-01.")]
+    [InlineData(Rutas.Verificacion + "?folio=" + RecorridoWebPrueba.DeHoy, "Anestesiólogo, circulante o instrumentista del equipo de esta cirugía.")]
     [InlineData(Rutas.Reposicion, "Ejemplo: ALM-GASA-10X10, 200, PIEZA.")]
     [InlineData(Rutas.Bitacora, "El número de la etiqueta del equipo, como INV-ALM-000001.")]
     [InlineData(Rutas.Acceso, "Como SALA-02.")]
