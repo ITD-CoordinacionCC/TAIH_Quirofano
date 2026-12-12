@@ -1,0 +1,18 @@
+@page
+@model SesionModel
+@{
+    ViewData["Title"] = "Inicio de sesión";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-8 col-md-6">
+        <h1 class="h3 mb-3">Inicio de sesión</h1>
+        <div class="alert alert-warning" role="alert">
+            No se pudo entrar al quirófano. Puede que tu cuenta no tenga un rol de quirófano o que
+            Seguridad Informática no haya respondido.
+        </div>
+        <form method="post" asp-page-handler="Salir">
+            <button type="submit" class="btn btn-primary">Cerrar sesión y entrar con otra cuenta</button>
+        </form>
+    </div>
+</div>

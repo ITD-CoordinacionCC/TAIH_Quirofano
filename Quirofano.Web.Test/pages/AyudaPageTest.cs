@@ -41,17 +41,4 @@ public class AyudaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
         Assert.Contains("data-valmsg-summary", html);
         Assert.Contains($"<li>{error}</li>", html);
     }
-
-    /// <summary>La pantalla de inicio de sesión tampoco muestra una lista vacía.</summary>
-    [Theory]
-    [InlineData(Rutas.Login, "como qx-enfermeria-01.")]
-    public async Task Login_ExplicaElUsuario_SinListaDeErroresVacia(string ruta, string ayuda)
-    {
-        using var cliente = factory.CrearCliente();
-
-        var html = await WebCliente.LeerPaginaAsync(cliente, ruta);
-
-        Assert.Contains(ayuda, html);
-        Assert.DoesNotContain("data-valmsg-summary", html);
-    }
 }

@@ -23,7 +23,7 @@ public class SesionHttpTest(QuirofanoWebHttpFactory factory) : IClassFixture<Qui
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var cookie = WebCliente.CookieDeSesion(respuesta)!.ToLowerInvariant();
         Assert.Contains("httponly", cookie);
-        Assert.Contains("samesite=strict", cookie);
+        Assert.Contains("samesite=lax", cookie);
         Assert.Equal(esperaSecure, cookie.Contains("; secure", StringComparison.Ordinal));
         using var inicio = await cliente.GetAsync(Rutas.Inicio);
         Assert.Equal(HttpStatusCode.OK, inicio.StatusCode);

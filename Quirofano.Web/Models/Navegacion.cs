@@ -112,6 +112,10 @@ public static class Navegacion
     public static readonly List<PaginaMenu> Recorrido =
         [Solicitudes, Equipo, Verificacion, Medicamentos, CirugiaSegura, Imagen, Sangre, Anestesia, Consumos, Incidencias, Nota, Entrega];
 
+    /// <summary>Todos los roles de la sesión, con su nombre.</summary>
+    public static string NombreRoles(ClaimsPrincipal usuario) =>
+        string.Join(", ", usuario.FindAll(Constantes.ClaimRol).Select(claim => NombreRol(claim.Value)));
+
     public static string NombreRol(string rol) => NombresRol.GetValueOrDefault(rol, rol);
 
     /// <summary>El menú de la sesión: solo las páginas que su rol puede usar y las etapas que no quedan vacías.</summary>

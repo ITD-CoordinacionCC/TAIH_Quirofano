@@ -8,7 +8,6 @@ namespace Quirofano.Web.Test.pages;
 public class SeguridadPageTest(QuirofanoWebFactory factory) : IClassFixture<QuirofanoWebFactory>
 {
     [Theory]
-    [InlineData(Rutas.Login)]
     [InlineData(Rutas.Salir)]
     public async Task Formulario_SinTokenAntifalsificacion_Responde400(string ruta)
     {
@@ -25,19 +24,7 @@ public class SeguridadPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
     }
 
     [Theory]
-    [InlineData(Rutas.Inicio, Rutas.LoginConRegreso)]
-    public async Task Pagina_SinSesion_RedirigeALogin(string ruta, string loginEsperado)
-    {
-        using var cliente = factory.CrearCliente();
-
-        using var respuesta = await cliente.GetAsync(ruta);
-
-        Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
-        Assert.EndsWith(loginEsperado, respuesta.Headers.Location!.OriginalString);
-    }
-
-    [Theory]
-    [InlineData(Rutas.Login)]
+    [InlineData(Rutas.Sesion)]
     [InlineData(Rutas.Error)]
     public async Task Pagina_Anonima_EnviaEncabezadosDeSeguridad(string ruta)
     {
@@ -49,6 +36,7 @@ public class SeguridadPageTest(QuirofanoWebFactory factory) : IClassFixture<Quir
         var politica = string.Join(';', respuesta.Headers.GetValues("Content-Security-Policy"));
         Assert.Contains("default-src 'self'", politica);
         Assert.Contains("frame-ancestors 'none'", politica);
+        Assert.Contains($"form-action 'self' {SeguridadWebFalsa.Url};", politica);
         Assert.Equal("nosniff", respuesta.Headers.GetValues("X-Content-Type-Options").Single());
     }
 }

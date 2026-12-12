@@ -35,8 +35,8 @@
                                 </li>
                             }
                         </ul>
-                        <form method="post" asp-page="/Login" asp-page-handler="Salir" class="d-flex align-items-center gap-2">
-                            <span class="navbar-text small">@User.Identity.Name · <strong>@Navegacion.NombreRol(User.FindFirst(Constantes.ClaimRol)!.Value)</strong></span>
+                        <form method="post" asp-page="/Sesion" asp-page-handler="Salir" class="d-flex align-items-center gap-2">
+                            <span class="navbar-text small">@User.Identity.Name · <strong>@Navegacion.NombreRoles(User)</strong></span>
                             <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
                         </form>
                     </div>

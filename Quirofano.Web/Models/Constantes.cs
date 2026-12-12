@@ -3,7 +3,6 @@ namespace Quirofano.Web.Models;
 public static class Constantes
 {
     public const string RutaSalud = "/salud";
-    public const string RutaToken = "api/auth/token";
     public const string RutaSalas = "api/interna/salas";
     public const string PaginaSalas = "/Salas/Index";
     public const string PaginaError = "/Error";
@@ -130,13 +129,15 @@ public static class Constantes
     public static readonly List<string> RolesEquipo =
         ["CIRUJANO", "AYUDANTE", "ANESTESIOLOGO", "INSTRUMENTISTA", "CIRCULANTE", "RESIDENTE", "PERFUSIONISTA"];
     public const string ServicioNoDisponible = "No se pudo completar la operación en este momento. Intenta más tarde.";
-    public const string PaginaLogin = "/Login";
+    public const string PaginaSesion = "/Sesion";
     public const string PaginaInicio = "/Index";
     public const string RutaInicio = "/";
     public const string CookieSesion = "qx_sesion";
     public const string CookieAntifalsificacion = "qx_antifalsificacion";
     public const string NombreTokenApi = "access_token";
     public const string ClaimUsuario = "sub";
+    public const string ClaimNombre = "preferred_username";
+    public const string ClaimPersonal = "personalUuid";
     public const string ClaimRol = "rol";
     public const string PrefijoRolPersonal = "QX_";
 }

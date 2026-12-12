@@ -4,9 +4,8 @@ public static class Rutas
 {
     public const string Salud = "/salud";
     public const string Inicio = "/";
-    public const string Login = "/Login";
-    public const string LoginConRegreso = "/Login?ReturnUrl=%2F";
-    public const string Salir = "/Login?handler=Salir";
+    public const string Sesion = "/Sesion";
+    public const string Salir = "/Sesion?handler=Salir";
     public const string Error = "/Error";
     public const string Salas = "/Salas";
     public const string Registrar = "/Salas?handler=Registrar";

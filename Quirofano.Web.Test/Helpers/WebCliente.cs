@@ -15,17 +15,9 @@ public static partial class WebCliente
         return WebUtility.HtmlDecode(TokenAntifalsificacion().Match(html).Groups[1].Value);
     }
 
-    public static async Task<HttpResponseMessage> IniciarSesionAsync(
-        HttpClient cliente, string usuario, string contrasena, string ruta = Rutas.Login)
-    {
-        var token = await ObtenerTokenAntifalsificacionAsync(cliente, Rutas.Login);
-        return await cliente.PostAsync(ruta, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["Usuario"] = usuario,
-            ["Contrasena"] = contrasena,
-            [CampoAntifalsificacion] = token,
-        }));
-    }
+    /// <summary>Entra con el esquema de prueba que sustituye al inicio de sesión de Seguridad.</summary>
+    public static Task<HttpResponseMessage> IniciarSesionAsync(HttpClient cliente, string usuario, string contrasena) =>
+        cliente.GetAsync($"{EsquemaPrueba.Ruta}?usuario={Uri.EscapeDataString(usuario)}");
 
     public static async Task<HttpResponseMessage> CerrarSesionAsync(HttpClient cliente)
     {

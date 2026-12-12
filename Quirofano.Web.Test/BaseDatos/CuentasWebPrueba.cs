@@ -27,6 +27,22 @@ public static class CuentasWebPrueba
     public const string Servicio = "prueba-web-servicio";
     public const string SecretoServicio = "secreto-de-prueba-web-servicio";
 
+    /// <summary>El rol y el módulo de cada usuario en Seguridad.</summary>
+    public static readonly Dictionary<string, (string Rol, string Modulo)> Roles = new()
+    {
+        [Jefe] = ("QX_JEFE", "QX"),
+        [Cirujano] = ("QX_CIRUJANO", "QX"),
+        [Limpieza] = ("QX_LIMPIEZA", "QX"),
+        [Circulante] = ("QX_ENFERMERIA", "QX"),
+        [Anestesia] = ("QX_ANESTESIOLOGO", "QX"),
+        [Nota] = ("QX_CIRUJANO", "QX"),
+        [ProgramacionJefe] = ("QX_JEFE", "QX"),
+        [Sangre] = ("QX_ANESTESIOLOGO", "QX"),
+        [Imagen] = ("QX_CIRUJANO", "QX"),
+        [Consumos] = ("QX_ENFERMERIA", "QX"),
+        [Servicio] = ("SERVICIO", "CE"),
+    };
+
     public const string Sql = $"""
         INSERT INTO cuentas (client_id, secret_hash, rol, modulo) VALUES
             ('{Jefe}', crypt('{SecretoJefe}', gen_salt('bf', 4)), 'QX_JEFE', NULL),
