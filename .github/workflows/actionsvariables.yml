@@ -103,27 +103,25 @@ jobs:
           QX_URL_ALMACEN: ${{ vars.QX_URL_ALMACEN }}
           QX_URL_PISO: ${{ vars.QX_URL_PISO }}
           QX_URL_IMAGENOLOGIA: ${{ vars.QX_URL_IMAGENOLOGIA }}
-          QX_MODULOS_LLAVE_COMUN: ${{ vars.QX_MODULOS_LLAVE_COMUN }}
-          QX_MODULOS_DESTINO_LLAVE_COMUN: ${{ vars.QX_MODULOS_DESTINO_LLAVE_COMUN }}
-          QX_PROGRAMA_SIN_TOKEN: ${{ vars.QX_PROGRAMA_SIN_TOKEN }}
+          QX_SEGURIDAD_URL: ${{ vars.QX_SEGURIDAD_URL }}
+          QX_SEGURIDAD_CLIENT_ID: ${{ vars.QX_SEGURIDAD_CLIENT_ID }}
+          QX_SEGURIDAD_REQUIERE_HTTPS: ${{ vars.QX_SEGURIDAD_REQUIERE_HTTPS }}
           QX_DB_USUARIO: ${{ secrets.QX_DB_USUARIO }}
           QX_DB_PASSWORD: ${{ secrets.QX_DB_PASSWORD }}
           REPLICACION_USUARIO: ${{ secrets.REPLICACION_USUARIO }}
           REPLICACION_PASSWORD: ${{ secrets.REPLICACION_PASSWORD }}
           QX_DB_API_USUARIO: ${{ secrets.QX_DB_API_USUARIO }}
           QX_DB_API_PASSWORD: ${{ secrets.QX_DB_API_PASSWORD }}
-          QX_JWT_LLAVE: ${{ secrets.QX_JWT_LLAVE }}
-          QX_LLAVE_SERVICIO: ${{ secrets.QX_LLAVE_SERVICIO }}
-          QX_LLAVE_COMUN: ${{ secrets.QX_LLAVE_COMUN }}
+          QX_SEGURIDAD_CLIENT_SECRET: ${{ secrets.QX_SEGURIDAD_CLIENT_SECRET }}
         run: |
           umask 077
           : > paquete/.env
           for nombre in COMPOSE_PROFILES QX_API_PUERTO QX_WEB_PUERTO QX_WEB_COOKIE_SOLO_HTTPS \
               QX_DB_PRINCIPAL_PUERTO QX_DB_REPLICA_PUERTO QX_DB_NOMBRE QX_URL_EXPEDIENTE QX_URL_TRABAJO_SOCIAL \
               QX_URL_BANCO_SANGRE QX_URL_FARMACIA QX_URL_ALMACEN QX_URL_PISO QX_URL_IMAGENOLOGIA \
-              QX_MODULOS_LLAVE_COMUN QX_MODULOS_DESTINO_LLAVE_COMUN QX_PROGRAMA_SIN_TOKEN \
+              QX_SEGURIDAD_URL QX_SEGURIDAD_CLIENT_ID QX_SEGURIDAD_REQUIERE_HTTPS \
               QX_DB_USUARIO QX_DB_PASSWORD REPLICACION_USUARIO REPLICACION_PASSWORD \
-              QX_DB_API_USUARIO QX_DB_API_PASSWORD QX_JWT_LLAVE QX_LLAVE_SERVICIO QX_LLAVE_COMUN; do
+              QX_DB_API_USUARIO QX_DB_API_PASSWORD QX_SEGURIDAD_CLIENT_SECRET; do
             valor="${!nombre}"
             if [[ "$valor" == *"'"* || "$valor" == *$'\n'* ]]; then
               echo "::error::$nombre no puede tener comillas simples ni saltos de línea."
