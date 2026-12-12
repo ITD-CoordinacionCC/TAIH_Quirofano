@@ -9,8 +9,8 @@ public enum SituacionPaso
     Pendiente,
 }
 
-/// <summary>Un paso de la cirugía: quién lo hace, si el usuario de la sesión puede y cómo va.</summary>
-public sealed record PasoCirugia(string Nombre, PaginaMenu Pagina, string Quien, bool Puede, SituacionPaso Situacion);
+/// <summary>Un paso de la cirugía: si el usuario de la sesión puede hacerlo y cómo va.</summary>
+public sealed record PasoCirugia(string Nombre, PaginaMenu Pagina, bool Puede, SituacionPaso Situacion);
 
 /// <summary>
 /// Lo que sigue en una cirugía según su estado y lo que le falta, para el usuario de la sesión.
@@ -58,7 +58,7 @@ public sealed class GuiaCirugia
         Ficha = ficha;
         var actual = Definiciones.Find(d => d.Estado == ficha.Estado && !d.Hecho(ficha));
         Pasos = Definiciones.ConvertAll(d => new PasoCirugia(
-            d.Nombre, d.Pagina, Quien(d, ficha), Puede(d, ficha, usuario), Situacion(d, ficha, actual)));
+            d.Nombre, d.Pagina, Puede(d, ficha, usuario), Situacion(d, ficha, actual)));
         Opcionales = Opciones.Where(o => o.Pagina.Permite(usuario) && o.Disponible(ficha)).Select(o => o.Pagina).ToList();
     }
 
@@ -78,10 +78,6 @@ public sealed class GuiaCirugia
 
     private static Definicion Fase(string nombre, string estado, string fase) =>
         new(nombre, estado, Navegacion.CirugiaSegura, Constantes.RolEnfermeria, f => f.Avance.Fases.Contains(fase));
-
-    private static string Quien(Definicion definicion, FichaCirugiaModel ficha) => definicion.Rol is { } rol
-        ? Navegacion.NombreRol(rol)
-        : $"El encargado de la verificación{(ficha.Avance.Encargado is { } encargado ? $" ({encargado})" : string.Empty)}";
 
     private static bool Puede(Definicion definicion, FichaCirugiaModel ficha, ClaimsPrincipal usuario) => definicion.Rol is { } rol
         ? usuario.IsInRole(rol)

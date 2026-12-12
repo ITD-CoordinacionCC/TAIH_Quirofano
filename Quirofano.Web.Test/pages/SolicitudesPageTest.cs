@@ -77,7 +77,7 @@ public class SolicitudesPageTest(QuirofanoWebFactory factory) : IClassFixture<Qu
         var html = await WebCliente.LeerPaginaAsync(cliente, respuesta.Headers.Location!.OriginalString);
         Assert.Contains("Se programó la cirugía QX-2026-", html);
         Assert.Contains(mensajeEsperado, html);
-        Assert.Contains("Sigue: Asignar el equipo. Lo hace Jefe de quirófano.", html);
+        Assert.Contains("Sigue: Asignar el equipo.</div>", html);
         Assert.Matches("href=\"/Cirugias/Ficha\\?folio=QX-2026-[0-9]{6}\">Ver la ficha de la cirugía</a>", html);
         Assert.DoesNotContain($"{folio} ·", html);
     }

@@ -35,7 +35,6 @@
             <li class="list-group-item">
                 <span class="fw-semibold">@paso.Nombre</span>
                 <span class="badge text-bg-@(FichaModel.Color(paso.Situacion)) ms-2">@paso.Situacion</span>
-                <span class="small text-body-secondary ms-2">Lo hace: @paso.Quien.</span>
                 @if (paso.Pagina.Permite(User))
                 {
                     <a class="small ms-2" asp-page="@paso.Pagina.Pagina" asp-route-folio="@ficha.FolioCirugia">Abrir @paso.Pagina.Titulo</a>

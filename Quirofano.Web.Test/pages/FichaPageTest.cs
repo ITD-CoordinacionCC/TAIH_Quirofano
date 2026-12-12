@@ -32,19 +32,21 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
         Assert.DoesNotContain("Sigue: ", html);
     }
 
-    /// <summary>Si el paso es de otro, no hay botón: solo se dice qué sigue y quién lo hace.</summary>
+    /// <summary>Si el paso es de otro, no hay botón: solo se dice qué sigue, sin quién lo hace ni la cuenta del encargado.</summary>
     [Theory]
-    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinEquipo, "Asignar el equipo. Lo hace Jefe de quirófano.")]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.PorVerificar, "Verificación preoperatoria. Lo hace El encargado de la verificación (prueba-web-circulante).")]
-    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.SinEntrada, "Fase de entrada. Lo hace Enfermería quirúrgica.")]
-    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.SinNota, "Nota postoperatoria. Lo hace Cirujano.")]
-    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, GuiaWebPrueba.SinEntrega, "Entrega a recuperación. Lo hace Enfermería quirúrgica.")]
-    public async Task SiguientePaso_DeOtroRol_SoloAvisa(string usuario, string secreto, string folio, string aviso)
+    [InlineData(CuentasWebPrueba.Circulante, CuentasWebPrueba.SecretoCirculante, GuiaWebPrueba.SinEquipo, "Asignar el equipo")]
+    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.PorVerificar, "Verificación preoperatoria")]
+    [InlineData(CuentasWebPrueba.Anestesia, CuentasWebPrueba.SecretoAnestesia, GuiaWebPrueba.SinEntrada, "Fase de entrada")]
+    [InlineData(CuentasWebPrueba.Jefe, CuentasWebPrueba.SecretoJefe, GuiaWebPrueba.SinNota, "Nota postoperatoria")]
+    [InlineData(CuentasWebPrueba.Limpieza, CuentasWebPrueba.SecretoLimpieza, GuiaWebPrueba.SinEntrega, "Entrega a recuperación")]
+    public async Task SiguientePaso_DeOtroRol_SoloAvisa(string usuario, string secreto, string folio, string paso)
     {
         var html = await LeerFichaAsync(usuario, secreto, folio);
 
-        Assert.Contains($"Sigue: {aviso}", html);
+        Assert.Contains($"Sigue: {paso}.</div>", html);
         Assert.DoesNotContain("Siguiente paso:", html);
+        Assert.DoesNotContain("Lo hace", html);
+        Assert.DoesNotContain($"({CuentasWebPrueba.Circulante})", html);
     }
 
     /// <summary>Suspendida, cancelada o completa: no hay siguiente paso.</summary>
@@ -96,6 +98,7 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
         Assert.Equal(folios, string.Join('|', externos));
         var pasos = Situacion().Matches(html).Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(10, pasos.Count);
+        Assert.DoesNotContain("Lo hace", html);
         Assert.StartsWith(primerosPasos, string.Join(',', pasos));
         // La limpieza ve la ficha, pero ningún enlace a las pantallas que no son de su rol.
         Assert.DoesNotContain("href=\"/Cirugias/CirugiaSegura?", html);
