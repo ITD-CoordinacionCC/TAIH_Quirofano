@@ -250,6 +250,8 @@ public static class Mensajes
 
     public const string AlmacenNoRecibioRequisicion = "Almacén no recibió el pedido. Envíalo otra vez sin cambios para reintentarlo.";
 
+    public const string AlmacenRechazoRequisicion = "Almacén rechazó el pedido.";
+
     public const string FaltaAnestesiologoPedido = "Falta el anestesiólogo que pide los medicamentos.";
 
     public const string PedidoSinMedicamentos = "El pedido necesita entre 1 y 50 medicamentos.";

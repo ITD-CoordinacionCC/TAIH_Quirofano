@@ -5,5 +5,8 @@ public sealed record SolicitudInsumos(Guid BorradorId, List<PartidaInsumo> Parti
 
 public sealed record PartidaInsumo(string Clave, int Cantidad);
 
+/// <summary>Lo que contestó Almacén: la solicitud recibida o, si rechazó los datos, el detalle que dio.</summary>
+public sealed record SolicitudRespondida(SolicitudRecibida? Recibida, string? Detalle);
+
 /// <summary>Con lo que Almacén identifica la solicitud que recibió.</summary>
 public sealed record SolicitudRecibida(Guid Id, string Folio);

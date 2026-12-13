@@ -105,15 +105,42 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
     }
 
     /// <summary>
-    /// QX-18.1: con 409, un artículo que Almacén no tiene, una respuesta sin folio o ilegible, o si
-    /// está caído, es 503 y el pedido queda pendiente, sin folio.
+    /// QX-18.1: si Almacén rechaza los datos (400, 404 o 422, como con un artículo que no existe) es
+    /// 400 con su detalle, o uno genérico; el pedido queda marcado como rechazado y, al mandarlo
+    /// otra vez, va con otro borradorId.
     /// </summary>
     [Theory]
-    [InlineData("0193a5b0-0000-7000-8000-000000001821", ModulosFalsos.ArticuloNoExiste)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001821", ModulosFalsos.ArticuloNoExiste, "Un artículo no existe.")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001831", ModulosFalsos.ArticuloRechazo400, "La cantidad no es válida.")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001832", ModulosFalsos.ArticuloRechazo404, Mensajes.AlmacenRechazoRequisicion)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001833", ModulosFalsos.ArticuloRechazoIlegible, Mensajes.AlmacenRechazoRequisicion)]
+    public async Task PedirReposicion_AlmacenLaRechaza_400(string solicitante, string articulo, string detalle)
+    {
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
+
+        using var primera = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, $"{articulo}:1"));
+        using var segunda = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, $"{articulo}:1"));
+
+        await ErroresEsperados.AfirmarAsync(primera, HttpStatusCode.BadRequest, CodigosError.PedidoRechazadoPorAlmacen);
+        using var error = JsonDocument.Parse(await primera.Content.ReadAsStringAsync());
+        Assert.Equal(detalle, error.RootElement.GetProperty("errors")[0].GetProperty("detail").GetString());
+        var guardados = await RequisicionesGuardadas.ConsultarAsync(factory, solicitante);
+        Assert.Equal(2, guardados.Select(g => g.BorradorId).Distinct().Count());
+        Assert.All(guardados, g => Assert.True(g.Rechazada && g.Folio is null));
+    }
+
+    /// <summary>
+    /// QX-18.1: con 401, 403, 409, 5xx, sin contestar a tiempo o con una respuesta sin id, sin folio o
+    /// ilegible, es 503 y el pedido queda pendiente, sin folio.
+    /// </summary>
+    [Theory]
     [InlineData("0193a5b0-0000-7000-8000-000000001822", ModulosFalsos.ArticuloAlmacenCaido)]
     [InlineData("0193a5b0-0000-7000-8000-000000001823", ModulosFalsos.ArticuloBorradorEnConflicto)]
     [InlineData("0193a5b0-0000-7000-8000-000000001824", ModulosFalsos.ArticuloSinFolio)]
     [InlineData("0193a5b0-0000-7000-8000-000000001825", ModulosFalsos.ArticuloRespuestaIlegible)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001826", ModulosFalsos.ArticuloSinToken)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001827", ModulosFalsos.ArticuloProhibido)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001828", ModulosFalsos.ArticuloSinTiempo)]
     public async Task PedirReposicion_AlmacenNoLaConfirma_QuedaPendiente(string solicitante, string articulo)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
@@ -124,6 +151,7 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
         var pendiente = Assert.Single(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
         Assert.Null(pendiente.Folio);
         Assert.Null(pendiente.IdAlmacen);
+        Assert.False(pendiente.Rechazada);
         Assert.Single(ModulosFalsos.SolicitudesAlmacen[pendiente.BorradorId]);
     }
 

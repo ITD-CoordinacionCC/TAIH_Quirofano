@@ -14,6 +14,9 @@ public sealed class RequisicionesRepositoryQueFalla : IRequisicionesRepository
     public Task<List<RequisicionAlmacen>> ConsultarPendientesAsync(DbConnection conexion, Guid solicitanteUuid, CancellationToken cancelacion) =>
         real.ConsultarPendientesAsync(conexion, solicitanteUuid, cancelacion);
 
+    public Task RechazarAsync(DbConnection conexion, long requisicionId, CancellationToken cancelacion) =>
+        real.RechazarAsync(conexion, requisicionId, cancelacion);
+
     public Task ConfirmarAsync(DbConnection conexion, long requisicionId, SolicitudRecibida recibida, CancellationToken cancelacion) =>
         real.ConfirmarAsync(conexion, requisicionId, recibida, cancelacion);
 

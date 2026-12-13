@@ -19,8 +19,8 @@ public sealed class RequisicionesController(ISender sender) : ControladorBase(se
 {
     /// <summary>
     /// QX-18.1: pide la reposición a Almacén (ENV-011) y guarda el pedido con su folio. 400 sin
-    /// artículos, con cantidades no mayores a 0 o datos que faltan (QX-18.2); 503 si Almacén no lo
-    /// confirma: queda pendiente y, al mandar el mismo pedido otra vez, se reintenta.
+    /// artículos, con cantidades no mayores a 0 o datos que faltan (QX-18.2), o si Almacén rechaza los
+    /// datos; 503 si no lo confirma: queda pendiente y, al mandar el mismo pedido otra vez, se reintenta.
     /// </summary>
     [HttpPost]
     [ProducesResponseType<DataResponse<RequisicionResponse>>(StatusCodes.Status201Created)]

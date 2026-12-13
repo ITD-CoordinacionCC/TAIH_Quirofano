@@ -19,9 +19,9 @@ public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen>
 
     /// <summary>
     /// 201 al crearla, o 200 si ya la tenía con ese borradorId: en los dos casos, su id y su folio.
-    /// Un 409 (el borrador ya llegó con otros datos) o cualquier otra falla es "sin respuesta".
+    /// 400, 404 o 422: rechazó los datos. Cualquier otra falla es "sin respuesta".
     /// </summary>
-    public Task<RespuestaModulo<SolicitudRecibida>> PedirReposicionAsync(SolicitudInsumos solicitud, CancellationToken cancelacion) =>
+    public Task<RespuestaModulo<SolicitudRespondida>> PedirReposicionAsync(SolicitudInsumos solicitud, CancellationToken cancelacion) =>
         EnviarAsync(
             new HttpRequestMessage(HttpMethod.Post, RutaSolicitudes)
             {
@@ -32,24 +32,48 @@ public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen>
             InterpretarSolicitudAsync,
             cancelacion);
 
-    private static async Task<RespuestaModulo<SolicitudRecibida>> InterpretarSolicitudAsync(
+    private static async Task<RespuestaModulo<SolicitudRespondida>> InterpretarSolicitudAsync(
         HttpResponseMessage respuesta, CancellationToken cancelacion)
     {
+        if (respuesta.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity)
+        {
+            var detalle = DetalleRechazo(await respuesta.Content.ReadAsStringAsync(cancelacion));
+            return RespuestaModulo<SolicitudRespondida>.Exito(new SolicitudRespondida(null, detalle));
+        }
+
         if (respuesta.StatusCode is not (HttpStatusCode.Created or HttpStatusCode.OK))
         {
-            return RespuestaModulo<SolicitudRecibida>.SinRespuesta();
+            return RespuestaModulo<SolicitudRespondida>.SinRespuesta();
         }
 
         try
         {
             var recibida = await respuesta.Content.ReadFromJsonAsync<RespuestaSolicitud>(cancelacion);
             return recibida is { Id: { } id, Folio: { Length: > 0 } folio }
-                ? RespuestaModulo<SolicitudRecibida>.Exito(new SolicitudRecibida(id, folio))
-                : RespuestaModulo<SolicitudRecibida>.SinRespuesta();
+                ? RespuestaModulo<SolicitudRespondida>.Exito(new SolicitudRespondida(new SolicitudRecibida(id, folio), null))
+                : RespuestaModulo<SolicitudRespondida>.SinRespuesta();
         }
         catch (JsonException)
         {
-            return RespuestaModulo<SolicitudRecibida>.SinRespuesta();
+            return RespuestaModulo<SolicitudRespondida>.SinRespuesta();
+        }
+    }
+
+    /// <summary>
+    /// Almacén explica sus rechazos en { observacion }; el formato de errores acordado con él es
+    /// { errors: [ "texto" ] }. Sin ninguno de los dos, null.
+    /// </summary>
+    private static string? DetalleRechazo(string cuerpo)
+    {
+        try
+        {
+            var rechazo = JsonSerializer.Deserialize<Rechazo>(cuerpo, JsonSerializerOptions.Web);
+            var detalle = rechazo?.Observacion ?? string.Join(' ', rechazo?.Errors ?? []);
+            return string.IsNullOrWhiteSpace(detalle) ? null : detalle;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
@@ -91,6 +115,8 @@ public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen>
         DateTimeOffset? RequeridaPara);
 
     private sealed record RespuestaSolicitud(Guid? Id, string? Folio);
+
+    private sealed record Rechazo(string? Observacion, List<string>? Errors);
 
     private sealed record RespuestaArticulo(DatosArticulo? Data);
 

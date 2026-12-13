@@ -65,6 +65,8 @@ public static class CodigosError
     public const string UnidadSangreRechazada = "UNIDAD_SANGRE_RECHAZADA";
     public const string UnidadSangreYaRegistrada = "UNIDAD_SANGRE_YA_REGISTRADA";
     public const string AlmacenNoDisponible = "ALMACEN_NO_DISPONIBLE";
+
+    public const string PedidoRechazadoPorAlmacen = "PEDIDO_RECHAZADO_POR_ALMACEN";
     public const string PacienteYaEntregado = "PACIENTE_YA_ENTREGADO";
     public const string ReservaCamaNoEncontrada = "RESERVA_CAMA_NO_ENCONTRADA";
     public const string ReservaCamaRechazada = "RESERVA_CAMA_RECHAZADA";

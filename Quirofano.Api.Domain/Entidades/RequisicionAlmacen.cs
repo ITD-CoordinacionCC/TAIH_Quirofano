@@ -4,7 +4,7 @@ using Quirofano.Api.Domain.POCOS;
 namespace Quirofano.Api.Domain.Entidades;
 
 /// <summary>
-/// Un pedido de reposición (QX-18.1). Sin folio de Almacén, todavía no se sabe si lo recibió.
+/// Un pedido de reposición (QX-18.1). Sin folio de Almacén y sin rechazo, todavía no se sabe si lo recibió.
 /// </summary>
 public sealed class RequisicionAlmacen
 {
@@ -16,6 +16,7 @@ public sealed class RequisicionAlmacen
     public static readonly Columna ColumnaSolicitanteUuid = new("solicitante_uuid", DbType.Guid, 16);
     public static readonly Columna ColumnaIdAlmacen = new("id_almacen", DbType.Guid, 16);
     public static readonly Columna ColumnaFolioAlmacen = new("folio_almacen", DbType.String, 60);
+    public static readonly Columna ColumnaRechazada = new("rechazada", DbType.Boolean, 1);
     public static readonly Columna ColumnaResponsable = new("responsable", DbType.String, 60);
     public static readonly Columna ColumnaRegistradaEn = new("registrada_en", DbType.DateTime2, 8);
 

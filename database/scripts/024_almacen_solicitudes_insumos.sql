@@ -6,10 +6,11 @@ ALTER TABLE consumos_cirugia DROP COLUMN folio_almacen;
 ALTER TABLE consumos_cirugia ADD CONSTRAINT ck_consumos_material CHECK ((tipo = 'MATERIAL') = (clave_articulo IS NOT NULL));
 
 -- QX-18: la reposición es una solicitud de insumos. El pedido se guarda con su borradorId antes de
--- llamar; mientras no tenga folio, Almacén no ha confirmado que lo recibió y se puede reintentar.
+-- llamar; mientras no tenga folio ni esté rechazado, no se sabe si Almacén lo recibió y se puede reintentar.
 ALTER TABLE requisiciones_almacen
     ADD COLUMN borrador_id uuid NOT NULL UNIQUE DEFAULT uuidv7(),
     ADD COLUMN id_almacen uuid NULL,
+    ADD COLUMN rechazada boolean NOT NULL DEFAULT false,
     ALTER COLUMN folio_almacen DROP NOT NULL,
     DROP COLUMN estado_almacen;
 

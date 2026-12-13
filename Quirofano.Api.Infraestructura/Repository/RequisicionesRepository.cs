@@ -22,6 +22,7 @@ public sealed class RequisicionesRepository : Repository<RequisicionAlmacen>, IR
         JOIN {ArticuloRequisicion.Tabla} a ON a.{ArticuloRequisicion.ColumnaRequisicionId.Nombre} = r.{RequisicionAlmacen.ColumnaId.Nombre}
         WHERE r.{RequisicionAlmacen.ColumnaSolicitanteUuid.Nombre} = @{RequisicionAlmacen.ColumnaSolicitanteUuid.Nombre}
             AND r.{RequisicionAlmacen.ColumnaFolioAlmacen.Nombre} IS NULL
+            AND NOT r.{RequisicionAlmacen.ColumnaRechazada.Nombre}
         ORDER BY r.{RequisicionAlmacen.ColumnaId.Nombre}, a.id
         """;
 
@@ -34,6 +35,13 @@ public sealed class RequisicionesRepository : Repository<RequisicionAlmacen>, IR
             @{RequisicionAlmacen.ColumnaSolicitanteUuid.Nombre}, @{RequisicionAlmacen.ColumnaResponsable.Nombre},
             @{RequisicionAlmacen.ColumnaRegistradaEn.Nombre})
         RETURNING {RequisicionAlmacen.ColumnaId.Nombre}
+        """;
+
+    private static readonly string Rechazar =
+        $"""
+        UPDATE {RequisicionAlmacen.Tabla}
+        SET {RequisicionAlmacen.ColumnaRechazada.Nombre} = true
+        WHERE {RequisicionAlmacen.ColumnaId.Nombre} = @{RequisicionAlmacen.ColumnaId.Nombre}
         """;
 
     private static readonly string Confirmar =
@@ -80,6 +88,13 @@ public sealed class RequisicionesRepository : Repository<RequisicionAlmacen>, IR
         AgregarParametro(parametros, RequisicionAlmacen.ColumnaRegistradaEn, requisicion.RegistradaEn);
         return await transaccion.Connection!.ExecuteScalarAsync<long>(
             new CommandDefinition(Insertar, parametros, transaccion, cancellationToken: cancelacion));
+    }
+
+    public async Task RechazarAsync(DbConnection conexion, long requisicionId, CancellationToken cancelacion)
+    {
+        var parametros = new DynamicParameters();
+        AgregarParametro(parametros, RequisicionAlmacen.ColumnaId, requisicionId);
+        await conexion.ExecuteAsync(new CommandDefinition(Rechazar, parametros, cancellationToken: cancelacion));
     }
 
     public async Task ConfirmarAsync(

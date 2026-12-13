@@ -86,6 +86,16 @@ public static class ModulosFalsos
     /// <summary>ENV-011: Almacén la recibe, pero la primera respuesta se pierde (503).</summary>
     public const string ArticuloRespuestaPerdida = "ALM-T-PERDIDA";
 
+    /// <summary>ENV-011: rechaza con 400 y { errors }, 404 sin cuerpo o 422 que no es JSON.</summary>
+    public const string ArticuloRechazo400 = "ALM-T-400";
+    public const string ArticuloRechazo404 = "ALM-T-404";
+    public const string ArticuloRechazoIlegible = "ALM-T-422-ILEGIBLE";
+
+    /// <summary>ENV-011: responde 401, 403 o no contesta a tiempo.</summary>
+    public const string ArticuloSinToken = "ALM-T-401";
+    public const string ArticuloProhibido = "ALM-T-403";
+    public const string ArticuloSinTiempo = "ALM-T-TIEMPO";
+
     /// <summary>ENV-011: con estos artículos responde 409, 201 sin folio o 201 que no es JSON.</summary>
     public const string ArticuloBorradorEnConflicto = "ALM-T-CONFLICTO";
     public const string ArticuloSinFolio = "ALM-T-SIN-FOLIO";
@@ -510,6 +520,12 @@ public static class ModulosFalsos
             ArticuloAlmacenCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
             ArticuloNoExiste => Json(HttpStatusCode.UnprocessableEntity, """{"observacion":"Un artículo no existe."}"""),
             ArticuloBorradorEnConflicto => Json(HttpStatusCode.Conflict, """{"observacion":"El borrador ya tiene otros datos."}"""),
+            ArticuloRechazo400 => Json(HttpStatusCode.BadRequest, """{"errors":["La cantidad no es válida."]}"""),
+            ArticuloRechazo404 => Json(HttpStatusCode.NotFound, string.Empty),
+            ArticuloRechazoIlegible => Json(HttpStatusCode.UnprocessableEntity, "no es json"),
+            ArticuloSinToken => Json(HttpStatusCode.Unauthorized, """{"errors":[]}"""),
+            ArticuloProhibido => Json(HttpStatusCode.Forbidden, string.Empty),
+            ArticuloSinTiempo => throw new TaskCanceledException(),
             ArticuloSinFolio => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new { id = borrador })),
             ArticuloRespuestaIlegible => Json(HttpStatusCode.Created, "no es json"),
             ArticuloRespuestaPerdida when anterior is null => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),

@@ -11,7 +11,8 @@ namespace Quirofano.Api.Presenters.Commands.PedirReposicion;
 /// <summary>
 /// Guarda el pedido con su borradorId y después lo manda a Almacén (ENV-011). Si Almacén no lo
 /// confirma, queda pendiente, y el mismo pedido se reintenta con ese borradorId para que no se
-/// duplique. Al confirmarlo se guardan su id y su folio.
+/// duplique. Al confirmarlo se guardan su id y su folio; si rechaza los datos, queda marcado como
+/// rechazado y ya no se reintenta.
 /// </summary>
 public sealed class PedirReposicionHandler(
     IConexiones conexiones, IRequisicionesRepository requisiciones, IAlmacenCliente almacen, IHoraLocal hora)
@@ -36,8 +37,16 @@ public sealed class PedirReposicionHandler(
                 TipoFalla.ServicioExterno, CodigosError.AlmacenNoDisponible, Mensajes.AlmacenNoRecibioRequisicion);
         }
 
-        await requisiciones.ConfirmarAsync(conexion, pedido.Id, respuesta.Valor!, cancelacion);
-        return Resultado<RequisicionResponse>.Exito(ReglasRequisicion.ARespuesta(pedido, respuesta.Valor!.Folio));
+        var (recibida, detalle) = respuesta.Valor!;
+        if (recibida is null)
+        {
+            await requisiciones.RechazarAsync(conexion, pedido.Id, cancelacion);
+            return ReglasCirugiaSegura.Falla<RequisicionResponse>(
+                TipoFalla.Validacion, CodigosError.PedidoRechazadoPorAlmacen, "{0}", detalle ?? Mensajes.AlmacenRechazoRequisicion);
+        }
+
+        await requisiciones.ConfirmarAsync(conexion, pedido.Id, recibida, cancelacion);
+        return Resultado<RequisicionResponse>.Exito(ReglasRequisicion.ARespuesta(pedido, recibida.Folio));
     }
 
     private async Task<RequisicionAlmacen> GuardarBorradorAsync(
