@@ -69,7 +69,7 @@ public static class ModulosFalsos
     /// <summary>Los pedidos que recibió Farmacia, por pacienteUuid (ENV-010).</summary>
     public static ConcurrentDictionary<string, JsonElement> DespachosFarmacia { get; } = new();
 
-    /// <summary>ENV-012: Almacén responde 404 a este artículo, y 503 al segundo.</summary>
+    /// <summary>ENV-013: Almacén responde 404 a este artículo, y 503 al segundo.</summary>
     public const string ArticuloNoExiste = "ALM-NO-EXISTE";
     public const string ArticuloAlmacenCaido = "ALM-T-CAIDO";
 
@@ -80,11 +80,29 @@ public static class ModulosFalsos
     public const string EntregaAjena = "ENT-T-AJENA";
     public const string EntregaBancoCaido = "ENT-T-CAIDA";
 
-    /// <summary>Las requisiciones que recibió Almacén, por solicitanteUuid (ENV-011).</summary>
-    public static ConcurrentDictionary<string, JsonElement> RequisicionesAlmacen { get; } = new();
+    /// <summary>Los cuerpos de las solicitudes de insumos que recibió Almacén, por borradorId (ENV-011).</summary>
+    public static ConcurrentDictionary<string, List<string>> SolicitudesAlmacen { get; } = new();
 
-    /// <summary>Los consumos que recibió Almacén, por claveOrigen (ENV-012).</summary>
-    public static ConcurrentDictionary<string, JsonElement> ConsumosAlmacen { get; } = new();
+    /// <summary>ENV-011: Almacén la recibe, pero la primera respuesta se pierde (503).</summary>
+    public const string ArticuloRespuestaPerdida = "ALM-T-PERDIDA";
+
+    /// <summary>ENV-011: rechaza con 400 y { errors }, 404 sin cuerpo o 422 que no es JSON.</summary>
+    public const string ArticuloRechazo400 = "ALM-T-400";
+    public const string ArticuloRechazo404 = "ALM-T-404";
+    public const string ArticuloRechazoIlegible = "ALM-T-422-ILEGIBLE";
+
+    /// <summary>ENV-011: responde 401, 403 o no contesta a tiempo.</summary>
+    public const string ArticuloSinToken = "ALM-T-401";
+    public const string ArticuloProhibido = "ALM-T-403";
+    public const string ArticuloSinTiempo = "ALM-T-TIEMPO";
+
+    /// <summary>ENV-011: con estos artículos responde 409, 201 sin folio o 201 que no es JSON.</summary>
+    public const string ArticuloBorradorEnConflicto = "ALM-T-CONFLICTO";
+    public const string ArticuloSinFolio = "ALM-T-SIN-FOLIO";
+    public const string ArticuloRespuestaIlegible = "ALM-T-ILEGIBLE";
+
+    /// <summary>El cuerpo de todo lo que se le ha mandado a Almacén.</summary>
+    public static ConcurrentBag<string> PeticionesAlmacen { get; } = [];
 
     /// <summary>Los destinos de unidades que recibió Banco de Sangre, por unidadUid (ENV-009).</summary>
     public static ConcurrentDictionary<string, List<JsonElement>> DestinosSangre { get; } = new();
@@ -458,69 +476,61 @@ public static class ModulosFalsos
                 return Articulo(Uri.UnescapeDataString(ruta[RutaArticulos.Length..]));
             }
 
-            if (request.Method == HttpMethod.Post && ruta == RutaRequisiciones && await TokenValidoAsync(request))
-            {
-                return await RequisicionAsync(request, cancellationToken);
-            }
-
-            if (request.Method != HttpMethod.Post || ruta != "/api/consumos" || !await TokenValidoAsync(request))
+            if (request.Method != HttpMethod.Post || !await TokenValidoAsync(request))
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
             }
 
-            var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
-            var atributos = datos.GetProperty("attributes").Clone();
-            var clave = atributos.GetProperty("claveOrigen").GetString()!;
-            ConsumosAlmacen[clave] = atributos;
-            var articulos = atributos.GetProperty("articulos");
-            var articulo = articulos[0];
-            var valido = datos.GetProperty("type").GetString() == "consumoAlmacen"
-                && articulos.GetArrayLength() == 1
-                && atributos.GetProperty("moduloOrigen").GetString() == "QX"
-                && Texto(atributos, "folioReferencia")
-                && articulo.GetProperty("cantidad").GetInt32() > 0;
-            return (articulo.GetProperty("claveArticulo").GetString(), valido) switch
-            {
-                (ArticuloNoExiste, _) => Json(HttpStatusCode.NotFound, """{"errors":["Un artículo no existe."]}"""),
-                (ArticuloAlmacenCaido, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
-                (_, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
-                _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
-                {
-                    data = new { type = "consumoAlmacen", attributes = new { folioConsumo = "ALM-CON-" + clave } },
-                })),
-            };
+            PeticionesAlmacen.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+            return ruta == RutaSolicitudes
+                ? await SolicitudAsync(request, cancellationToken)
+                : Json(HttpStatusCode.NotFound, """{"errors":[]}""");
         }
     }
 
-    private const string RutaRequisiciones = "/api/requisiciones";
+    private const string RutaSolicitudes = "/api/solicitudes-insumos";
 
     /// <summary>
-    /// ENV-011: guarda lo recibido; 404 si un artículo no existe, 503 si está caído, 400 si no
-    /// cumple el contrato, o 201 con el folio ALM-REQ-{claveOrigen}, como el simulador.
+    /// ENV-011, como Almacén: 201 al crear, 200 al repetir el borrador con los mismos datos, 409 con
+    /// otros, 400 si no cumple el contrato, 422 si un artículo no existe y 503 si está caído. El id
+    /// es el mismo borradorId y el folio, ALM-SOL-{borradorId}.
     /// </summary>
-    private static async Task<HttpResponseMessage> RequisicionAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    private static async Task<HttpResponseMessage> SolicitudAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
-        var atributos = datos.GetProperty("attributes").Clone();
-        RequisicionesAlmacen[atributos.GetProperty("solicitanteUuid").GetString()!] = atributos;
-        var claves = atributos.GetProperty("articulos").EnumerateArray().Select(a => a.GetProperty("claveArticulo").GetString()).ToList();
-        var valida = datos.GetProperty("type").GetString() == "requisicion"
-            && atributos.GetProperty("moduloOrigen").GetString() == "QX"
-            && atributos.GetProperty("folioReferencia").ValueKind == JsonValueKind.Null
-            && atributos.GetProperty("articulos").EnumerateArray().All(a => a.GetProperty("cantidad").GetInt32() > 0 && Texto(a, "unidad"));
-        return (claves.Contains(ArticuloNoExiste), claves.Contains(ArticuloAlmacenCaido), valida) switch
+        var cuerpo = await request.Content!.ReadAsStringAsync(cancellationToken);
+        var solicitud = JsonDocument.Parse(cuerpo).RootElement;
+        var borrador = solicitud.GetProperty("borradorId").GetString()!;
+        var recibidas = SolicitudesAlmacen.GetOrAdd(borrador, _ => []);
+        var anterior = recibidas.FirstOrDefault();
+        recibidas.Add(cuerpo);
+        var partidas = solicitud.GetProperty("partidas").EnumerateArray().ToList();
+        var valida = solicitud.GetProperty("areaSolicitanteId").GetString() == "00000000-0000-4000-8000-000000005107"
+            && solicitud.GetProperty("moduloOrigen").GetString() == "QX"
+            && solicitud.GetProperty("prioridad").GetString() == "NORMAL"
+            && solicitud.GetProperty("requeridaPara").ValueKind == JsonValueKind.Null
+            && partidas.TrueForAll(p => p.EnumerateObject().Count() == 2 && p.GetProperty("cantidad").GetInt32() > 0);
+        if (!valida)
         {
-            (true, _, _) => Json(HttpStatusCode.NotFound, """{"errors":["Un artículo no existe."]}"""),
-            (_, true, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
-            (_, _, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
-            _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
-            {
-                data = new
-                {
-                    type = "requisicion",
-                    attributes = new { folioRequisicion = "ALM-REQ-" + atributos.GetProperty("claveOrigen").GetString(), estado = "RECIBIDA" },
-                },
-            })),
+            return Json(HttpStatusCode.BadRequest, """{"errors":[]}""");
+        }
+
+        var aceptada = JsonSerializer.Serialize(new { id = borrador, folio = "ALM-SOL-" + borrador });
+        return partidas[0].GetProperty("clave").GetString() switch
+        {
+            ArticuloAlmacenCaido => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+            ArticuloNoExiste => Json(HttpStatusCode.UnprocessableEntity, """{"observacion":"Un artículo no existe."}"""),
+            ArticuloBorradorEnConflicto => Json(HttpStatusCode.Conflict, """{"observacion":"El borrador ya tiene otros datos."}"""),
+            ArticuloRechazo400 => Json(HttpStatusCode.BadRequest, """{"errors":["La cantidad no es válida."]}"""),
+            ArticuloRechazo404 => Json(HttpStatusCode.NotFound, string.Empty),
+            ArticuloRechazoIlegible => Json(HttpStatusCode.UnprocessableEntity, "no es json"),
+            ArticuloSinToken => Json(HttpStatusCode.Unauthorized, """{"errors":[]}"""),
+            ArticuloProhibido => Json(HttpStatusCode.Forbidden, string.Empty),
+            ArticuloSinTiempo => throw new TaskCanceledException(),
+            ArticuloSinFolio => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new { id = borrador })),
+            ArticuloRespuestaIlegible => Json(HttpStatusCode.Created, "no es json"),
+            ArticuloRespuestaPerdida when anterior is null => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+            _ when anterior is not null && anterior != cuerpo => Json(HttpStatusCode.Conflict, """{"observacion":"Otros datos."}"""),
+            _ => Json(anterior is null ? HttpStatusCode.Created : HttpStatusCode.OK, aceptada),
         };
     }
 

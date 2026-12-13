@@ -1,9 +1,9 @@
 {
-  "name": "env-012-consumo-invalido",
+  "name": "env-011-solicitud-insumos-invalida",
   "priority": 8,
   "request": {
     "method": "POST",
-    "urlPath": "/api/consumos",
+    "urlPath": "/api/solicitudes-insumos",
     "headers": {
       "Authorization": {
         "matches": "^Bearer .+"
@@ -16,9 +16,7 @@
       "Content-Type": "application/json"
     },
     "jsonBody": {
-      "errors": [
-        "Los datos del consumo no son válidos."
-      ]
+      "observacion": "La solicitud no es válida."
     }
   }
 }

@@ -1,6 +1,6 @@
 namespace Quirofano.Api.Domain.dtos.responses;
 
-/// <summary>Consumo registrado; folioAlmacen es el folio que dio Almacén al material (QX-10.1).</summary>
+/// <summary>Consumo registrado (QX-10.1).</summary>
 public sealed record ConsumoResponse(
     string FolioCirugia,
     string Tipo,
@@ -9,7 +9,6 @@ public sealed record ConsumoResponse(
     int Cantidad,
     string? FolioEntrega,
     Guid? UnidadUid,
-    string? FolioAlmacen,
     Guid CirculanteUuid,
     string Responsable,
     DateTime RegistradoEn);

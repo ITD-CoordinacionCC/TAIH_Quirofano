@@ -1,77 +1,79 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
 using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Presenters.Interfaces;
 
 namespace Quirofano.Api.Infraestructura.Clientes;
 
 /// <summary>
-/// Almacén: requisición de reposición (ENV-011), aviso del material usado (ENV-012) y consulta del
+/// Almacén: solicitud de insumos para la reposición (ENV-011), en JSON plano, y consulta del
 /// catálogo (ENV-013), en { data: { type, attributes } }.
 /// </summary>
-public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente), IAlmacenCliente
+public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen> opciones) : ClienteModulo(cliente), IAlmacenCliente
 {
-    public const string RutaConsumos = "api/consumos";
     public const string RutaArticulos = "api/articulos";
-    public const string RutaRequisiciones = "api/requisiciones";
-    private const string TipoRequisicion = "requisicion";
-    private const string Tipo = "consumoAlmacen";
-    private const string ModuloOrigen = "QX";
+    public const string RutaSolicitudes = "api/solicitudes-insumos";
+    private const string Prioridad = "NORMAL";
 
     /// <summary>
-    /// 201, o 200 si ya lo tenía por la misma claveOrigen, con su folioConsumo. 404: el artículo no
-    /// existe (valor null). Un 400 o cualquier otra falla es "sin respuesta": los datos ya se validaron.
+    /// 201 al crearla, o 200 si ya la tenía con ese borradorId: en los dos casos, su id y su folio.
+    /// 400, 404 o 422: rechazó los datos. Cualquier otra falla es "sin respuesta".
     /// </summary>
-    public Task<RespuestaModulo<string>> AvisarConsumoAsync(ConsumoAlmacen consumo, CancellationToken cancelacion) =>
+    public Task<RespuestaModulo<SolicitudRespondida>> PedirReposicionAsync(SolicitudInsumos solicitud, CancellationToken cancelacion) =>
         EnviarAsync(
-            new HttpRequestMessage(HttpMethod.Post, RutaConsumos)
+            new HttpRequestMessage(HttpMethod.Post, RutaSolicitudes)
             {
-                Content = JsonContent.Create(new Peticion(new Datos(Tipo, new Consumo(
-                    ModuloOrigen, consumo.ClaveOrigen, consumo.FolioReferencia, [new Articulo(consumo.ClaveArticulo, consumo.Cantidad)])))),
+                Content = JsonContent.Create(new Solicitud(
+                    solicitud.BorradorId, opciones.Value.AreaSolicitanteId, opciones.Value.ModuloOrigen, Prioridad,
+                    solicitud.Partidas, null)),
             },
-            InterpretarAsync,
+            InterpretarSolicitudAsync,
             cancelacion);
 
-    /// <summary>
-    /// 201, o 200 si ya la tenía por la misma claveOrigen, con su folio y estado. folioReferencia va
-    /// en null: es reposición del área, no de una cirugía. 404: un artículo no existe (valor null).
-    /// Un 400 o cualquier otra falla es "sin respuesta": los datos ya se validaron.
-    /// </summary>
-    public Task<RespuestaModulo<RequisicionRecibida>> PedirReposicionAsync(RequisicionParaAlmacen requisicion, CancellationToken cancelacion) =>
-        EnviarAsync(
-            new HttpRequestMessage(HttpMethod.Post, RutaRequisiciones)
-            {
-                Content = JsonContent.Create(new PeticionRequisicion(new DatosRequisicion(TipoRequisicion, new Requisicion(
-                    ModuloOrigen, requisicion.ClaveOrigen, null, requisicion.SolicitanteUuid,
-                    requisicion.Articulos.ConvertAll(a => new ArticuloRequisicion(a.ClaveArticulo, a.Cantidad, a.Unidad)))))),
-            },
-            InterpretarRequisicionAsync,
-            cancelacion);
-
-    private static async Task<RespuestaModulo<RequisicionRecibida>> InterpretarRequisicionAsync(
+    private static async Task<RespuestaModulo<SolicitudRespondida>> InterpretarSolicitudAsync(
         HttpResponseMessage respuesta, CancellationToken cancelacion)
     {
-        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+        if (respuesta.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity)
         {
-            return RespuestaModulo<RequisicionRecibida>.Exito(null);
+            var detalle = DetalleRechazo(await respuesta.Content.ReadAsStringAsync(cancelacion));
+            return RespuestaModulo<SolicitudRespondida>.Exito(new SolicitudRespondida(null, detalle));
         }
 
-        if (!respuesta.IsSuccessStatusCode)
+        if (respuesta.StatusCode is not (HttpStatusCode.Created or HttpStatusCode.OK))
         {
-            return RespuestaModulo<RequisicionRecibida>.SinRespuesta();
+            return RespuestaModulo<SolicitudRespondida>.SinRespuesta();
         }
 
         try
         {
-            var recibida = (await respuesta.Content.ReadFromJsonAsync<RespuestaRequisicion>(cancelacion))?.Data?.Attributes;
-            return recibida is { FolioRequisicion: { Length: > 0 } folio, Estado: { Length: > 0 } estado }
-                ? RespuestaModulo<RequisicionRecibida>.Exito(new RequisicionRecibida(folio, estado))
-                : RespuestaModulo<RequisicionRecibida>.SinRespuesta();
+            var recibida = await respuesta.Content.ReadFromJsonAsync<RespuestaSolicitud>(cancelacion);
+            return recibida is { Id: { } id, Folio: { Length: > 0 } folio }
+                ? RespuestaModulo<SolicitudRespondida>.Exito(new SolicitudRespondida(new SolicitudRecibida(id, folio), null))
+                : RespuestaModulo<SolicitudRespondida>.SinRespuesta();
         }
         catch (JsonException)
         {
-            return RespuestaModulo<RequisicionRecibida>.SinRespuesta();
+            return RespuestaModulo<SolicitudRespondida>.SinRespuesta();
+        }
+    }
+
+    /// <summary>
+    /// Almacén explica sus rechazos en { observacion }; el formato de errores acordado con él es
+    /// { errors: [ "texto" ] }. Sin ninguno de los dos, null.
+    /// </summary>
+    private static string? DetalleRechazo(string cuerpo)
+    {
+        try
+        {
+            var rechazo = JsonSerializer.Deserialize<Rechazo>(cuerpo, JsonSerializerOptions.Web);
+            var detalle = rechazo?.Observacion ?? string.Join(' ', rechazo?.Errors ?? []);
+            return string.IsNullOrWhiteSpace(detalle) ? null : detalle;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
@@ -107,58 +109,14 @@ public sealed class AlmacenCliente(HttpClient cliente) : ClienteModulo(cliente),
         }
     }
 
-    private static async Task<RespuestaModulo<string>> InterpretarAsync(HttpResponseMessage respuesta, CancellationToken cancelacion)
-    {
-        if (respuesta.StatusCode == HttpStatusCode.NotFound)
-        {
-            return RespuestaModulo<string>.Exito(null);
-        }
+    /// <summary>requeridaPara siempre va presente (null), como pide CONTRATO-HOSPITAL v0.2.</summary>
+    private sealed record Solicitud(
+        Guid BorradorId, Guid AreaSolicitanteId, string ModuloOrigen, string Prioridad, List<PartidaInsumo> Partidas,
+        DateTimeOffset? RequeridaPara);
 
-        if (!respuesta.IsSuccessStatusCode)
-        {
-            return RespuestaModulo<string>.SinRespuesta();
-        }
+    private sealed record RespuestaSolicitud(Guid? Id, string? Folio);
 
-        try
-        {
-            var folio = (await respuesta.Content.ReadFromJsonAsync<Respuesta>(cancelacion))?.Data?.Attributes?.FolioConsumo;
-            return string.IsNullOrWhiteSpace(folio) ? RespuestaModulo<string>.SinRespuesta() : RespuestaModulo<string>.Exito(folio);
-        }
-        catch (JsonException)
-        {
-            return RespuestaModulo<string>.SinRespuesta();
-        }
-    }
-
-    private sealed record Peticion(Datos Data);
-
-    private sealed record Datos(string Type, Consumo Attributes);
-
-    private sealed record Consumo(string ModuloOrigen, Guid ClaveOrigen, string FolioReferencia, List<Articulo> Articulos);
-
-    private sealed record Articulo(string ClaveArticulo, int Cantidad);
-
-    private sealed record Respuesta(DatosRespuesta? Data);
-
-    private sealed record DatosRespuesta(FolioRespuesta? Attributes);
-
-    private sealed record FolioRespuesta(string? FolioConsumo);
-
-    private sealed record PeticionRequisicion(DatosRequisicion Data);
-
-    private sealed record DatosRequisicion(string Type, Requisicion Attributes);
-
-    /// <summary>folioReferencia siempre va presente (null), como pide CONTRATO-HOSPITAL v0.2.</summary>
-    private sealed record Requisicion(
-        string ModuloOrigen, Guid ClaveOrigen, string? FolioReferencia, Guid SolicitanteUuid, List<ArticuloRequisicion> Articulos);
-
-    private sealed record ArticuloRequisicion(string ClaveArticulo, int Cantidad, string Unidad);
-
-    private sealed record RespuestaRequisicion(DatosRespuestaRequisicion? Data);
-
-    private sealed record DatosRespuestaRequisicion(RequisicionRespuesta? Attributes);
-
-    private sealed record RequisicionRespuesta(string? FolioRequisicion, string? Estado);
+    private sealed record Rechazo(string? Observacion, List<string>? Errors);
 
     private sealed record RespuestaArticulo(DatosArticulo? Data);
 

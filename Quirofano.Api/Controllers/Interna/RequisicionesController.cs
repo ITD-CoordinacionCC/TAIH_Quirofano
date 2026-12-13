@@ -18,14 +18,13 @@ namespace Quirofano.Api.Controllers.Interna;
 public sealed class RequisicionesController(ISender sender) : ControladorBase(sender)
 {
     /// <summary>
-    /// QX-18.1: pide la reposición a Almacén (ENV-011) y, si la recibe, guarda el pedido con su
-    /// folio. 400 sin artículos, con cantidades no mayores a 0 o datos que faltan (QX-18.2); 404 si
-    /// Almacén no tiene un artículo; 503 si no lo recibe, y entonces no se guarda.
+    /// QX-18.1: pide la reposición a Almacén (ENV-011) y guarda el pedido con su folio. 400 sin
+    /// artículos, con cantidades no mayores a 0 o datos que faltan (QX-18.2), o si Almacén rechaza los
+    /// datos; 503 si no lo confirma: queda pendiente y, al mandar el mismo pedido otra vez, se reintenta.
     /// </summary>
     [HttpPost]
     [ProducesResponseType<DataResponse<RequisicionResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErroresResponse>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ErroresResponse>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ErroresResponse>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Pedir([FromBody] DataRequest<RegistrarRequisicionRequest> peticion, CancellationToken cancelacion) =>
         Responder(

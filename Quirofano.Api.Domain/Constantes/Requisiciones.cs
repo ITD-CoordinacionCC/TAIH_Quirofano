@@ -4,7 +4,6 @@ namespace Quirofano.Api.Domain.Constantes;
 public static class Requisiciones
 {
     public const int ClaveArticuloMaxima = 30;
-    public const int UnidadMaxima = 15;
     public const int CantidadMaxima = 9999;
     public const int ArticulosMaximos = 50;
 }

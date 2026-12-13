@@ -26,7 +26,7 @@ public class ReposicionPageModel(RequisicionesService requisiciones) : PageModel
         var resultado = await requisiciones.PedirAsync(requisicion, cancelacion);
         if (resultado.Valor is { } pedido)
         {
-            Mensaje = $"Almacén recibió el pedido con el folio {pedido.FolioRequisicion} ({pedido.EstadoAlmacen}).";
+            Mensaje = $"Almacén recibió el pedido con el folio {pedido.FolioRequisicion}.";
             return RedirectToPage();
         }
 

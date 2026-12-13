@@ -1,12 +1,12 @@
 {
-  "name": "env-012-consumo-articulo-no-existe",
+  "name": "env-011-solicitud-insumos-articulo-no-existe",
   "priority": 2,
   "request": {
     "method": "POST",
-    "urlPath": "/api/consumos",
+    "urlPath": "/api/solicitudes-insumos",
     "bodyPatterns": [
       {
-        "matchesJsonPath": "$.data.attributes.articulos[?(@.claveArticulo == 'ALM-NO-EXISTE')]"
+        "matchesJsonPath": "$.partidas[?(@.clave == 'ALM-NO-EXISTE')]"
       }
     ],
     "headers": {
@@ -16,14 +16,12 @@
     }
   },
   "response": {
-    "status": 404,
+    "status": 422,
     "headers": {
       "Content-Type": "application/json"
     },
     "jsonBody": {
-      "errors": [
-        "Un artículo no existe."
-      ]
+      "observacion": "Un artículo no existe."
     }
   }
 }

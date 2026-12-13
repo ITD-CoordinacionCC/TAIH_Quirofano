@@ -71,6 +71,11 @@ public static class DependencyContainer
         services.AddClienteModulo<IExpedienteCliente, ExpedienteCliente>(configuracion, OpcionesModulo.Expediente);
         services.AddClienteModulo<IImagenologiaCliente, ImagenologiaCliente>(configuracion, OpcionesModulo.Imagenologia);
         services.AddClienteModulo<IAlmacenCliente, AlmacenCliente>(configuracion, OpcionesModulo.Almacen);
+        services.AddOptions<OpcionesAlmacen>()
+            .Bind(configuracion.GetSection($"{OpcionesModulo.Seccion}:{OpcionesModulo.Almacen}"))
+            .Validate(o => o.ModuloOrigen.Length > 0 && o.AreaSolicitanteId != Guid.Empty,
+                "Modulos:Almacen necesita ModuloOrigen y AreaSolicitanteId.")
+            .ValidateOnStart();
         services.AddClienteModulo<IFarmaciaCliente, FarmaciaCliente>(configuracion, OpcionesModulo.Farmacia);
     }
 

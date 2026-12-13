@@ -10,16 +10,15 @@ using Quirofano.Api.Presenters.Resultados;
 namespace Quirofano.Api.Presenters.Commands.RegistrarConsumo;
 
 /// <summary>
-/// Avisa a quien maneja el consumo y, si lo recibe, lo guarda: el material a Almacén (ENV-012), con
-/// el folio que da; cada unidad de sangre a Banco de Sangre como TRANSFUNDIDA (ENV-009). Los
-/// medicamentos solo se registran aquí, porque Farmacia no recibe consumos. La clave del consumo es
-/// la claveOrigen o el idOperacionOrigen. Una unidad de sangre se registra una vez.
+/// Cada unidad de sangre se avisa a Banco de Sangre como TRANSFUNDIDA (ENV-009) y se guarda solo si
+/// la recibe; la clave del consumo es el idOperacionOrigen. El material y los medicamentos solo se
+/// registran aquí: Almacén descuenta al confirmar la salida y Farmacia no recibe consumos. Una
+/// unidad de sangre se registra una vez.
 /// </summary>
 public sealed class RegistrarConsumoHandler(
     IConexiones conexiones,
     IConsumosRepository consumos,
     IEquipoQuirurgicoRepository equipo,
-    IAlmacenCliente almacen,
     IBancoSangreCliente bancoSangre,
     IHoraLocal hora)
     : IRequestHandler<RegistrarConsumoCommand, Resultado<ConsumoResponse>>
@@ -56,49 +55,28 @@ public sealed class RegistrarConsumoHandler(
             return ReglasConsumos.UnidadYaRegistrada(unidad);
         }
 
-        var avisado = consumo.Tipo switch
+        var rechazo = consumo.Tipo == Consumos.Sangre ? await AvisarBancoSangreAsync(consumo, cancelacion) : null;
+        if (rechazo is not null)
         {
-            Consumos.Material => await AvisarAlmacenAsync(cirugia, consumo, cancelacion),
-            Consumos.Sangre => await AvisarBancoSangreAsync(consumo, cancelacion),
-            _ => (consumo, null),
-        };
-        if (avisado.Rechazo is not null)
-        {
-            return avisado.Rechazo;
+            return rechazo;
         }
 
-        return await consumos.InsertarAsync(conexion, avisado.Consumo, cancelacion)
-            ? Resultado<ConsumoResponse>.Exito(ReglasConsumos.ARespuesta(cirugia.Folio, avisado.Consumo))
+        return await consumos.InsertarAsync(conexion, consumo, cancelacion)
+            ? Resultado<ConsumoResponse>.Exito(ReglasConsumos.ARespuesta(cirugia.Folio, consumo))
             : ReglasConsumos.UnidadYaRegistrada(consumo.UnidadUid!.Value);
     }
 
-    private async Task<(ConsumoCirugia Consumo, Resultado<ConsumoResponse>? Rechazo)> AvisarAlmacenAsync(
-        CirugiaConPaciente cirugia, ConsumoCirugia consumo, CancellationToken cancelacion)
-    {
-        var folio = await almacen.AvisarConsumoAsync(
-            new ConsumoAlmacen(consumo.Clave, cirugia.Folio, consumo.ClaveArticulo!, consumo.Cantidad), cancelacion);
-        return (folio.Respondio, folio.Valor) switch
-        {
-            (false, _) => (consumo, ReglasCirugiaSegura.Falla<ConsumoResponse>(
-                TipoFalla.ServicioExterno, CodigosError.AlmacenNoDisponible, Mensajes.AlmacenNoRecibioConsumo)),
-            (_, null) => (consumo, ReglasCirugiaSegura.Falla<ConsumoResponse>(
-                TipoFalla.NoEncontrado, CodigosError.ArticuloNoEncontrado, Mensajes.ArticuloNoEncontrado, consumo.ClaveArticulo!)),
-            _ => (ReglasConsumos.ConFolioAlmacen(consumo, folio.Valor), null),
-        };
-    }
-
-    private async Task<(ConsumoCirugia Consumo, Resultado<ConsumoResponse>? Rechazo)> AvisarBancoSangreAsync(
-        ConsumoCirugia consumo, CancellationToken cancelacion)
+    private async Task<Resultado<ConsumoResponse>?> AvisarBancoSangreAsync(ConsumoCirugia consumo, CancellationToken cancelacion)
     {
         var aceptada = await bancoSangre.AvisarTransfusionAsync(
             new TransfusionSangre(consumo.FolioEntrega!, consumo.UnidadUid!.Value, consumo.Clave, hora.AhoraUtc()), cancelacion);
         return (aceptada.Respondio, aceptada.Valor) switch
         {
-            (false, _) => (consumo, ReglasCirugiaSegura.Falla<ConsumoResponse>(
-                TipoFalla.ServicioExterno, CodigosError.BancoSangreNoDisponible, Mensajes.BancoSangreNoRecibioConsumo)),
-            (_, false) => (consumo, ReglasCirugiaSegura.Falla<ConsumoResponse>(
-                TipoFalla.Validacion, CodigosError.UnidadSangreRechazada, Mensajes.UnidadSangreRechazada, consumo.UnidadUid, consumo.FolioEntrega!)),
-            _ => (consumo, null),
+            (false, _) => ReglasCirugiaSegura.Falla<ConsumoResponse>(
+                TipoFalla.ServicioExterno, CodigosError.BancoSangreNoDisponible, Mensajes.BancoSangreNoRecibioConsumo),
+            (_, false) => ReglasCirugiaSegura.Falla<ConsumoResponse>(
+                TipoFalla.Validacion, CodigosError.UnidadSangreRechazada, Mensajes.UnidadSangreRechazada, consumo.UnidadUid, consumo.FolioEntrega!),
+            _ => null,
         };
     }
 }

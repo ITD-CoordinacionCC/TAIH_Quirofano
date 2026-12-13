@@ -14,9 +14,10 @@ public class RequisicionesRollbackTest(QuirofanoApiFallaGuardadoFactory factory)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
 
-        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, RequisicionesControllerTest.Cuerpo(solicitante, "ALM-GASA-10X10:5:PIEZA"));
+        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, RequisicionesControllerTest.Cuerpo(solicitante, "ALM-T-ROLLBACK:5"));
 
         Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
         Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
+        Assert.DoesNotContain(ModulosFalsos.PeticionesAlmacen, cuerpo => cuerpo.Contains("ALM-T-ROLLBACK", StringComparison.Ordinal));
     }
 }

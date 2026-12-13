@@ -2,10 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Quirofano.Web.Models;
 
-/// <summary>Lo que la página muestra del pedido que recibió Almacén: su folio y su estado (QX-18.1).</summary>
-public sealed record RequisicionModel(string FolioRequisicion, string EstadoAlmacen);
+/// <summary>Lo que la página muestra del pedido que recibió Almacén: su folio (QX-18.1).</summary>
+public sealed record RequisicionModel(string FolioRequisicion);
 
-public sealed record ArticuloRequisicionModel(string? ClaveArticulo, int? Cantidad, string? Unidad);
+public sealed record ArticuloRequisicionModel(string? ClaveArticulo, int? Cantidad);
 
 /// <summary>Formulario del pedido de reposición (QX-18.1); la API valida los artículos.</summary>
 public sealed class RequisicionForm
@@ -23,7 +23,5 @@ public sealed class ArticuloRequisicionForm
 
     public int? Cantidad { get; set; }
 
-    public string? Unidad { get; set; }
-
-    public bool Vacio => string.IsNullOrWhiteSpace(ClaveArticulo) && Cantidad is null && string.IsNullOrWhiteSpace(Unidad);
+    public bool Vacio => string.IsNullOrWhiteSpace(ClaveArticulo) && Cantidad is null;
 }
