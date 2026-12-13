@@ -11,7 +11,7 @@ public class ConsumosPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
 {
     /// <summary>QX-10.1: la circulante registra material o una unidad de sangre y lo ve en la lista.</summary>
     [Theory]
-    [InlineData(ConsumosWebPrueba.Material, "MATERIAL", "ALM-GASA-10X10", "20", "", "", "20 de ALM-GASA-10X10 (Almacén: ALM-CON-")]
+    [InlineData(ConsumosWebPrueba.Material, "MATERIAL", "ALM-GASA-10X10", "20", "", "", "20 de ALM-GASA-10X10")]
     [InlineData(ConsumosWebPrueba.Sangre, "SANGRE", "", "", "ENT-W-0001", "0193a5b0-0000-7000-8000-00000000a1ff",
         "la unidad 0193a5b0-0000-7000-8000-00000000a1ff de la entrega ENT-W-0001")]
     public async Task Registrar_DesdeLaPagina_MuestraElConsumo(
@@ -35,10 +35,9 @@ public class ConsumosPageTest(QuirofanoWebFactory factory) : IClassFixture<Quiro
         Assert.Contains($"2026-12-10 02:00 · {tipo}: {detalle}", html);
     }
 
-    /// <summary>QX-10.1: sin los datos del tipo, con un artículo que no existe o sin la cirugía, la página muestra el error y no registra nada.</summary>
+    /// <summary>QX-10.1: sin los datos del tipo o sin la cirugía, la página muestra el error y no registra nada.</summary>
     [Theory]
     [InlineData("MEDICAMENTO", "", "1", ConsumosWebPrueba.CirculanteUuid, "El medicamento es obligatorio y no puede pasar de 100 caracteres.")]
-    [InlineData("MATERIAL", "ALM-NO-EXISTE", "1", ConsumosWebPrueba.CirculanteUuid, "El artículo ALM-NO-EXISTE no existe en Almacén.")]
     [InlineData("MATERIAL", "ALM-GASA-10X10", "1", "", "Falta la circulante que registra el consumo.")]
     [InlineData(null, "ALM-GASA-10X10", "1", ConsumosWebPrueba.CirculanteUuid, "Falta la cirugía.")]
     public async Task Registrar_Rechazado_MuestraElError(string? tipo, string claveArticulo, string cantidad, string circulante, string mensajeEsperado)

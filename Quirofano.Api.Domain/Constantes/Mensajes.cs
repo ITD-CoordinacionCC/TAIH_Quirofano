@@ -315,7 +315,6 @@ public static class Mensajes
     /// <summary>{0}: el UID de la unidad.</summary>
     public const string UnidadSangreYaRegistrada = "La unidad {0} ya se registró como usada.";
 
-    public const string AlmacenNoRecibioConsumo = "Almacén no recibió el aviso del material; no se registró. Intenta más tarde.";
 
     public const string BancoSangreNoRecibioConsumo = "Banco de Sangre no recibió el aviso de la unidad; no se registró. Intenta más tarde.";
 

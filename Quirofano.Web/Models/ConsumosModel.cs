@@ -6,7 +6,7 @@ namespace Quirofano.Web.Models;
 public sealed record ConsumosCirugiaModel(
     string FolioCirugia, string EstadoCirugia, List<IntegranteEquipoModel> Circulantes, List<ConsumoModel> Consumos);
 
-/// <summary>Consumo registrado; folioAlmacen es el folio que dio Almacén al material (QX-10.1).</summary>
+/// <summary>Consumo registrado (QX-10.1).</summary>
 public sealed record ConsumoModel(
     string FolioCirugia,
     string Tipo,
@@ -15,7 +15,6 @@ public sealed record ConsumoModel(
     int Cantidad,
     string? FolioEntrega,
     Guid? UnidadUid,
-    string? FolioAlmacen,
     Guid CirculanteUuid,
     string Responsable,
     DateTime RegistradoEn);

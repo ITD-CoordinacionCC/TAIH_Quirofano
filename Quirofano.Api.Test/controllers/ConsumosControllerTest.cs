@@ -11,15 +11,15 @@ namespace Quirofano.Api.Test.controllers;
 public class ConsumosControllerTest(QuirofanoApiFactory factory) : IClassFixture<QuirofanoApiFactory>
 {
     /// <summary>
-    /// QX-10.1: la circulante registra material, un medicamento o una unidad de sangre. El material
-    /// llega a Almacén (ENV-012) y queda con su folio; la unidad llega a Banco de Sangre como
-    /// TRANSFUNDIDA con la hora en UTC (ENV-009); el medicamento solo se registra en Quirófano.
+    /// QX-10.1: la circulante registra material, un medicamento o una unidad de sangre. La unidad
+    /// llega a Banco de Sangre como TRANSFUNDIDA con la hora en UTC (ENV-009); el material y el
+    /// medicamento solo se registran en Quirófano, sin llamar a Almacén, aunque no responda.
     /// </summary>
     [Theory]
-    [InlineData(ConsumosPrueba.Material, Consumos.Material, "ALM-GASA-10X10", null, 20, null, null)]
+    [InlineData(ConsumosPrueba.Material, Consumos.Material, ModulosFalsos.ArticuloAlmacenCaido, null, 20, null, null)]
     [InlineData(ConsumosPrueba.Medicamento, Consumos.Medicamento, null, " Cefazolina 1 g ", 2, null, null)]
     [InlineData(ConsumosPrueba.Sangre, Consumos.Sangre, null, null, null, "ENT-T-0002", "0193a5b0-0000-7000-8000-00000000100b")]
-    public async Task RegistrarConsumo_AvisaAQuienLoManeja(
+    public async Task RegistrarConsumo_SoloAvisaLaSangre(
         string folio, string tipo, string? claveArticulo, string? descripcion, int? cantidad, string? folioEntrega, string? unidadUid)
     {
         using var circulante = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.Consumos);
@@ -36,9 +36,7 @@ public class ConsumosControllerTest(QuirofanoApiFactory factory) : IClassFixture
         Assert.Equal(cantidad ?? 1, consumo.GetProperty("cantidad").GetInt32());
         Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.Consumos), consumo.GetProperty("responsable").GetString());
         Assert.Equal("2026-12-10T02:00:00", consumo.GetProperty("registradoEn").GetString());
-        var almacen = ModulosFalsos.ConsumosAlmacen.Values.Where(c => c.GetProperty("folioReferencia").GetString() == folio).ToList();
-        Assert.Equal(tipo == Consumos.Material, almacen.Count == 1);
-        Assert.Equal(tipo == Consumos.Material ? "ALM-CON-" : null, consumo.GetProperty("folioAlmacen").GetString()?[..8]);
+        Assert.DoesNotContain(ModulosFalsos.PeticionesAlmacen, cuerpo => cuerpo.Contains(folio, StringComparison.Ordinal));
         Assert.Equal(tipo == Consumos.Sangre, unidadUid is not null && ModulosFalsos.DestinosSangre.ContainsKey(unidadUid));
         if (unidadUid is not null)
         {
@@ -52,8 +50,8 @@ public class ConsumosControllerTest(QuirofanoApiFactory factory) : IClassFixture
     }
 
     /// <summary>
-    /// QX-10.1: sin los datos de su tipo, sin una circulante del equipo, con un artículo que Almacén
-    /// no tiene o una unidad que Banco de Sangre no reconoce, se rechaza; tampoco si la cirugía no
+    /// QX-10.1: sin los datos de su tipo, sin una circulante del equipo, con una unidad que Banco de Sangre no
+    /// reconoce, se rechaza; tampoco si la cirugía no
     /// está en curso ni terminada, o la unidad ya se registró; si el módulo no lo recibe, 503. Nada se guarda.
     /// </summary>
     [Theory]
@@ -67,8 +65,6 @@ public class ConsumosControllerTest(QuirofanoApiFactory factory) : IClassFixture
     [InlineData(ConsumosPrueba.SinCambios, Consumos.Sangre, null, null, null, "ENT-T-0003", null, ConsumosPrueba.CirculanteUuid, HttpStatusCode.BadRequest, CodigosError.ConsumoInvalido)]
     [InlineData(ConsumosPrueba.SinCambios, Consumos.Sangre, null, null, 2, "ENT-T-0003", "0193a5b0-0000-7000-8000-00000000100c", ConsumosPrueba.CirculanteUuid, HttpStatusCode.BadRequest, CodigosError.ConsumoInvalido)]
     [InlineData(ConsumosPrueba.SinCambios, Consumos.Medicamento, null, "Cefazolina", 1, null, null, ConsumosPrueba.CirujanoUuid, HttpStatusCode.BadRequest, CodigosError.ConsumoInvalido)]
-    [InlineData(ConsumosPrueba.SinCambios, Consumos.Material, ModulosFalsos.ArticuloNoExiste, null, 1, null, null, ConsumosPrueba.CirculanteUuid, HttpStatusCode.NotFound, CodigosError.ArticuloNoEncontrado)]
-    [InlineData(ConsumosPrueba.SinCambios, Consumos.Material, ModulosFalsos.ArticuloAlmacenCaido, null, 1, null, null, ConsumosPrueba.CirculanteUuid, HttpStatusCode.ServiceUnavailable, CodigosError.AlmacenNoDisponible)]
     [InlineData(ConsumosPrueba.SinCambios, Consumos.Sangre, null, null, 1, ModulosFalsos.EntregaAjena, "0193a5b0-0000-7000-8000-00000000100d", ConsumosPrueba.CirculanteUuid, HttpStatusCode.BadRequest, CodigosError.UnidadSangreRechazada)]
     [InlineData(ConsumosPrueba.SinCambios, Consumos.Sangre, null, null, 1, ModulosFalsos.EntregaBancoCaido, "0193a5b0-0000-7000-8000-00000000100e", ConsumosPrueba.CirculanteUuid, HttpStatusCode.ServiceUnavailable, CodigosError.BancoSangreNoDisponible)]
     [InlineData(ConsumosPrueba.SinCambios, Consumos.Sangre, null, null, 1, "ENT-T-0001", ConsumosPrueba.UnidadRegistrada, ConsumosPrueba.CirculanteUuid, HttpStatusCode.Conflict, CodigosError.UnidadSangreYaRegistrada)]

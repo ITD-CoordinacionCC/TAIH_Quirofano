@@ -17,7 +17,6 @@ public sealed class ConsumosRepository : Repository<ConsumoCirugia>, IConsumosRe
                {ConsumoCirugia.ColumnaCantidad.Nombre} AS {nameof(ConsumoCirugia.Cantidad)},
                {ConsumoCirugia.ColumnaFolioEntrega.Nombre} AS {nameof(ConsumoCirugia.FolioEntrega)},
                {ConsumoCirugia.ColumnaUnidadUid.Nombre} AS {nameof(ConsumoCirugia.UnidadUid)},
-               {ConsumoCirugia.ColumnaFolioAlmacen.Nombre} AS {nameof(ConsumoCirugia.FolioAlmacen)},
                {ConsumoCirugia.ColumnaCirculanteUuid.Nombre} AS {nameof(ConsumoCirugia.CirculanteUuid)},
                {ConsumoCirugia.ColumnaResponsable.Nombre} AS {nameof(ConsumoCirugia.Responsable)},
                {ConsumoCirugia.ColumnaRegistradoEn.Nombre} AS {nameof(ConsumoCirugia.RegistradoEn)}
@@ -38,12 +37,12 @@ public sealed class ConsumosRepository : Repository<ConsumoCirugia>, IConsumosRe
         INSERT INTO {ConsumoCirugia.Tabla} ({ConsumoCirugia.ColumnaClave.Nombre}, {ConsumoCirugia.ColumnaCirugiaId.Nombre},
             {ConsumoCirugia.ColumnaTipo.Nombre}, {ConsumoCirugia.ColumnaClaveArticulo.Nombre}, {ConsumoCirugia.ColumnaDescripcion.Nombre},
             {ConsumoCirugia.ColumnaCantidad.Nombre}, {ConsumoCirugia.ColumnaFolioEntrega.Nombre}, {ConsumoCirugia.ColumnaUnidadUid.Nombre},
-            {ConsumoCirugia.ColumnaFolioAlmacen.Nombre}, {ConsumoCirugia.ColumnaCirculanteUuid.Nombre},
+            {ConsumoCirugia.ColumnaCirculanteUuid.Nombre},
             {ConsumoCirugia.ColumnaResponsable.Nombre}, {ConsumoCirugia.ColumnaRegistradoEn.Nombre})
         VALUES (@{ConsumoCirugia.ColumnaClave.Nombre}, @{ConsumoCirugia.ColumnaCirugiaId.Nombre},
             @{ConsumoCirugia.ColumnaTipo.Nombre}, @{ConsumoCirugia.ColumnaClaveArticulo.Nombre}, @{ConsumoCirugia.ColumnaDescripcion.Nombre},
             @{ConsumoCirugia.ColumnaCantidad.Nombre}, @{ConsumoCirugia.ColumnaFolioEntrega.Nombre}, @{ConsumoCirugia.ColumnaUnidadUid.Nombre},
-            @{ConsumoCirugia.ColumnaFolioAlmacen.Nombre}, @{ConsumoCirugia.ColumnaCirculanteUuid.Nombre},
+            @{ConsumoCirugia.ColumnaCirculanteUuid.Nombre},
             @{ConsumoCirugia.ColumnaResponsable.Nombre}, @{ConsumoCirugia.ColumnaRegistradoEn.Nombre})
         ON CONFLICT ({ConsumoCirugia.ColumnaUnidadUid.Nombre}) DO NOTHING
         """;
@@ -82,7 +81,6 @@ public sealed class ConsumosRepository : Repository<ConsumoCirugia>, IConsumosRe
         AgregarParametro(parametros, ConsumoCirugia.ColumnaCantidad, consumo.Cantidad);
         AgregarParametro(parametros, ConsumoCirugia.ColumnaFolioEntrega, consumo.FolioEntrega);
         AgregarParametro(parametros, ConsumoCirugia.ColumnaUnidadUid, consumo.UnidadUid);
-        AgregarParametro(parametros, ConsumoCirugia.ColumnaFolioAlmacen, consumo.FolioAlmacen);
         AgregarParametro(parametros, ConsumoCirugia.ColumnaCirculanteUuid, consumo.CirculanteUuid);
         AgregarParametro(parametros, ConsumoCirugia.ColumnaResponsable, consumo.Responsable);
         AgregarParametro(parametros, ConsumoCirugia.ColumnaRegistradoEn, consumo.RegistradoEn);

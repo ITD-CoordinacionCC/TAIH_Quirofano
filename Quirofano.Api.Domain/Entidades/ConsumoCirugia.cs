@@ -17,12 +17,11 @@ public sealed class ConsumoCirugia
     public static readonly Columna ColumnaCantidad = new("cantidad", DbType.Int16, 2);
     public static readonly Columna ColumnaFolioEntrega = new("folio_entrega", DbType.String, 40);
     public static readonly Columna ColumnaUnidadUid = new("unidad_uid", DbType.Guid, 16);
-    public static readonly Columna ColumnaFolioAlmacen = new("folio_almacen", DbType.String, 60);
     public static readonly Columna ColumnaCirculanteUuid = new("circulante_uuid", DbType.Guid, 16);
     public static readonly Columna ColumnaResponsable = new("responsable", DbType.String, 60);
     public static readonly Columna ColumnaRegistradoEn = new("registrado_en", DbType.DateTime2, 8);
 
-    /// <summary>claveOrigen en Almacén (ENV-012) o idOperacionOrigen en Banco de Sangre (ENV-009).</summary>
+    /// <summary>En la sangre, el idOperacionOrigen en Banco de Sangre (ENV-009).</summary>
     public Guid Clave { get; init; }
 
     /// <summary>Interno: nunca sale de la API.</summary>
@@ -39,8 +38,6 @@ public sealed class ConsumoCirugia
     public string? FolioEntrega { get; init; }
 
     public Guid? UnidadUid { get; init; }
-
-    public string? FolioAlmacen { get; init; }
 
     public Guid CirculanteUuid { get; init; }
 

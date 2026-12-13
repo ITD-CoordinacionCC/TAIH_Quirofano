@@ -57,10 +57,10 @@ public class ConsumosPageModel(CirugiasService servicio) : PaginaCirugia(servici
 
     public static string Hora(DateTime hora) => hora.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
-    /// <summary>Qué se usó, según el tipo; el material lleva el folio de Almacén.</summary>
+    /// <summary>Qué se usó, según el tipo.</summary>
     public static string Detalle(ConsumoModel consumo) => consumo.Tipo switch
     {
-        "MATERIAL" => $"{consumo.Cantidad} de {consumo.ClaveArticulo} (Almacén: {consumo.FolioAlmacen})",
+        "MATERIAL" => $"{consumo.Cantidad} de {consumo.ClaveArticulo}",
         "MEDICAMENTO" => $"{consumo.Cantidad} de {consumo.Descripcion}",
         _ => $"la unidad {consumo.UnidadUid} de la entrega {consumo.FolioEntrega}",
     };

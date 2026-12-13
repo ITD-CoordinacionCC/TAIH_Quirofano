@@ -69,7 +69,7 @@ public static class ModulosFalsos
     /// <summary>Los pedidos que recibió Farmacia, por pacienteUuid (ENV-010).</summary>
     public static ConcurrentDictionary<string, JsonElement> DespachosFarmacia { get; } = new();
 
-    /// <summary>ENV-012: Almacén responde 404 a este artículo, y 503 al segundo.</summary>
+    /// <summary>ENV-013: Almacén responde 404 a este artículo, y 503 al segundo.</summary>
     public const string ArticuloNoExiste = "ALM-NO-EXISTE";
     public const string ArticuloAlmacenCaido = "ALM-T-CAIDO";
 
@@ -83,8 +83,8 @@ public static class ModulosFalsos
     /// <summary>Las requisiciones que recibió Almacén, por solicitanteUuid (ENV-011).</summary>
     public static ConcurrentDictionary<string, JsonElement> RequisicionesAlmacen { get; } = new();
 
-    /// <summary>Los consumos que recibió Almacén, por claveOrigen (ENV-012).</summary>
-    public static ConcurrentDictionary<string, JsonElement> ConsumosAlmacen { get; } = new();
+    /// <summary>El cuerpo de todo lo que se le ha mandado a Almacén.</summary>
+    public static ConcurrentBag<string> PeticionesAlmacen { get; } = [];
 
     /// <summary>Los destinos de unidades que recibió Banco de Sangre, por unidadUid (ENV-009).</summary>
     public static ConcurrentDictionary<string, List<JsonElement>> DestinosSangre { get; } = new();
@@ -458,37 +458,15 @@ public static class ModulosFalsos
                 return Articulo(Uri.UnescapeDataString(ruta[RutaArticulos.Length..]));
             }
 
-            if (request.Method == HttpMethod.Post && ruta == RutaRequisiciones && await TokenValidoAsync(request))
-            {
-                return await RequisicionAsync(request, cancellationToken);
-            }
-
-            if (request.Method != HttpMethod.Post || ruta != "/api/consumos" || !await TokenValidoAsync(request))
+            if (request.Method != HttpMethod.Post || !await TokenValidoAsync(request))
             {
                 return Json(HttpStatusCode.Unauthorized, """{"errors":[]}""");
             }
 
-            var datos = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("data");
-            var atributos = datos.GetProperty("attributes").Clone();
-            var clave = atributos.GetProperty("claveOrigen").GetString()!;
-            ConsumosAlmacen[clave] = atributos;
-            var articulos = atributos.GetProperty("articulos");
-            var articulo = articulos[0];
-            var valido = datos.GetProperty("type").GetString() == "consumoAlmacen"
-                && articulos.GetArrayLength() == 1
-                && atributos.GetProperty("moduloOrigen").GetString() == "QX"
-                && Texto(atributos, "folioReferencia")
-                && articulo.GetProperty("cantidad").GetInt32() > 0;
-            return (articulo.GetProperty("claveArticulo").GetString(), valido) switch
-            {
-                (ArticuloNoExiste, _) => Json(HttpStatusCode.NotFound, """{"errors":["Un artículo no existe."]}"""),
-                (ArticuloAlmacenCaido, _) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
-                (_, false) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
-                _ => Json(HttpStatusCode.Created, JsonSerializer.Serialize(new
-                {
-                    data = new { type = "consumoAlmacen", attributes = new { folioConsumo = "ALM-CON-" + clave } },
-                })),
-            };
+            PeticionesAlmacen.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
+            return ruta == RutaRequisiciones
+                ? await RequisicionAsync(request, cancellationToken)
+                : Json(HttpStatusCode.NotFound, """{"errors":[]}""");
         }
     }
 

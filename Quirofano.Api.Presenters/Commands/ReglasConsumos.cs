@@ -71,22 +71,6 @@ public static class ReglasConsumos
         RegistradoEn = ahora,
     };
 
-    public static ConsumoCirugia ConFolioAlmacen(ConsumoCirugia consumo, string? folioAlmacen) => new()
-    {
-        Clave = consumo.Clave,
-        CirugiaId = consumo.CirugiaId,
-        Tipo = consumo.Tipo,
-        ClaveArticulo = consumo.ClaveArticulo,
-        Descripcion = consumo.Descripcion,
-        Cantidad = consumo.Cantidad,
-        FolioEntrega = consumo.FolioEntrega,
-        UnidadUid = consumo.UnidadUid,
-        FolioAlmacen = folioAlmacen,
-        CirculanteUuid = consumo.CirculanteUuid,
-        Responsable = consumo.Responsable,
-        RegistradoEn = consumo.RegistradoEn,
-    };
-
     public static ConsumoResponse ARespuesta(string folio, ConsumoCirugia consumo) => new(
         folio,
         consumo.Tipo,
@@ -95,7 +79,6 @@ public static class ReglasConsumos
         consumo.Cantidad,
         consumo.FolioEntrega,
         consumo.UnidadUid,
-        consumo.FolioAlmacen,
         consumo.CirculanteUuid,
         consumo.Responsable,
         consumo.RegistradoEn);
