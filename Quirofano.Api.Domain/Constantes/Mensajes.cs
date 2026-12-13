@@ -242,15 +242,13 @@ public static class Mensajes
 
     public const string RequisicionSinArticulos = "El pedido necesita entre 1 y 50 artículos.";
 
-    public const string ArticuloRequisicionInvalido = "Cada artículo necesita su clave de hasta 30 caracteres y su unidad de hasta 15.";
+    public const string ArticuloRequisicionInvalido = "Cada artículo necesita su clave de hasta 30 caracteres.";
 
     public const string CantidadRequisicionInvalida = "La cantidad de cada artículo debe ser mayor a 0 y no pasar de 9999.";
 
     public const string ArticuloRequisicionRepetido = "Un artículo no puede ir dos veces en el mismo pedido.";
 
-    public const string ArticuloRequisicionNoEncontrado = "Almacén no tiene alguno de los artículos del pedido.";
-
-    public const string AlmacenNoRecibioRequisicion = "Almacén no recibió el pedido; no se registró.";
+    public const string AlmacenNoRecibioRequisicion = "Almacén no recibió el pedido. Envíalo otra vez sin cambios para reintentarlo.";
 
     public const string FaltaAnestesiologoPedido = "Falta el anestesiólogo que pide los medicamentos.";
 

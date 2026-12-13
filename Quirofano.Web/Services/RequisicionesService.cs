@@ -11,7 +11,7 @@ public sealed class RequisicionesService(HttpClient cliente) : ClienteApi(client
         {
             Content = Cuerpo(Constantes.TipoRequisicion, new Requisicion(
                 requisicion.SolicitanteUuid,
-                requisicion.Articulos.Where(a => !a.Vacio).Select(a => new ArticuloRequisicionModel(a.ClaveArticulo, a.Cantidad, a.Unidad)).ToList())),
+                requisicion.Articulos.Where(a => !a.Vacio).Select(a => new ArticuloRequisicionModel(a.ClaveArticulo, a.Cantidad)).ToList())),
         }, cancelacion);
 
     private sealed record Requisicion(Guid? SolicitanteUuid, List<ArticuloRequisicionModel> Articulos);

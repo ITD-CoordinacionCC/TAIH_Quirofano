@@ -9,15 +9,16 @@ public static class RequisicionesGuardadas
 {
     private static readonly string Consulta =
         $"""
-        SELECT r.{RequisicionAlmacen.ColumnaClave.Nombre},
-               a.{ArticuloRequisicion.ColumnaClaveArticulo.Nombre} || ':' || a.{ArticuloRequisicion.ColumnaCantidad.Nombre} || ':' || a.{ArticuloRequisicion.ColumnaUnidad.Nombre}
+        SELECT r.{RequisicionAlmacen.ColumnaClave.Nombre}, r.{RequisicionAlmacen.ColumnaBorradorId.Nombre},
+               r.{RequisicionAlmacen.ColumnaIdAlmacen.Nombre}, r.{RequisicionAlmacen.ColumnaFolioAlmacen.Nombre},
+               a.{ArticuloRequisicion.ColumnaClaveArticulo.Nombre} || ':' || a.{ArticuloRequisicion.ColumnaCantidad.Nombre}
         FROM {RequisicionAlmacen.Tabla} r
         LEFT JOIN {ArticuloRequisicion.Tabla} a ON a.{ArticuloRequisicion.ColumnaRequisicionId.Nombre} = r.{RequisicionAlmacen.ColumnaId.Nombre}
         WHERE r.{RequisicionAlmacen.ColumnaSolicitanteUuid.Nombre} = @solicitante
         ORDER BY r.{RequisicionAlmacen.ColumnaId.Nombre}, a.id
         """;
 
-    /// <summary>Cada pedido con su clave y sus artículos como "clave:cantidad:unidad".</summary>
+    /// <summary>Cada pedido con sus artículos como "clave:cantidad".</summary>
     public static async Task<List<Guardada>> ConsultarAsync(QuirofanoApiFactory factory, string solicitante)
     {
         await using var conexion = new NpgsqlConnection(factory.Conexion);
@@ -31,17 +32,22 @@ public static class RequisicionesGuardadas
             var clave = lector.GetGuid(0);
             if (pedidos.Count == 0 || pedidos[^1].Clave != clave)
             {
-                pedidos.Add(new Guardada(clave, []));
+                pedidos.Add(new Guardada(
+                    clave,
+                    lector.GetGuid(1).ToString(),
+                    await lector.IsDBNullAsync(2) ? null : lector.GetGuid(2).ToString(),
+                    await lector.IsDBNullAsync(3) ? null : lector.GetString(3),
+                    []));
             }
 
-            if (!await lector.IsDBNullAsync(1))
+            if (!await lector.IsDBNullAsync(4))
             {
-                pedidos[^1].Articulos.Add(lector.GetString(1));
+                pedidos[^1].Articulos.Add(lector.GetString(4));
             }
         }
 
         return pedidos;
     }
 
-    public sealed record Guardada(Guid Clave, List<string> Articulos);
+    public sealed record Guardada(Guid Clave, string BorradorId, string? IdAlmacen, string? Folio, List<string> Articulos);
 }

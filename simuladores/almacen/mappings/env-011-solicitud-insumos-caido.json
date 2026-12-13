@@ -1,0 +1,27 @@
+{
+  "name": "env-011-solicitud-insumos-caido",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/solicitudes-insumos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.partidas[?(@.clave == 'ALM-T-CAIDO')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "observacion": "Almacén no está disponible."
+    }
+  }
+}

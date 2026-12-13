@@ -10,7 +10,7 @@ namespace Quirofano.Api.Presenters.Commands;
 /// <summary>Reglas del pedido de reposición a Almacén (QX-18).</summary>
 public static class ReglasRequisicion
 {
-    /// <summary>QX-18.2: quien pide, de 1 a 50 artículos distintos con clave, unidad y una cantidad mayor a 0.</summary>
+    /// <summary>QX-18.2: quien pide, de 1 a 50 artículos distintos con clave y una cantidad mayor a 0.</summary>
     public static List<ErrorResultado> Validar(RegistrarRequisicionRequest datos)
     {
         var articulos = datos.Articulos ?? [];
@@ -18,55 +18,47 @@ public static class ReglasRequisicion
         {
             (datos.SolicitanteUuid is null || datos.SolicitanteUuid == Guid.Empty, Mensajes.FaltaSolicitanteRequisicion),
             (articulos.Count is 0 or > Requisiciones.ArticulosMaximos, Mensajes.RequisicionSinArticulos),
-            (articulos.Exists(a => a is null || TextoInvalido(a.ClaveArticulo, Requisiciones.ClaveArticuloMaxima)
-                || TextoInvalido(a.Unidad, Requisiciones.UnidadMaxima)), Mensajes.ArticuloRequisicionInvalido),
+            (articulos.Exists(a => a is null || TextoInvalido(a.ClaveArticulo, Requisiciones.ClaveArticuloMaxima)),
+                Mensajes.ArticuloRequisicionInvalido),
             (articulos.Exists(a => a?.Cantidad is not (> 0 and <= Requisiciones.CantidadMaxima)), Mensajes.CantidadRequisicionInvalida),
             (articulos.Where(a => a?.ClaveArticulo is not null).GroupBy(a => a.ClaveArticulo!.Trim()).Any(g => g.Count() > 1), Mensajes.ArticuloRequisicionRepetido),
         };
         return reglas.Where(r => r.Falla).Select(r => new ErrorResultado(CodigosError.RequisicionInvalida, r.Mensaje)).ToList();
     }
 
-    public static RequisicionParaAlmacen ParaAlmacen(Guid claveOrigen, RegistrarRequisicionRequest datos) => new(
-        claveOrigen,
-        datos.SolicitanteUuid!.Value,
-        datos.Articulos!.ConvertAll(a => new ArticuloParaAlmacen(a.ClaveArticulo!.Trim(), a.Cantidad!.Value, a.Unidad!.Trim())));
+    /// <summary>Si es el mismo pedido: los mismos artículos con las mismas cantidades, en cualquier orden.</summary>
+    public static bool EsElMismo(RequisicionAlmacen pendiente, RegistrarRequisicionRequest datos) =>
+        pendiente.Articulos.Count == datos.Articulos!.Count
+        && datos.Articulos.TrueForAll(a =>
+            pendiente.Articulos.Exists(p => p.ClaveArticulo == a.ClaveArticulo!.Trim() && p.Cantidad == a.Cantidad));
 
-    /// <summary>Si Almacén no respondió, 503; si un artículo no existe, 404; si lo recibió, nada.</summary>
-    public static Resultado<RequisicionResponse>? ValidarRespuesta(RespuestaModulo<RequisicionRecibida> respuesta) =>
-        (respuesta.Respondio, respuesta.Valor) switch
-        {
-            (false, _) => ReglasCirugiaSegura.Falla<RequisicionResponse>(
-                TipoFalla.ServicioExterno, CodigosError.AlmacenNoDisponible, Mensajes.AlmacenNoRecibioRequisicion),
-            (_, null) => ReglasCirugiaSegura.Falla<RequisicionResponse>(
-                TipoFalla.NoEncontrado, CodigosError.ArticuloNoEncontrado, Mensajes.ArticuloRequisicionNoEncontrado),
-            _ => null,
-        };
-
-    public static RequisicionAlmacen Requisicion(
-        RequisicionParaAlmacen enviada, RequisicionRecibida recibida, string usuario, DateTime ahora) => new()
+    /// <summary>Un pedido nuevo, con su borradorId.</summary>
+    public static RequisicionAlmacen Borrador(RegistrarRequisicionRequest datos, string usuario, DateTime ahora) => new()
     {
-        Clave = enviada.ClaveOrigen,
-        SolicitanteUuid = enviada.SolicitanteUuid,
-        FolioAlmacen = recibida.FolioRequisicion,
-        EstadoAlmacen = recibida.Estado,
+        Clave = Guid.CreateVersion7(),
+        BorradorId = Guid.CreateVersion7(),
+        SolicitanteUuid = datos.SolicitanteUuid!.Value,
         Responsable = usuario,
         RegistradaEn = ahora,
-        Articulos = enviada.Articulos.ConvertAll(a => new ArticuloRequisicion
+        Articulos = datos.Articulos!.ConvertAll(a => new ArticuloRequisicion
         {
-            ClaveArticulo = a.ClaveArticulo,
-            Cantidad = a.Cantidad,
-            Unidad = a.Unidad,
+            ClaveArticulo = a.ClaveArticulo!.Trim(),
+            Cantidad = a.Cantidad!.Value,
         }),
     };
 
-    public static RequisicionResponse ARespuesta(RequisicionAlmacen requisicion) => new(
+    /// <summary>Del pedido guardado sale siempre el mismo cuerpo.</summary>
+    public static SolicitudInsumos Solicitud(RequisicionAlmacen requisicion) => new(
+        requisicion.BorradorId,
+        requisicion.Articulos.ConvertAll(a => new PartidaInsumo(a.ClaveArticulo, a.Cantidad)));
+
+    public static RequisicionResponse ARespuesta(RequisicionAlmacen requisicion, string folioAlmacen) => new(
         requisicion.Clave,
-        requisicion.FolioAlmacen,
-        requisicion.EstadoAlmacen,
+        folioAlmacen,
         requisicion.SolicitanteUuid,
         requisicion.Responsable,
         requisicion.RegistradaEn,
-        requisicion.Articulos.ConvertAll(a => new ArticuloRequisicionResponse(a.ClaveArticulo, a.Cantidad, a.Unidad)));
+        requisicion.Articulos.ConvertAll(a => new ArticuloRequisicionResponse(a.ClaveArticulo, a.Cantidad)));
 
     private static bool TextoInvalido(string? texto, int maximo) => string.IsNullOrWhiteSpace(texto) || texto.Trim().Length > maximo;
 }

@@ -11,12 +11,13 @@ namespace Quirofano.Api.Test.controllers;
 public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFixture<QuirofanoApiFactory>
 {
     /// <summary>
-    /// QX-18.1: Almacén recibe la requisición según ENV-011 (moduloOrigen QX, folioReferencia null)
-    /// y el pedido queda guardado con su folio y sus artículos.
+    /// QX-18.1: Almacén recibe la solicitud de insumos (moduloOrigen QX, el área de Quirófano,
+    /// prioridad NORMAL y requeridaPara null) y el pedido queda guardado con su id, su folio y sus
+    /// artículos.
     /// </summary>
     [Theory]
-    [InlineData("0193a5b0-0000-7000-8000-000000001801", "ALM-GASA-10X10:200:PIEZA", "ALM-SET-LAPA-01:1:SET")]
-    [InlineData("0193a5b0-0000-7000-8000-000000001802", " ALM-EQ-ASPIRADOR :2: PIEZA ")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001801", "ALM-GASA-10X10:200", "ALM-SET-LAPA-01:1")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001802", " ALM-EQ-ASPIRADOR :2")]
     public async Task PedirReposicion_AlmacenLaRecibe_SeGuarda(string solicitante, params string[] articulos)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
@@ -25,18 +26,59 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
 
         Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
         var pedido = await ApiCliente.AtributosAsync(respuesta, TiposRespuesta.Requisicion);
-        var clave = pedido.GetProperty("clave").GetString();
-        Assert.Equal($"ALM-REQ-{clave}", pedido.GetProperty("folioRequisicion").GetString());
-        Assert.Equal("RECIBIDA", pedido.GetProperty("estadoAlmacen").GetString());
-        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.RequisicionJefe), pedido.GetProperty("responsable").GetString());
-        var enviada = ModulosFalsos.RequisicionesAlmacen[solicitante];
-        Assert.Equal(clave, enviada.GetProperty("claveOrigen").GetString());
-        Assert.Equal(JsonValueKind.Null, enviada.GetProperty("folioReferencia").ValueKind);
-        var esperados = articulos.Select(a => string.Join(':', a.Split(':').Select(p => p.Trim()))).ToList();
-        Assert.Equal(esperados, Articulos(enviada.GetProperty("articulos")));
         var guardado = Assert.Single(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
-        Assert.Equal(clave, guardado.Clave.ToString());
+        var esperados = articulos.Select(a => string.Join(':', a.Split(':').Select(p => p.Trim()))).ToList();
         Assert.Equal(esperados, guardado.Articulos);
+        Assert.Equal(guardado.Clave.ToString(), pedido.GetProperty("clave").GetString());
+        Assert.Equal($"ALM-SOL-{guardado.BorradorId}", pedido.GetProperty("folioRequisicion").GetString());
+        Assert.Equal(TokenSeguridad.Personal(CuentasPrueba.RequisicionJefe), pedido.GetProperty("responsable").GetString());
+        Assert.Equal(guardado.BorradorId, guardado.IdAlmacen);
+        Assert.Equal($"ALM-SOL-{guardado.BorradorId}", guardado.Folio);
+        using var enviada = JsonDocument.Parse(Assert.Single(ModulosFalsos.SolicitudesAlmacen[guardado.BorradorId]));
+        Assert.Equal(esperados, Partidas(enviada.RootElement.GetProperty("partidas")));
+    }
+
+    /// <summary>
+    /// QX-18.1: si la respuesta de Almacén se pierde, el pedido queda pendiente; al mandarlo otra vez
+    /// va con el mismo borradorId y el mismo cuerpo, Almacén contesta 200 y queda con su folio.
+    /// </summary>
+    [Theory]
+    [InlineData("0193a5b0-0000-7000-8000-000000001861", "ALM-T-PERDIDA:3", "ALM-GASA-10X10:2")]
+    public async Task PedirReposicion_Reintento_MismoBorrador(string solicitante, params string[] articulos)
+    {
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
+        using var primera = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, articulos));
+        await ErroresEsperados.AfirmarAsync(primera, HttpStatusCode.ServiceUnavailable, CodigosError.AlmacenNoDisponible);
+        var pendiente = Assert.Single(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
+        Assert.Null(pendiente.Folio);
+
+        using var segunda = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, articulos));
+
+        Assert.Equal(HttpStatusCode.Created, segunda.StatusCode);
+        var guardado = Assert.Single(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
+        Assert.Equal(pendiente.BorradorId, guardado.BorradorId);
+        Assert.Equal($"ALM-SOL-{guardado.BorradorId}", guardado.Folio);
+        var enviadas = ModulosFalsos.SolicitudesAlmacen[guardado.BorradorId];
+        Assert.Equal(2, enviadas.Count);
+        Assert.Equal(enviadas[0], enviadas[1]);
+    }
+
+    /// <summary>
+    /// QX-18.1: cada pedido nuevo lleva su borradorId: repetir uno que Almacén ya confirmó, o mandar
+    /// otras cantidades mientras hay uno pendiente, no reutiliza el anterior.
+    /// </summary>
+    [Theory]
+    [InlineData("0193a5b0-0000-7000-8000-000000001871", "ALM-GASA-10X10:3", "ALM-GASA-10X10:3")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001872", "ALM-T-PERDIDA:3", "ALM-T-PERDIDA:4")]
+    public async Task PedirReposicion_OtroPedido_OtroBorrador(string solicitante, string primero, string segundo)
+    {
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
+
+        using var primera = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, primero));
+        using var segunda = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, segundo));
+
+        var guardados = await RequisicionesGuardadas.ConsultarAsync(factory, solicitante);
+        Assert.Equal(2, guardados.Select(g => g.BorradorId).Distinct().Count());
     }
 
     /// <summary>
@@ -45,12 +87,12 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
     /// </summary>
     [Theory]
     [InlineData("0193a5b0-0000-7000-8000-000000001811", Mensajes.RequisicionSinArticulos)]
-    [InlineData("0193a5b0-0000-7000-8000-000000001812", Mensajes.CantidadRequisicionInvalida, "ALM-GASA-10X10:0:PIEZA")]
-    [InlineData("0193a5b0-0000-7000-8000-000000001813", Mensajes.CantidadRequisicionInvalida, "ALM-GASA-10X10:-5:PIEZA", "ALM-SET-LAPA-01:1:SET")]
-    [InlineData("0193a5b0-0000-7000-8000-000000001814", Mensajes.CantidadRequisicionInvalida, "ALM-GASA-10X10:10000:PIEZA")]
-    [InlineData("0193a5b0-0000-7000-8000-000000001815", Mensajes.ArticuloRequisicionInvalido, "ALM-GASA-10X10:3: ")]
-    [InlineData("0193a5b0-0000-7000-8000-000000001816", Mensajes.ArticuloRequisicionRepetido, "ALM-GASA-10X10:3:PIEZA", "ALM-GASA-10X10 :4:PIEZA")]
-    [InlineData("00000000-0000-0000-0000-000000000000", Mensajes.FaltaSolicitanteRequisicion, "ALM-GASA-10X10:3:PIEZA")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001812", Mensajes.CantidadRequisicionInvalida, "ALM-GASA-10X10:0")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001813", Mensajes.CantidadRequisicionInvalida, "ALM-GASA-10X10:-5", "ALM-SET-LAPA-01:1")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001814", Mensajes.CantidadRequisicionInvalida, "ALM-GASA-10X10:10000")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001815", Mensajes.ArticuloRequisicionInvalido, " :3")]
+    [InlineData("0193a5b0-0000-7000-8000-000000001816", Mensajes.ArticuloRequisicionRepetido, "ALM-GASA-10X10:3", "ALM-GASA-10X10 :4")]
+    [InlineData("00000000-0000-0000-0000-000000000000", Mensajes.FaltaSolicitanteRequisicion, "ALM-GASA-10X10:3")]
     public async Task PedirReposicion_Invalido_400(string solicitante, string mensaje, params string[] articulos)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
@@ -59,23 +101,30 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.BadRequest, CodigosError.RequisicionInvalida);
         Assert.Contains(mensaje, await respuesta.Content.ReadAsStringAsync());
-        Assert.False(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
         Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
-    /// <summary>QX-18.1: si Almacén no tiene un artículo (404) o no recibe el pedido (503), no se guarda.</summary>
+    /// <summary>
+    /// QX-18.1: con 409, un artículo que Almacén no tiene, una respuesta sin folio o ilegible, o si
+    /// está caído, es 503 y el pedido queda pendiente, sin folio.
+    /// </summary>
     [Theory]
-    [InlineData("0193a5b0-0000-7000-8000-000000001821", ModulosFalsos.ArticuloNoExiste, HttpStatusCode.NotFound, CodigosError.ArticuloNoEncontrado)]
-    [InlineData("0193a5b0-0000-7000-8000-000000001822", ModulosFalsos.ArticuloAlmacenCaido, HttpStatusCode.ServiceUnavailable, CodigosError.AlmacenNoDisponible)]
-    public async Task PedirReposicion_AlmacenNoLaRecibe_NoSeGuarda(string solicitante, string articulo, HttpStatusCode status, string codigoError)
+    [InlineData("0193a5b0-0000-7000-8000-000000001821", ModulosFalsos.ArticuloNoExiste)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001822", ModulosFalsos.ArticuloAlmacenCaido)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001823", ModulosFalsos.ArticuloBorradorEnConflicto)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001824", ModulosFalsos.ArticuloSinFolio)]
+    [InlineData("0193a5b0-0000-7000-8000-000000001825", ModulosFalsos.ArticuloRespuestaIlegible)]
+    public async Task PedirReposicion_AlmacenNoLaConfirma_QuedaPendiente(string solicitante, string articulo)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.RequisicionJefe);
 
-        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:3:PIEZA", $"{articulo}:1:PIEZA"));
+        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, $"{articulo}:1"));
 
-        await ErroresEsperados.AfirmarAsync(respuesta, status, codigoError);
-        Assert.True(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
-        Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.ServiceUnavailable, CodigosError.AlmacenNoDisponible);
+        var pendiente = Assert.Single(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
+        Assert.Null(pendiente.Folio);
+        Assert.Null(pendiente.IdAlmacen);
+        Assert.Single(ModulosFalsos.SolicitudesAlmacen[pendiente.BorradorId]);
     }
 
     [Theory]
@@ -87,10 +136,9 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
         const string solicitante = "0193a5b0-0000-7000-8000-000000001831";
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, cuenta);
 
-        using var pedido = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:1:PIEZA"));
+        using var pedido = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:1"));
 
         await ErroresEsperados.AfirmarAsync(pedido, HttpStatusCode.Forbidden, CodigosError.SinPermiso);
-        Assert.False(ModulosFalsos.RequisicionesAlmacen.ContainsKey(solicitante));
         Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
@@ -100,13 +148,13 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
     {
         using var cliente = factory.CreateClient();
 
-        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:1:PIEZA"));
+        using var respuesta = await cliente.PostAsync(Rutas.Requisiciones, Cuerpo(solicitante, "ALM-GASA-10X10:1"));
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Unauthorized, CodigosError.TokenRequerido);
         Assert.Empty(await RequisicionesGuardadas.ConsultarAsync(factory, solicitante));
     }
 
-    /// <summary>Cada artículo como "clave:cantidad:unidad".</summary>
+    /// <summary>Cada artículo como "clave:cantidad".</summary>
     public static StringContent Cuerpo(string solicitante, params string[] articulos) =>
         ApiCliente.Json(JsonSerializer.Serialize(new
         {
@@ -120,14 +168,13 @@ public class RequisicionesControllerTest(QuirofanoApiFactory factory) : IClassFi
                     {
                         claveArticulo = p[0],
                         cantidad = int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture),
-                        unidad = p[2],
                     }).ToList(),
                 },
             },
         }));
 
-    private static List<string> Articulos(JsonElement articulos) =>
-        articulos.EnumerateArray()
-            .Select(a => $"{a.GetProperty("claveArticulo").GetString()}:{a.GetProperty("cantidad").GetInt32()}:{a.GetProperty("unidad").GetString()}")
+    private static List<string> Partidas(JsonElement partidas) =>
+        partidas.EnumerateArray()
+            .Select(p => $"{p.GetProperty("clave").GetString()}:{p.GetProperty("cantidad").GetInt32()}")
             .ToList();
 }

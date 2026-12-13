@@ -1,0 +1,31 @@
+{
+  "name": "env-011-solicitud-insumos-repetida",
+  "priority": 3,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/solicitudes-insumos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.borradorId == '00000000-0000-4000-8000-000000000200')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "{{jsonPath request.body '$.borradorId'}}",
+      "folio": "ALM-SOL-{{jsonPath request.body '$.borradorId'}}"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

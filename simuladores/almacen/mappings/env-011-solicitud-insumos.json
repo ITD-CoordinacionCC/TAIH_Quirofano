@@ -1,0 +1,43 @@
+{
+  "name": "env-011-solicitud-insumos",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/solicitudes-insumos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.borradorId"
+      },
+      {
+        "matchesJsonPath": "$.areaSolicitanteId"
+      },
+      {
+        "matchesJsonPath": "$.partidas[0].clave"
+      },
+      {
+        "matchesJsonPath": "$[?(@.moduloOrigen == 'QX')]"
+      },
+      {
+        "matchesJsonPath": "$[?(@.prioridad == 'NORMAL')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "{{jsonPath request.body '$.borradorId'}}",
+      "folio": "ALM-SOL-{{jsonPath request.body '$.borradorId'}}"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

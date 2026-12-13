@@ -26,7 +26,7 @@
     </div>
     <table class="table table-sm align-middle">
         <thead>
-            <tr><th>Clave del artículo</th><th>Cantidad</th><th>Unidad</th></tr>
+            <tr><th>Clave del artículo</th><th>Cantidad (unidades base)</th></tr>
         </thead>
         <tbody>
             @for (var i = 0; i < Model.Requisicion.Articulos.Count; i++)
@@ -34,11 +34,10 @@
                 <tr>
                     <td><input class="form-control" name="Requisicion.Articulos[@i].ClaveArticulo" maxlength="30" aria-label="Clave del artículo @(i + 1)" value="@Model.Requisicion.Articulos[i].ClaveArticulo" /></td>
                     <td><input class="form-control" name="Requisicion.Articulos[@i].Cantidad" type="number" aria-label="Cantidad @(i + 1)" value="@Model.Requisicion.Articulos[i].Cantidad" /></td>
-                    <td><input class="form-control" name="Requisicion.Articulos[@i].Unidad" maxlength="15" placeholder="PIEZA" aria-label="Unidad @(i + 1)" value="@Model.Requisicion.Articulos[i].Unidad" /></td>
                 </tr>
             }
         </tbody>
     </table>
-    <div class="form-text mb-3">Ejemplo: ALM-GASA-10X10, 200, PIEZA. Los renglones vacíos no se envían.</div>
+    <div class="form-text mb-3">Ejemplo: ALM-GASA-10X10, 200. Los renglones vacíos no se envían.</div>
     <button type="submit" class="btn btn-primary">Pedir a Almacén</button>
 </form>

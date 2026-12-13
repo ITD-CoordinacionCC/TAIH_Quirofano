@@ -1,0 +1,27 @@
+{
+  "name": "env-011-solicitud-insumos-conflicto",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/solicitudes-insumos",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.partidas[?(@.clave == 'ALM-T-CONFLICTO')]"
+      }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "^Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "observacion": "El borrador ya se recibió con otros datos."
+    }
+  }
+}

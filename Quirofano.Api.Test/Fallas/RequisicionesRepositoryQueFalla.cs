@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Quirofano.Api.Domain.Entidades;
+using Quirofano.Api.Domain.POCOS;
 using Quirofano.Api.Infraestructura.Repository;
 using Quirofano.Api.Presenters.Interfaces;
 
@@ -9,6 +10,12 @@ namespace Quirofano.Api.Test.Fallas;
 public sealed class RequisicionesRepositoryQueFalla : IRequisicionesRepository
 {
     private readonly RequisicionesRepository real = new();
+
+    public Task<List<RequisicionAlmacen>> ConsultarPendientesAsync(DbConnection conexion, Guid solicitanteUuid, CancellationToken cancelacion) =>
+        real.ConsultarPendientesAsync(conexion, solicitanteUuid, cancelacion);
+
+    public Task ConfirmarAsync(DbConnection conexion, long requisicionId, SolicitudRecibida recibida, CancellationToken cancelacion) =>
+        real.ConfirmarAsync(conexion, requisicionId, recibida, cancelacion);
 
     public Task<long> InsertarAsync(DbTransaction transaccion, RequisicionAlmacen requisicion, CancellationToken cancelacion) =>
         real.InsertarAsync(transaccion, requisicion, cancelacion);
