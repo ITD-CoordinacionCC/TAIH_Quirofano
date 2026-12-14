@@ -32,7 +32,10 @@ public sealed record AvanceCirugiaResponse(
     bool NotaRegistrada,
     bool EntregaRegistrada);
 
-/// <summary>Los folios que dieron los otros módulos; en null o [] mientras no existen.</summary>
+/// <summary>
+/// Los folios que dieron los otros módulos; en null o [] mientras no existen. Los de documento son
+/// los que dio Expediente a la nota postoperatoria, a la anestésica y a las incidencias.
+/// </summary>
 public sealed record FoliosCirugiaResponse(
     string FolioSolicitud,
     string ModuloOrigen,
@@ -41,4 +44,7 @@ public sealed record FoliosCirugiaResponse(
     string? FolioIngreso,
     List<string> Sangre,
     List<string> Despachos,
-    List<string> EstudiosImagen);
+    List<string> EstudiosImagen,
+    string? DocumentoNotaPostoperatoria,
+    string? DocumentoNotaAnestesica,
+    List<string> DocumentosIncidencias);

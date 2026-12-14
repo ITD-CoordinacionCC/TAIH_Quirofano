@@ -52,26 +52,26 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
     /// QX-19: todo el personal abre la ficha de una cirugía por su folio, en cualquier estado, con su
     /// avance y los folios que ya existan, sin contenido clínico; el motivo va como código. avance:
     /// roles|encargado|verificación|fases|conteo,anestesia,nota,entrega. folios:
-    /// reserva|ingreso|sangre|despachos|estudios.
+    /// reserva|ingreso|sangre|despachos|estudios|nota|anestesia|incidencias, estos tres de Expediente.
     /// </summary>
     [Theory]
     [InlineData(CuentasPrueba.SalasLimpieza, ProgramaDiaPrueba.Primera, EstadosCirugia.Programada, null,
-        "|||| ", "||||")]
+        "|||| ", "|||||||")]
     [InlineData(CuentasPrueba.Apoyo, ProgramaDiaPrueba.Suspendida, EstadosCirugia.Suspendida, "FALTA_DE_PERSONAL",
-        "|||| ", "||||")]
+        "|||| ", "|||||||")]
     [InlineData(CuentasPrueba.SalasLimpieza, ProgramaDiaPrueba.SuspendidaNoApta, EstadosCirugia.Suspendida,
-        MovimientosCirugia.MotivoVerificacionNoApta, "||NO_APTA|| ", "||||")]
+        MovimientosCirugia.MotivoVerificacionNoApta, "||NO_APTA|| ", "|||||||")]
     [InlineData(CuentasPrueba.ProgramacionJefe, ProgramaDiaPrueba.Cancelada, EstadosCirugia.Cancelada, "DECISION_MEDICA",
-        "|||| ", "||||")]
+        "|||| ", "|||||||")]
     [InlineData(CuentasPrueba.Cirujano, ProgramaDiaPrueba.EnPreparacion, EstadosCirugia.EnPreparacion, null,
         "ANESTESIOLOGO,CIRCULANTE,CIRUJANO|enfermera-ficha|APTA|ENTRADA| ",
-        "PH-RES-QX-T-1907||BS-QX-T-1907||")]
+        "PH-RES-QX-T-1907||BS-QX-T-1907|||||")]
     [InlineData(CuentasPrueba.Anestesia, ProgramaDiaPrueba.EnCurso, EstadosCirugia.EnCurso, null,
         "ANESTESIOLOGO,CIRCULANTE,CIRUJANO|enfermera-ficha|APTA|ENTRADA,PAUSA_QUIRURGICA|anestesia",
-        "PH-RES-QX-T-1908||BS-QX-T-1908,BS-ESTABLE-1908,BS-URGENTE-1908|FAR-DES-1908|IMG-1908")]
+        "PH-RES-QX-T-1908||BS-QX-T-1908,BS-ESTABLE-1908,BS-URGENTE-1908|FAR-DES-1908|IMG-1908||EC-ANE-1908|EC-INC-1908")]
     [InlineData(CuentasPrueba.Circulante, ProgramaDiaPrueba.Terminada, EstadosCirugia.Terminada, null,
         "ANESTESIOLOGO,CIRCULANTE,CIRUJANO|enfermera-ficha|APTA|ENTRADA,PAUSA_QUIRURGICA,SALIDA|conteo,anestesia,nota,entrega",
-        "PH-RES-QX-T-1909|PH-ING-1909|BS-QX-T-1909||")]
+        "PH-RES-QX-T-1909|PH-ING-1909|BS-QX-T-1909|||EC-NOTA-1909|EC-ANE-1909|")]
     public async Task ConsultarFicha_PorFolio_AvanceYFolios(
         string cuenta, string folio, string estado, string? motivo, string avance, string folios)
     {
@@ -94,7 +94,8 @@ public class ProgramaControllerTest(QuirofanoApiFactory factory) : IClassFixture
         var externos = ficha.GetProperty("folios");
         Assert.Equal($"QX-SOL-{folio}", externos.GetProperty("folioSolicitud").GetString());
         Assert.Equal($"REF-{folio}", externos.GetProperty("folioReferencia").GetString());
-        Assert.Equal(folios, string.Join('|', new[] { "folioReservaCama", "folioIngreso", "sangre", "despachos", "estudiosImagen" }
+        Assert.Equal(folios, string.Join('|', new[] { "folioReservaCama", "folioIngreso", "sangre", "despachos", "estudiosImagen",
+                "documentoNotaPostoperatoria", "documentoNotaAnestesica", "documentosIncidencias" }
             .Select(campo => Texto(externos.GetProperty(campo)))));
     }
 

@@ -49,7 +49,10 @@ public sealed class ConsultarFichaCirugiaHandler(IConexiones conexiones, IFichaC
             ficha.FolioIngreso,
             ficha.Sangre,
             ficha.Despachos,
-            ficha.EstudiosImagen));
+            ficha.EstudiosImagen,
+            ficha.DocumentoNota,
+            ficha.DocumentoAnestesia,
+            ficha.DocumentosIncidencias));
 
     /// <summary>
     /// El código de la cancelación o de la última suspensión; una cirugía reactivada no muestra el

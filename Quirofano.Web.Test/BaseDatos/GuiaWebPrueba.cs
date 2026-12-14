@@ -85,6 +85,11 @@ public static class GuiaWebPrueba
             folio_documento, responsable, registrada_en)
         SELECT id, 'GENERAL', 2, '2027-03-09T08:05:00', gen_random_uuid(), 'EC-ANE-7208', 'anestesia', '2027-03-09T08:10:00'
         FROM cirugias WHERE folio = '{SinSalida}';
+        INSERT INTO incidencias_cirugia (cirugia_id, numero, tipo, descripcion, ocurrio_en, autor_uuid, folio_documento,
+            responsable, registrada_en)
+        SELECT id, 1, 'OTRA', 'Incidencia de la guía', '2027-03-09T08:12:00', gen_random_uuid(), 'EC-INC-7208',
+               'cirujano', '2027-03-09T08:14:00'
+        FROM cirugias WHERE folio = '{SinSalida}';
         INSERT INTO despachos_farmacia (cirugia_id, folio_referencia, folio_despacho, estado_farmacia, anestesiologo_uuid,
             alergias_validadas, responsable, solicitado_en)
         SELECT id, 'QX-MED-GUIA', 'FAR-DES-7208', 'PENDIENTE', gen_random_uuid(), true, 'anestesia', '2027-03-09T08:15:00'

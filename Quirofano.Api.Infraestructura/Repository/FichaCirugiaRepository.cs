@@ -45,7 +45,11 @@ public sealed class FichaCirugiaRepository : Repository<Cirugia>, IFichaCirugiaR
                s.{SolicitudCirugia.ColumnaModuloOrigen.Nombre} AS {nameof(FichaDeCirugia.ModuloOrigen)},
                s.{SolicitudCirugia.ColumnaFolioReferencia.Nombre} AS {nameof(FichaDeCirugia.FolioReferencia)},
                c.{Cirugia.ColumnaFolioReservaCama.Nombre} AS {nameof(FichaDeCirugia.FolioReservaCama)},
-               e.{EntregaRecuperacion.ColumnaFolioIngreso.Nombre} AS {nameof(FichaDeCirugia.FolioIngreso)}
+               e.{EntregaRecuperacion.ColumnaFolioIngreso.Nombre} AS {nameof(FichaDeCirugia.FolioIngreso)},
+               (SELECT n.{NotaPostoperatoriaRegistrada.ColumnaFolioDocumento.Nombre} FROM {NotaPostoperatoriaRegistrada.Tabla} n
+                 WHERE n.{NotaPostoperatoriaRegistrada.ColumnaCirugiaId.Nombre} = c.{Cirugia.ColumnaId.Nombre}) AS {nameof(FichaDeCirugia.DocumentoNota)},
+               (SELECT a.{RegistroAnestesico.ColumnaFolioDocumento.Nombre} FROM {RegistroAnestesico.Tabla} a
+                 WHERE a.{RegistroAnestesico.ColumnaCirugiaId.Nombre} = c.{Cirugia.ColumnaId.Nombre}) AS {nameof(FichaDeCirugia.DocumentoAnestesia)}
         FROM {Cirugia.Tabla} c
         JOIN {Sala.Tabla} sa ON sa.{Sala.ColumnaId.Nombre} = c.{Cirugia.ColumnaSalaId.Nombre}
         JOIN {SolicitudCirugia.Tabla} s ON s.{SolicitudCirugia.ColumnaId.Nombre} = c.{Cirugia.ColumnaSolicitudId.Nombre}
@@ -82,7 +86,10 @@ public sealed class FichaCirugiaRepository : Repository<Cirugia>, IFichaCirugiaR
     private static readonly string Estudios = Lista(
         EstudioImagen.Tabla, EstudioImagen.ColumnaFolioImagenologia, EstudioImagen.ColumnaCirugiaId, EstudioImagen.ColumnaId);
 
-    private static readonly string Consulta = string.Join(";\n", Datos, Roles, Fases, Sangre, Despachos, Estudios);
+    private static readonly string Incidencias = Lista(
+        Incidencia.Tabla, Incidencia.ColumnaFolioDocumento, Incidencia.ColumnaCirugiaId, Incidencia.ColumnaNumero);
+
+    private static readonly string Consulta = string.Join(";\n", Datos, Roles, Fases, Sangre, Despachos, Estudios, Incidencias);
 
     public async Task<FichaDeCirugia?> ObtenerAsync(DbConnection conexion, string folio, CancellationToken cancelacion)
     {
@@ -101,6 +108,7 @@ public sealed class FichaCirugiaRepository : Repository<Cirugia>, IFichaCirugiaR
         ficha.Sangre = (await resultados.ReadAsync<string>()).ToList();
         ficha.Despachos = (await resultados.ReadAsync<string>()).ToList();
         ficha.EstudiosImagen = (await resultados.ReadAsync<string>()).ToList();
+        ficha.DocumentosIncidencias = (await resultados.ReadAsync<string>()).ToList();
         return ficha;
     }
 
