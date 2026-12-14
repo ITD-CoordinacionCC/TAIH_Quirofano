@@ -65,6 +65,11 @@ public static class ModulosFalsos
     public const string MedicamentoSinFolio = "FAR-T-SIN-FOLIO";
     public const string MedicamentoRespuestaIlegible = "FAR-T-ILEGIBLE";
     public const string MedicamentoRepetido = "FAR-T-REPETIDO";
+    public const string MedicamentoRechazado400 = "FAR-T-400";
+    public const string MedicamentoRechazado404 = "FAR-T-404";
+    public const string MedicamentoRechazado422 = "FAR-T-422";
+    public const string MedicamentoSinConexion = "FAR-T-SIN-CONEXION";
+    public const string MedicamentoTiempoAgotado = "FAR-T-TIEMPO";
 
     /// <summary>Los pedidos que recibió Farmacia, por pacienteUuid (ENV-010).</summary>
     public static ConcurrentDictionary<string, JsonElement> DespachosFarmacia { get; } = new();
@@ -458,6 +463,11 @@ public static class ModulosFalsos
             {
                 (false, _) => Json(HttpStatusCode.BadRequest, """{"errors":[]}"""),
                 (_, MedicamentoFarmaciaCaida) => Json(HttpStatusCode.ServiceUnavailable, """{"errors":[]}"""),
+                (_, MedicamentoRechazado400) => Json(HttpStatusCode.BadRequest, """{"errors":["La dosis no es válida.","Revisa la vía."]}"""),
+                (_, MedicamentoRechazado404) => Json(HttpStatusCode.NotFound, """{"errors":["El medicamento no existe."]}"""),
+                (_, MedicamentoRechazado422) => Json(HttpStatusCode.UnprocessableEntity, "no es json"),
+                (_, MedicamentoSinConexion) => throw new HttpRequestException("Sin conexión con Farmacia."),
+                (_, MedicamentoTiempoAgotado) => throw new TaskCanceledException("Farmacia no respondió a tiempo."),
                 (_, MedicamentoSinFolio) => Json(HttpStatusCode.Created, """{"data":{"type":"despachoHospitalario","attributes":{"estado":"PREPARANDO"}}}"""),
                 (_, MedicamentoRespuestaIlegible) => Json(HttpStatusCode.Created, "no es json"),
                 (_, MedicamentoRepetido) => Json(HttpStatusCode.OK, aceptado),

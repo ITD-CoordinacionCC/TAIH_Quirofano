@@ -58,6 +58,7 @@ public static class CodigosError
     public const string RequisicionInvalida = "REQUISICION_INVALIDA";
     public const string PedidoMedicamentosInvalido = "PEDIDO_MEDICAMENTOS_INVALIDO";
     public const string FarmaciaNoDisponible = "FARMACIA_NO_DISPONIBLE";
+    public const string PedidoRechazadoPorFarmacia = "PEDIDO_RECHAZADO_POR_FARMACIA";
     public const string IncidenciaInvalida = "INCIDENCIA_INVALIDA";
     public const string EstadoSalaNoPermiteAccion = "ESTADO_SALA_NO_PERMITE_ACCION";
     public const string EstadoEquipoNoPermiteAccion = "ESTADO_EQUIPO_NO_PERMITE_ACCION";

@@ -87,7 +87,7 @@ public static class Mensajes
         "El rol debe ser CIRUJANO, AYUDANTE, ANESTESIOLOGO, INSTRUMENTISTA, CIRCULANTE, RESIDENTE o PERFUSIONISTA.";
 
     /// <summary>{0}: la persona; {1}: el rol; {2}: el folio de la cirugía.</summary>
-    public const string IntegranteDuplicado = "La persona {0} ya está como {1} en la cirugía {2}.";
+    public const string IntegranteDuplicado = "La persona {0} ya está en el equipo de la cirugía {2} como {1}; no puede tener otro rol.";
 
     /// <summary>{0}: la persona; {1}: el folio de la otra cirugía; {2} y {3}: su inicio y su fin.</summary>
     public const string PersonalNoDisponible = "La persona {0} ya está en la cirugía {1}, de {2} a {3}.";
@@ -262,6 +262,7 @@ public static class Mensajes
     public const string CantidadMedicamentoInvalida = "La cantidad de cada medicamento debe ser mayor a 0 y no pasar de 9999.";
 
     public const string FarmaciaNoRecibio = "Farmacia no recibió el pedido; no se registró.";
+    public const string FarmaciaRechazoPedido = "Farmacia rechazó el pedido.";
 
     public const string TipoIncidenciaInvalido =
         "El tipo debe ser EVENTO_ADVERSO, EVENTO_CENTINELA, CUASIFALLA, FALLA_EQUIPO, SUSPENSION u OTRA.";

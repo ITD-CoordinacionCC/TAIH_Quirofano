@@ -15,9 +15,9 @@ public sealed class FarmaciaCliente(HttpClient cliente) : ClienteModulo(cliente)
 
     /// <summary>
     /// 201, o 200 si ya lo tenía por el mismo folioReferencia, con el folio del despacho y su
-    /// estado. Cualquier otra falla es "sin respuesta": los datos ya se validaron.
+    /// estado. 400, 404 o 422: rechazó los datos. Cualquier otra falla es "sin respuesta".
     /// </summary>
-    public Task<RespuestaModulo<DespachoRecibido>> PedirKitAsync(PedidoFarmacia pedido, CancellationToken cancelacion) =>
+    public Task<RespuestaModulo<DespachoRespondido>> PedirKitAsync(PedidoFarmacia pedido, CancellationToken cancelacion) =>
         EnviarAsync(
             new HttpRequestMessage(HttpMethod.Post, RutaDespachos)
             {
@@ -29,23 +29,29 @@ public sealed class FarmaciaCliente(HttpClient cliente) : ClienteModulo(cliente)
             InterpretarAsync,
             cancelacion);
 
-    private static async Task<RespuestaModulo<DespachoRecibido>> InterpretarAsync(HttpResponseMessage respuesta, CancellationToken cancelacion)
+    private static async Task<RespuestaModulo<DespachoRespondido>> InterpretarAsync(HttpResponseMessage respuesta, CancellationToken cancelacion)
     {
+        if (EsRechazo(respuesta))
+        {
+            var detalle = await DetalleRechazoAsync(respuesta, cancelacion);
+            return RespuestaModulo<DespachoRespondido>.Exito(new DespachoRespondido(null, detalle));
+        }
+
         if (!respuesta.IsSuccessStatusCode)
         {
-            return RespuestaModulo<DespachoRecibido>.SinRespuesta();
+            return RespuestaModulo<DespachoRespondido>.SinRespuesta();
         }
 
         try
         {
             var despacho = (await respuesta.Content.ReadFromJsonAsync<Respuesta>(cancelacion))?.Data?.Attributes;
             return despacho is { FolioDespacho: { Length: > 0 } folio, Estado: { Length: > 0 } estado }
-                ? RespuestaModulo<DespachoRecibido>.Exito(new DespachoRecibido(folio, estado))
-                : RespuestaModulo<DespachoRecibido>.SinRespuesta();
+                ? RespuestaModulo<DespachoRespondido>.Exito(new DespachoRespondido(new DespachoRecibido(folio, estado), null))
+                : RespuestaModulo<DespachoRespondido>.SinRespuesta();
         }
         catch (JsonException)
         {
-            return RespuestaModulo<DespachoRecibido>.SinRespuesta();
+            return RespuestaModulo<DespachoRespondido>.SinRespuesta();
         }
     }
 

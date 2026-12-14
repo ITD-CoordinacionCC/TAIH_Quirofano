@@ -35,9 +35,9 @@ public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen>
     private static async Task<RespuestaModulo<SolicitudRespondida>> InterpretarSolicitudAsync(
         HttpResponseMessage respuesta, CancellationToken cancelacion)
     {
-        if (respuesta.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound or HttpStatusCode.UnprocessableEntity)
+        if (EsRechazo(respuesta))
         {
-            var detalle = DetalleRechazo(await respuesta.Content.ReadAsStringAsync(cancelacion));
+            var detalle = await DetalleRechazoAsync(respuesta, cancelacion);
             return RespuestaModulo<SolicitudRespondida>.Exito(new SolicitudRespondida(null, detalle));
         }
 
@@ -56,24 +56,6 @@ public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen>
         catch (JsonException)
         {
             return RespuestaModulo<SolicitudRespondida>.SinRespuesta();
-        }
-    }
-
-    /// <summary>
-    /// Almacén explica sus rechazos en { observacion }; el formato de errores acordado con él es
-    /// { errors: [ "texto" ] }. Sin ninguno de los dos, null.
-    /// </summary>
-    private static string? DetalleRechazo(string cuerpo)
-    {
-        try
-        {
-            var rechazo = JsonSerializer.Deserialize<Rechazo>(cuerpo, JsonSerializerOptions.Web);
-            var detalle = rechazo?.Observacion ?? string.Join(' ', rechazo?.Errors ?? []);
-            return string.IsNullOrWhiteSpace(detalle) ? null : detalle;
-        }
-        catch (JsonException)
-        {
-            return null;
         }
     }
 
@@ -115,8 +97,6 @@ public sealed class AlmacenCliente(HttpClient cliente, IOptions<OpcionesAlmacen>
         DateTimeOffset? RequeridaPara);
 
     private sealed record RespuestaSolicitud(Guid? Id, string? Folio);
-
-    private sealed record Rechazo(string? Observacion, List<string>? Errors);
 
     private sealed record RespuestaArticulo(DatosArticulo? Data);
 

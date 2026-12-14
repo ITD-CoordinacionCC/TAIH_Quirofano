@@ -85,9 +85,9 @@ public partial class FichaPageTest(QuirofanoWebFactory factory) : IClassFixture<
 
     /// <summary>La ficha muestra los datos, los pasos y los folios de otros módulos que ya existan.</summary>
     [Theory]
-    [InlineData(GuiaWebPrueba.SinEquipo, "Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía", "Siguiente,Pendiente")]
-    [InlineData(GuiaWebPrueba.SinSalida, "PH-RES-7208|FAR-DES-7208|IMG-7208|BS-WEB-7208|Sin folio todavía", "Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Siguiente,Pendiente")]
-    [InlineData(GuiaWebPrueba.Completa, "Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|PH-ING-7212", "Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho")]
+    [InlineData(GuiaWebPrueba.SinEquipo, "Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía", "Siguiente,Pendiente")]
+    [InlineData(GuiaWebPrueba.SinSalida, "PH-RES-7208|FAR-DES-7208|IMG-7208|BS-WEB-7208|Sin folio todavía|Sin folio todavía|EC-ANE-7208|EC-INC-7208", "Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Siguiente,Pendiente")]
+    [InlineData(GuiaWebPrueba.Completa, "Sin folio todavía|Sin folio todavía|Sin folio todavía|Sin folio todavía|PH-ING-7212|EC-NOTA-QX-W-7212|Sin folio todavía|Sin folio todavía", "Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho,Hecho")]
     public async Task Ficha_PasosYFolios(string folio, string folios, string primerosPasos)
     {
         var html = await LeerFichaAsync(CuentasWebPrueba.Limpieza, folio);

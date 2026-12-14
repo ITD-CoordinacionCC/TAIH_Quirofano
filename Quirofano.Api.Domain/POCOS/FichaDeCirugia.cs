@@ -43,6 +43,10 @@ public sealed class FichaDeCirugia
 
     public string? FolioIngreso { get; init; }
 
+    public string? DocumentoNota { get; init; }
+
+    public string? DocumentoAnestesia { get; init; }
+
     /// <summary>Se llenan con las listas de la cirugía.</summary>
     public List<string> RolesEquipo { get; set; } = [];
 
@@ -53,4 +57,6 @@ public sealed class FichaDeCirugia
     public List<string> Despachos { get; set; } = [];
 
     public List<string> EstudiosImagen { get; set; } = [];
+
+    public List<string> DocumentosIncidencias { get; set; } = [];
 }

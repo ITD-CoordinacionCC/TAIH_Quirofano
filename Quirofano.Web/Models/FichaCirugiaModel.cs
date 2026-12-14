@@ -42,4 +42,7 @@ public sealed record FoliosCirugiaModel(
     string? FolioIngreso,
     List<string> Sangre,
     List<string> Despachos,
-    List<string> EstudiosImagen);
+    List<string> EstudiosImagen,
+    string? DocumentoNotaPostoperatoria,
+    string? DocumentoNotaAnestesica,
+    List<string> DocumentosIncidencias);

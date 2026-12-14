@@ -99,7 +99,7 @@ public static class ProgramaDiaPrueba
         SELECT id, 10, 10, 5, 5, 0, 'enfermera-ficha', '2027-02-15T12:40:00' FROM cirugias WHERE folio = '{Terminada}';
         INSERT INTO anestesias (cirugia_id, tipo_anestesia, clasificacion_asa, hora_inicio, anestesiologo_uuid,
             folio_documento, responsable, registrada_en)
-        SELECT id, 'GENERAL', 2, '2027-02-15T10:05:00', '0193a5b0-0000-7000-8000-000000001912', 'EC-{Clinico}', 'anestesia-ficha',
+        SELECT id, 'GENERAL', 2, '2027-02-15T10:05:00', '0193a5b0-0000-7000-8000-000000001912', 'EC-ANE-' || right(folio, 4), 'anestesia-ficha',
                '2027-02-15T10:10:00'
         FROM cirugias WHERE folio IN ('{EnCurso}', '{Terminada}');
         INSERT INTO despachos_farmacia (cirugia_id, folio_referencia, folio_despacho, estado_farmacia, anestesiologo_uuid,

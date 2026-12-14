@@ -104,24 +104,20 @@ public class EquipoQuirurgicoControllerTest(QuirofanoApiFactory factory) : IClas
         Assert.Empty(await ApiCliente.EquipoAsync(factory, EquipoPrueba.SinCambios));
     }
 
-    /// <summary>QX-05.5: la misma persona no se asigna dos veces con el mismo rol; con otro rol, sí.</summary>
+    /// <summary>QX-05.5: quien ya está en el equipo no se asigna otra vez, ni con el mismo rol ni con otro.</summary>
     [Theory]
-    [InlineData(RolesEquipo.Ayudante, HttpStatusCode.Conflict)]
-    [InlineData(RolesEquipo.Residente, HttpStatusCode.Created)]
-    public async Task AsignarIntegrante_MismaPersonaMismoRol_SeRechaza(string rol, HttpStatusCode esperado)
+    [InlineData(RolesEquipo.Ayudante)]
+    [InlineData(RolesEquipo.Residente)]
+    public async Task AsignarIntegrante_YaEstaEnElEquipo_SeRechaza(string rol)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.EquipoJefe);
         var folio = EquipoPrueba.ConRepetida;
 
         using var respuesta = await cliente.PostAsync(Rutas.Equipo(folio), ApiCliente.CuerpoIntegrante(EquipoPrueba.Repetida, rol));
 
-        Assert.Equal(esperado, respuesta.StatusCode);
-        var equipo = await ApiCliente.EquipoAsync(factory, folio);
-        Assert.Single(equipo, integrante => integrante == $"{EquipoPrueba.Repetida}|{rol}");
-        if (esperado == HttpStatusCode.Conflict)
-        {
-            await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Conflict, CodigosError.IntegranteDuplicado);
-        }
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.Conflict, CodigosError.IntegranteDuplicado);
+        Assert.Contains($"como {RolesEquipo.Ayudante}", await respuesta.Content.ReadAsStringAsync());
+        Assert.Equal([$"{EquipoPrueba.Repetida}|{RolesEquipo.Ayudante}"], await ApiCliente.EquipoAsync(factory, folio));
     }
 
     /// <summary>QX-C.4: no se cambia el equipo de una cirugía terminada; tampoco el de una que no existe.</summary>
