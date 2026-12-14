@@ -28,11 +28,11 @@ public static class ReglasEquipo
             ? null
             : ReglasCirugiaSegura.EstadoInvalido<IntegranteEquipoResponse>(cirugia);
 
-    /// <summary>QX-05.5: la misma persona no se repite con el mismo rol.</summary>
+    /// <summary>QX-05.5: cada persona está una sola vez en el equipo, con un solo rol.</summary>
     public static Resultado<IntegranteEquipoResponse>? ValidarDuplicado(
-        CirugiaEnQuirofano cirugia, List<EquipoQuirurgico> equipo, Guid personalUuid, string rol) =>
-        equipo.Exists(integrante => integrante.PersonalUuid == personalUuid && integrante.Rol == rol)
-            ? Falla(TipoFalla.Duplicado, CodigosError.IntegranteDuplicado, Mensajes.IntegranteDuplicado, personalUuid, rol, cirugia.Folio)
+        CirugiaEnQuirofano cirugia, List<EquipoQuirurgico> equipo, Guid personalUuid) =>
+        equipo.Find(integrante => integrante.PersonalUuid == personalUuid) is { } actual
+            ? Falla(TipoFalla.Duplicado, CodigosError.IntegranteDuplicado, Mensajes.IntegranteDuplicado, personalUuid, actual.Rol, cirugia.Folio)
             : null;
 
     /// <summary>QX-05.3: nadie puede estar en otra cirugía al mismo tiempo.</summary>

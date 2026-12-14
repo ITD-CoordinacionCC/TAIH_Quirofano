@@ -42,7 +42,7 @@ public sealed class AsignarIntegranteHandler(
         DbTransaction transaccion, CirugiaEnQuirofano cirugia, Guid personalUuid, string rol, CancellationToken cancelacion)
     {
         var actual = await equipo.ConsultarAsync(transaccion.Connection!, transaccion, cirugia.Id, cancelacion);
-        var duplicado = ReglasEquipo.ValidarDuplicado(cirugia, actual, personalUuid, rol);
+        var duplicado = ReglasEquipo.ValidarDuplicado(cirugia, actual, personalUuid);
         if (duplicado is not null)
         {
             return duplicado;
