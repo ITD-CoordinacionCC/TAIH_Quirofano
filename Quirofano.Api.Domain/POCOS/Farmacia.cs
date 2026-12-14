@@ -30,3 +30,6 @@ public sealed record MedicamentoPedido(string ClaveMedicamento, string Dosis, st
 
 /// <summary>Lo que contesta Farmacia: el folio del despacho y su estado.</summary>
 public sealed record DespachoRecibido(string FolioDespacho, string Estado);
+
+/// <summary>Lo que respondió Farmacia: el despacho, o el detalle con el que rechazó los datos.</summary>
+public sealed record DespachoRespondido(DespachoRecibido? Recibido, string? Detalle);

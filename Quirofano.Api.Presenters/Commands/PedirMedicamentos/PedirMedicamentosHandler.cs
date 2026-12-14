@@ -11,8 +11,8 @@ namespace Quirofano.Api.Presenters.Commands.PedirMedicamentos;
 
 /// <summary>
 /// Manda el pedido a Farmacia (ENV-010) con un folioReferencia nuevo y, si lo recibe, guarda el
-/// pedido y sus medicamentos con el folio del despacho en una transacción. Si no lo recibe, no se
-/// guarda.
+/// pedido y sus medicamentos con el folio del despacho en una transacción. Si no lo recibe o
+/// rechaza los datos, no se guarda.
 /// </summary>
 public sealed class PedirMedicamentosHandler(
     IConexiones conexiones, IDespachosRepository despachos, IEquipoQuirurgicoRepository equipo, IFarmaciaCliente farmacia, IHoraLocal hora)
@@ -55,13 +55,20 @@ public sealed class PedirMedicamentosHandler(
                 TipoFalla.ServicioExterno, CodigosError.FarmaciaNoDisponible, Mensajes.FarmaciaNoRecibio);
         }
 
+        var (recibido, detalle) = respuesta.Valor!;
+        if (recibido is null)
+        {
+            return ReglasCirugiaSegura.Falla<DespachoFarmaciaResponse>(
+                TipoFalla.Validacion, CodigosError.PedidoRechazadoPorFarmacia, "{0}", detalle ?? Mensajes.FarmaciaRechazoPedido);
+        }
+
         var despacho = new DespachoFarmacia
         {
             Clave = Guid.CreateVersion7(),
             CirugiaId = cirugia.Id,
             FolioReferencia = pedido.FolioReferencia,
-            FolioDespacho = respuesta.Valor!.FolioDespacho,
-            EstadoFarmacia = respuesta.Valor.Estado,
+            FolioDespacho = recibido.FolioDespacho,
+            EstadoFarmacia = recibido.Estado,
             AnestesiologoUuid = pedido.PersonalUuid,
             AlergiasValidadas = pedido.AlergiasValidadas,
             Responsable = command.Usuario,

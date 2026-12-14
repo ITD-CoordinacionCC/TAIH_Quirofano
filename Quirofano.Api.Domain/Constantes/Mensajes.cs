@@ -262,6 +262,7 @@ public static class Mensajes
     public const string CantidadMedicamentoInvalida = "La cantidad de cada medicamento debe ser mayor a 0 y no pasar de 9999.";
 
     public const string FarmaciaNoRecibio = "Farmacia no recibió el pedido; no se registró.";
+    public const string FarmaciaRechazoPedido = "Farmacia rechazó el pedido.";
 
     public const string TipoIncidenciaInvalido =
         "El tipo debe ser EVENTO_ADVERSO, EVENTO_CENTINELA, CUASIFALLA, FALLA_EQUIPO, SUSPENSION u OTRA.";

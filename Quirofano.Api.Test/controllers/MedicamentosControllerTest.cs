@@ -98,6 +98,8 @@ public class MedicamentosControllerTest(QuirofanoApiFactory factory) : IClassFix
     [InlineData(ModulosFalsos.MedicamentoFarmaciaCaida)]
     [InlineData(ModulosFalsos.MedicamentoSinFolio)]
     [InlineData(ModulosFalsos.MedicamentoRespuestaIlegible)]
+    [InlineData(ModulosFalsos.MedicamentoSinConexion)]
+    [InlineData(ModulosFalsos.MedicamentoTiempoAgotado)]
     public async Task PedirMedicamentos_FarmaciaNoLoRecibe_503(string medicamento)
     {
         using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.Medicamentos);
@@ -106,6 +108,27 @@ public class MedicamentosControllerTest(QuirofanoApiFactory factory) : IClassFix
             Rutas.Medicamentos(MedicamentosPrueba.FarmaciaNoRecibe), Cuerpo(MedicamentosPrueba.AnestesiologoUuid, $"{medicamento}|1 g|ORAL|1"));
 
         await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.ServiceUnavailable, CodigosError.FarmaciaNoDisponible);
+        Assert.Empty(await DespachosGuardados.ConsultarAsync(factory, MedicamentosPrueba.FarmaciaNoRecibe));
+    }
+
+    /// <summary>
+    /// QX-22.1: si Farmacia rechaza los datos (400, 404 o 422), responde 400 con su detalle, o con uno
+    /// propio si no lo manda, y no se guarda.
+    /// </summary>
+    [Theory]
+    [InlineData(ModulosFalsos.MedicamentoRechazado400, "La dosis no es válida. Revisa la vía.")]
+    [InlineData(ModulosFalsos.MedicamentoRechazado404, "El medicamento no existe.")]
+    [InlineData(ModulosFalsos.MedicamentoRechazado422, Mensajes.FarmaciaRechazoPedido)]
+    public async Task PedirMedicamentos_FarmaciaLoRechaza_400(string medicamento, string detalle)
+    {
+        using var cliente = await ApiCliente.CrearConTokenAsync(factory, CuentasPrueba.Medicamentos);
+
+        using var respuesta = await cliente.PostAsync(
+            Rutas.Medicamentos(MedicamentosPrueba.FarmaciaNoRecibe), Cuerpo(MedicamentosPrueba.AnestesiologoUuid, $"{medicamento}|1 g|ORAL|1"));
+
+        await ErroresEsperados.AfirmarAsync(respuesta, HttpStatusCode.BadRequest, CodigosError.PedidoRechazadoPorFarmacia);
+        using var cuerpo = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+        Assert.Equal(detalle, cuerpo.RootElement.GetProperty("errors")[0].GetProperty("detail").GetString());
         Assert.Empty(await DespachosGuardados.ConsultarAsync(factory, MedicamentosPrueba.FarmaciaNoRecibe));
     }
 
