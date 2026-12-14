@@ -34,6 +34,56 @@ Fuera de Docker, con `ASPNETCORE_ENVIRONMENT=Development`, Seguridad se espera e
 `http://localhost:5089`, y el secreto se da con la variable de entorno
 `Seguridad__ClientSecret`.
 
+## Levantar Quirófano desde otro módulo
+
+Para que otro equipo corra Quirófano en su máquina, con Docker Desktop y el SDK de .NET 10:
+
+1. Clonar el repositorio en la rama `develop` y entrar a la carpeta:
+
+   ```bash
+   git clone -b develop https://github.com/ITD-CoordinacionCC/TAIH_Quirofano.git
+   cd TAIH_Quirofano
+   ```
+
+2. Copiar el archivo de ejemplo (`cp .env.example .env`) y llenar los usuarios y contraseñas de
+   la base (`QX_DB_USUARIO`, `QX_DB_PASSWORD`, `QX_DB_API_USUARIO`, `QX_DB_API_PASSWORD`,
+   `REPLICACION_USUARIO`, `REPLICACION_PASSWORD`).
+   - Si el puerto 5437 o el 5438 está ocupado, cambiar `QX_DB_PRINCIPAL_PUERTO` o
+     `QX_DB_REPLICA_PUERTO`.
+   - Poner `COMPOSE_PROFILES=simuladores`: así cada `QX_URL_*` vacía usa el simulador de ese
+     módulo.
+3. Registrar `qx-web` en su Seguridad (estándar v1.3) como aplicación SSO y de servicio, del
+   módulo `QX`, con estas direcciones:
+
+   | Dirección | Valor |
+   |---|---|
+   | Retorno | `http://localhost:5207/signin-oidc` |
+   | Cierre | `http://localhost:5207/signout-callback-oidc` |
+   | Inicio | `http://localhost:5207/` |
+
+4. Completar en el `.env`:
+
+   ```bash
+   QX_SEGURIDAD_URL=http://host.docker.internal:<puerto de su Seguridad>
+   QX_SEGURIDAD_CLIENT_ID=qx-web
+   QX_SEGURIDAD_CLIENT_SECRET=<su secreto>
+   QX_SEGURIDAD_REQUIERE_HTTPS=false
+   ```
+
+5. Publicar y levantar:
+
+   ```bash
+   dotnet publish Quirofano.Api -c Release -o publish/Quirofano.Api
+   dotnet publish Quirofano.Web -c Release -o publish/Quirofano.Web
+   docker compose up -d --build --wait
+   ```
+
+   La API queda en el puerto 5107 y acepta solicitudes de cirugía de CE, URG, PH y HOS con un
+   token de servicio (`rol=SERVICIO`) de esa misma Seguridad.
+6. Solo para entrar a la interfaz (puerto 5207): crear en Seguridad los roles de Quirófano y al
+   menos un usuario `QX_JEFE` o `QX_CIRUJANO`. La interfaz solo tiene inicio de sesión por
+   Seguridad; sin el paso 3 muestra "La aplicación no está registrada en Seguridad".
+
 ## Pruebas
 
 Las pruebas de la API usan un PostgreSQL 18 real. `QX_PRUEBAS_CONEXION` apunta a un servidor
