@@ -11,7 +11,7 @@ public class AyudaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
     [Theory]
     [InlineData(Rutas.Equipo + "?folio=" + RecorridoWebPrueba.DeHoy, "El UUID que Trabajo Social le dio a la persona, como ")]
     [InlineData(Rutas.Verificacion + "?folio=" + RecorridoWebPrueba.DeHoy, "Anestesiólogo, circulante o instrumentista del equipo de esta cirugía.")]
-    [InlineData(Rutas.Reposicion, "Ejemplo: ALM-GASA-10X10, 200.")]
+    [InlineData(Rutas.Reposicion, "Ejemplo: GAS-EST-10X10, 5.")]
     [InlineData(Rutas.Bitacora, "El número de la etiqueta del equipo, como INV-ALM-000001.")]
     [InlineData(Rutas.Acceso, "Como SALA-02.")]
     [InlineData(Rutas.Salas, "Como SALA-06.")]
@@ -27,15 +27,16 @@ public class AyudaPageTest(QuirofanoWebFactory factory) : IClassFixture<Quirofan
         Assert.DoesNotContain("data-valmsg-summary", html);
     }
 
-    /// <summary>Con un formulario incompleto, la lista de errores sí aparece.</summary>
+    /// <summary>Con un dato que no se puede leer, la lista de errores sí aparece.</summary>
     [Theory]
-    [InlineData(Rutas.Reposicion, "Falta el UUID de quien pide la reposición.")]
-    public async Task Formulario_Incompleto_MuestraLaListaDeErrores(string ruta, string error)
+    [InlineData(Rutas.Reposicion, "cinco", "The value 'cinco' is not valid for Cantidad.")]
+    public async Task Formulario_Incompleto_MuestraLaListaDeErrores(string ruta, string cantidad, string error)
     {
         using var cliente = factory.CrearCliente();
         using var login = await WebCliente.IniciarSesionAsync(cliente, CuentasWebPrueba.Jefe);
 
-        using var respuesta = await WebCliente.EnviarFormularioAsync(cliente, ruta, ruta, new Dictionary<string, string>());
+        using var respuesta = await WebCliente.EnviarFormularioAsync(
+            cliente, ruta, ruta, new Dictionary<string, string> { ["Requisicion.Articulos[0].Cantidad"] = cantidad });
 
         var html = await WebCliente.LeerAsync(respuesta);
         Assert.Contains("data-valmsg-summary", html);

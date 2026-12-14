@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Npgsql;
+using Quirofano.Api.Test.BaseDatos;
 using Quirofano.Api.Test.Helpers;
 using Quirofano.Web.Test.BaseDatos;
 using Quirofano.Web.Test.config;
@@ -15,14 +17,20 @@ public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<Qui
     /// <summary>Solo la mandan los casos que no deben llegar a Almacén.</summary>
     private const string ClaveQueNoDebeLlegar = "ALM-T-WEB-INVALIDA";
 
-    /// <summary>QX-18.1: el jefe pide la reposición; Almacén recibe el artículo y la página muestra el folio que regresó.</summary>
+    /// <summary>
+    /// QX-18.1: el jefe pide la reposición; Almacén recibe el artículo y la página muestra el folio
+    /// que regresó. Quien pide es la persona de la sesión: no hay campo para escribirlo, y uno mandado
+    /// a mano no cuenta.
+    /// </summary>
     [Theory]
+    [InlineData(null, "GAS-EST-10X10", "5")]
     [InlineData("0193a5b0-0000-7000-8000-000000002801", "ALM-GASA-10X10", "200")]
-    public async Task Pedir_AlmacenLoRecibe_MuestraElFolio(string solicitante, string clave, string cantidad)
+    public async Task Pedir_AlmacenLoRecibe_MuestraElFolio(string? solicitanteAjeno, string clave, string cantidad)
     {
         using var cliente = await ClienteConSesionAsync();
+        Assert.DoesNotContain("SolicitanteUuid", await WebCliente.LeerPaginaAsync(cliente, Rutas.Reposicion));
 
-        using var respuesta = await EnviarAsync(cliente, solicitante, clave, cantidad);
+        using var respuesta = await EnviarAsync(cliente, clave, cantidad, solicitanteAjeno);
 
         Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
         var html = await WebCliente.LeerPaginaAsync(cliente, Rutas.Reposicion);
@@ -32,18 +40,18 @@ public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<Qui
         var partida = Assert.Single(enviada.RootElement.GetProperty("partidas").EnumerateArray());
         Assert.Equal(clave, partida.GetProperty("clave").GetString());
         Assert.Equal(int.Parse(cantidad, System.Globalization.CultureInfo.InvariantCulture), partida.GetProperty("cantidad").GetInt32());
+        Assert.Equal(TokenSeguridad.Personal(CuentasWebPrueba.Jefe), await SolicitanteGuardadoAsync($"ALM-SOL-{folio.Groups[1].Value}"));
     }
 
-    /// <summary>QX-18.2: sin artículos, con cantidad no mayor a 0 o sin quien pide, la página muestra el error y Almacén no recibe nada.</summary>
+    /// <summary>QX-18.2: sin artículos o con cantidad no mayor a 0, la página muestra el error y Almacén no recibe nada.</summary>
     [Theory]
-    [InlineData("0193a5b0-0000-7000-8000-000000002811", "", "", "El pedido necesita entre 1 y 50 artículos.")]
-    [InlineData("0193a5b0-0000-7000-8000-000000002812", ClaveQueNoDebeLlegar, "0", "La cantidad de cada artículo debe ser mayor a 0 y no pasar de 9999.")]
-    [InlineData("", ClaveQueNoDebeLlegar, "3", "Falta el UUID de quien pide la reposición.")]
-    public async Task Pedir_Invalido_MuestraElError(string solicitante, string clave, string cantidad, string error)
+    [InlineData("", "", "El pedido necesita entre 1 y 50 artículos.")]
+    [InlineData(ClaveQueNoDebeLlegar, "0", "La cantidad de cada artículo debe ser mayor a 0 y no pasar de 9999.")]
+    public async Task Pedir_Invalido_MuestraElError(string clave, string cantidad, string error)
     {
         using var cliente = await ClienteConSesionAsync();
 
-        using var respuesta = await EnviarAsync(cliente, solicitante, clave, cantidad);
+        using var respuesta = await EnviarAsync(cliente, clave, cantidad);
 
         Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
         var html = await WebCliente.LeerAsync(respuesta);
@@ -53,16 +61,15 @@ public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<Qui
     }
 
     [Theory]
-    [InlineData("0193a5b0-0000-7000-8000-000000002821")]
-    public async Task Formulario_SinTokenAntifalsificacion_Responde400(string solicitante)
+    [InlineData("5")]
+    public async Task Formulario_SinTokenAntifalsificacion_Responde400(string cantidad)
     {
         using var cliente = await ClienteConSesionAsync();
 
         using var respuesta = await cliente.PostAsync(Rutas.Reposicion, new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Requisicion.SolicitanteUuid"] = solicitante,
             ["Requisicion.Articulos[0].ClaveArticulo"] = ClaveQueNoDebeLlegar,
-            ["Requisicion.Articulos[0].Cantidad"] = "5",
+            ["Requisicion.Articulos[0].Cantidad"] = cantidad,
         }));
 
         Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
@@ -72,10 +79,20 @@ public class ReposicionPageTest(QuirofanoWebFactory factory) : IClassFixture<Qui
     private static void AfirmarQueNoLlegoAAlmacen() =>
         Assert.DoesNotContain(ModulosFalsos.PeticionesAlmacen, cuerpo => cuerpo.Contains(ClaveQueNoDebeLlegar, StringComparison.Ordinal));
 
-    private static Task<HttpResponseMessage> EnviarAsync(HttpClient cliente, string solicitante, string clave, string cantidad) =>
+    private static async Task<string> SolicitanteGuardadoAsync(string folio)
+    {
+        await using var conexion = new NpgsqlConnection(await BaseDatosPruebas.PrepararAsync(CuentasWebPrueba.BaseDatos, string.Empty));
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand("SELECT solicitante_uuid FROM requisiciones_almacen WHERE folio_almacen = @folio", conexion);
+        comando.Parameters.AddWithValue("folio", folio);
+        return ((Guid)(await comando.ExecuteScalarAsync())!).ToString();
+    }
+
+    private static Task<HttpResponseMessage> EnviarAsync(
+        HttpClient cliente, string clave, string cantidad, string? solicitanteAjeno = null) =>
         WebCliente.EnviarFormularioAsync(cliente, Rutas.Reposicion, Rutas.Reposicion, new Dictionary<string, string>
         {
-            ["Requisicion.SolicitanteUuid"] = solicitante,
+            ["Requisicion.SolicitanteUuid"] = solicitanteAjeno ?? string.Empty,
             ["Requisicion.Articulos[0].ClaveArticulo"] = clave,
             ["Requisicion.Articulos[0].Cantidad"] = cantidad,
             ["Requisicion.Articulos[1].ClaveArticulo"] = string.Empty,

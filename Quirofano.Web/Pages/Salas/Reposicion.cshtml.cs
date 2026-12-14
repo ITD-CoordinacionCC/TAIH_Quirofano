@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Quirofano.Web.Models;
@@ -23,7 +24,7 @@ public class ReposicionPageModel(RequisicionesService requisiciones) : PageModel
             return Page();
         }
 
-        var resultado = await requisiciones.PedirAsync(requisicion, cancelacion);
+        var resultado = await requisiciones.PedirAsync(Solicitante(), requisicion, cancelacion);
         if (resultado.Valor is { } pedido)
         {
             Mensaje = $"Almacén recibió el pedido con el folio {pedido.FolioRequisicion}.";
@@ -33,6 +34,9 @@ public class ReposicionPageModel(RequisicionesService requisiciones) : PageModel
         Errores = resultado.Errores;
         return Page();
     }
+
+    /// <summary>Quien pide es la persona de la sesión; sin personalUuid, la API rechaza el pedido.</summary>
+    private Guid? Solicitante() => Guid.TryParse(User.FindFirstValue(Constantes.ClaimPersonal), out var personal) ? personal : null;
 
     private static RequisicionForm Vacia() => Completa(new RequisicionForm());
 
